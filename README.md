@@ -118,3 +118,14 @@ npx vitest run --project server
 ```
 
 Writing a new component test: start from `tests/component/EmptyState.test.ts` for a simple presentational component, `tests/component/useMusicPlayer.test.ts` for a composable built on `useState`, or `tests/component/BaseModal.test.ts` for interaction/emit/lifecycle behavior. Each file's header comment explains the non-obvious mechanics it depends on (e.g. `useState`'s cross-test singleton behavior, watchers without `immediate: true`) — read it before copying the pattern to a component with different behavior.
+
+### Dependency pins
+
+A few versions are deliberately constrained in `package.json`; keep them until the reasons below stop applying:
+
+- **`nuxt ~4.6.4`** (patches only). Nuxt 4.7.x currently breaks the component test environment: API routes answer `404 Cannot find any path matching` inside `@nuxt/test-utils`, failing hundreds of tests. Revisit when upstream fixes it — Dependabot will propose the bump and CI will gate it.
+- **`overrides.vite ~8.3.8`**. Vite 8.4+ depends on rolldown `~1.3`, while Nuxt 4.6.x peers on rolldown `~1.2`. With both in the tree the production build fails with `[INVALID_EXTERNAL_ID] ... unctx ... external / non-external`. The override keeps a single rolldown line.
+- **`rolldown ~1.2.1`** is a direct dependency on purpose: it satisfies Nuxt's peer dependency and pins the version Vite resolves to (see above).
+- **`undici 7.30.5`** is pinned exactly: it backs `safeFetch`/the SSRF-guarded podcast pipeline, so bumps should be deliberate and run through the full suite.
+
+Remaining `npm audit` findings (`tar`, `glob`, `minimatch`) come only from build/dev-time chains (nitropack → @vercel/nft → node-pre-gyp, and @vue/test-utils → js-beautify). They never ship in the image or run against untrusted input; no fixed versions exist within their parents' semver ranges, so they are accepted until those tools release updates.
