@@ -1,0 +1,25 @@
+version: 2
+
+# Keeps the pinned action SHAs in .github/workflows/docker.yml and the npm
+# dependencies current. Minor+patch npm bumps are grouped into one weekly PR
+# to keep the review noise down; major bumps (and every actions bump) stay
+# individual so each is reviewed on its own.
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
