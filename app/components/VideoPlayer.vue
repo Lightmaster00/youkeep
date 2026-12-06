@@ -348,6 +348,14 @@ const skip = (seconds: number) => {
   v.currentTime = Math.max(0, Math.min(v.duration || 0, v.currentTime + seconds));
 };
 
+// Number-key seeking (YouTube convention): "5" jumps to 50% of the duration.
+// Ignored until the metadata is loaded, when there is no duration yet.
+const seekToPercent = (percent: number) => {
+  const v = videoPlayer.value;
+  if (!v || !v.duration || Number.isNaN(v.duration)) return;
+  v.currentTime = (percent / 100) * v.duration;
+};
+
 const toggleMute = () => {
   const v = videoPlayer.value;
   if (!v) return;
@@ -468,6 +476,17 @@ const setSpeed = (speed: number) => {
   showSpeedMenu.value = false;
 };
 
+// "<"/">" step through the same preset list as the speed menu, clamped at both
+// ends (no wrap-around: jumping from 2x back to 0.25x is never what was meant).
+const stepSpeed = (direction: 1 | -1) => {
+  const v = videoPlayer.value;
+  if (!v) return;
+  const current = playbackSpeeds.indexOf(currentSpeed.value);
+  const from = current === -1 ? playbackSpeeds.indexOf(1) : current;
+  const next = Math.min(playbackSpeeds.length - 1, Math.max(0, from + direction));
+  setSpeed(playbackSpeeds[next]!);
+};
+
 const toggleSpeedMenu = () => {
   fitMenus();
   showSpeedMenu.value = !showSpeedMenu.value;
@@ -555,6 +574,15 @@ const resetControlsTimeout = () => {
 // Keyboard Shortcuts
 const handleKeydown = (e: KeyboardEvent) => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+  // Bare keys only: browser/OS shortcuts (Cmd+L, Ctrl+F, Alt+Tab...) keep working.
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+  const digit = /^[0-9]$/.exec(e.key);
+  if (digit) {
+    e.preventDefault();
+    seekToPercent(Number(digit[0]) * 10);
+    return;
+  }
 
   switch (e.key) {
     case ' ':
@@ -563,12 +591,26 @@ const handleKeydown = (e: KeyboardEvent) => {
       togglePlay();
       break;
     case 'ArrowLeft':
+    case 'j':
+    case 'J':
       e.preventDefault();
       skip(-10);
       break;
     case 'ArrowRight':
+    case 'l':
+    case 'L':
       e.preventDefault();
       skip(10);
+      break;
+    case ',':
+    case '<':
+      e.preventDefault();
+      stepSpeed(-1);
+      break;
+    case '.':
+    case '>':
+      e.preventDefault();
+      stepSpeed(1);
       break;
     case 'ArrowUp':
       e.preventDefault();
