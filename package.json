@@ -12,7 +12,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@nuxtjs/i18n": "^10.6.0",
+    "@nuxtjs/i18n": "^10.8.0",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^12.10.0",
     "croner": "^10.0.1",
@@ -20,7 +20,7 @@
     "rolldown": "~1.2.1",
     "rss-parser": "^3.13.0",
     "undici": "7.30.5",
-    "vue": "^3.5.35",
+    "vue": "^3.5.47",
     "vue-router": "^5.1.0"
   },
   "devDependencies": {
