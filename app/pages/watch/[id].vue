@@ -541,6 +541,8 @@ const playNextVideo = () => {
   }
 };
 
+const { effective: displayPrefs } = useDisplayPrefs();
+
 let autoNextTimer: ReturnType<typeof setTimeout> | null = null;
 
 const handleVideoEnded = () => {
@@ -556,6 +558,20 @@ const handleVideoEnded = () => {
         }, 1500);
       }
     }
+    return; // Playlist context: the playlist order decides, never the sidebar.
+  }
+
+  // Opt-in autoplay outside playlists (Settings > display preferences): the
+  // first sidebar suggestion — completed only, current video already filtered
+  // out. Same toast + delay as the playlist flow, and the same navigation as
+  // clicking that suggestion.
+  const next = filteredRelatedVideos.value[0];
+  if (displayPrefs.autoplaySuggestions && next) {
+    toast.info(t('watch.playingNext', { title: next.title }));
+    autoNextTimer = setTimeout(() => {
+      autoNextTimer = null;
+      playRecommendedVideo(next.id);
+    }, 1500);
   }
 };
 

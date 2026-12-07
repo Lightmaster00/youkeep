@@ -75,6 +75,18 @@
 
     <div class="pref-block">
       <div class="pref-head">
+        <span class="form-label">Autoplay</span>
+        <a v-if="isOverridden('autoplaySuggestions')" href="#" class="reset-link" @click.prevent="resetKey('autoplaySuggestions')">{{ mode === 'user' ? 'Use the server default' : 'Reset to default' }}</a>
+      </div>
+      <label class="check-row">
+        <input type="checkbox" data-testid="autoplay-toggle" :checked="shown.autoplaySuggestions" :disabled="saving" @change="onAutoplayChange" />
+        <span>Play the first suggested video when one ends</span>
+      </label>
+      <p class="pref-hint">Outside a playlist, the next video is the first suggestion in the sidebar. Inside a playlist, playback always follows the playlist order.</p>
+    </div>
+
+    <div class="pref-block">
+      <div class="pref-head">
         <label class="form-label" :for="`${uid}-ranking`">How "Popular" is ranked</label>
         <a v-if="isOverridden('popularRanking')" href="#" class="reset-link" @click.prevent="resetKey('popularRanking')">{{ mode === 'user' ? 'Use the server default' : 'Reset to default' }}</a>
       </div>
@@ -224,6 +236,11 @@ function onSectionToggle(id: HomeSectionId, event: Event) {
 function onHeroChange(event: Event) {
   const el = event.target as HTMLInputElement;
   commit({ homeHero: el.checked }, () => { el.checked = shown.value.homeHero; });
+}
+
+function onAutoplayChange(event: Event) {
+  const el = event.target as HTMLInputElement;
+  commit({ autoplaySuggestions: el.checked }, () => { el.checked = shown.value.autoplaySuggestions; });
 }
 
 function onRankingChange(event: Event) {

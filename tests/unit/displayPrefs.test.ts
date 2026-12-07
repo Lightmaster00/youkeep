@@ -15,7 +15,7 @@ describe('validatePartial', () => {
   it('accepts a valid value for every key, including empty arrays', () => {
     const all = {
       density: 'compact', hiddenNavLinks: ['/shorts', '/playlists'], landingSpace: 'music',
-      homeSections: ['popular', 'forYou'], homeHero: false, popularRanking: 'watchTime', rowSize: 30, subscriptionChannels: 16,
+      homeSections: ['popular', 'forYou'], homeHero: false, autoplaySuggestions: true, popularRanking: 'watchTime', rowSize: 30, subscriptionChannels: 16,
     };
     expect(validatePartial(all)).toEqual({ set: all, remove: [] });
     expect(validatePartial({ hiddenNavLinks: [], homeSections: [] }).set).toEqual({ hiddenNavLinks: [], homeSections: [] });
@@ -33,6 +33,7 @@ describe('validatePartial', () => {
     [{ density: 3 }, 'density'],
     [{ landingSpace: 'nowhere' }, 'landingSpace'],
     [{ homeHero: 'yes' }, 'homeHero'],
+    [{ autoplaySuggestions: 'yes' }, 'autoplaySuggestions'],
     [{ popularRanking: 'random' }, 'popularRanking'],
     [{ rowSize: 12 }, 'rowSize'],
     [{ rowSize: '15' }, 'rowSize'],
@@ -97,6 +98,12 @@ describe('parseStoredPartial', () => {
 });
 
 describe('mergePrefs / applyChange', () => {
+  it('keeps autoplaySuggestions off by default and honours a stored override', () => {
+    expect(APP_DEFAULTS.autoplaySuggestions).toBe(false);
+    expect(buildView({}, {}).effective.autoplaySuggestions).toBe(false);
+    expect(buildView({}, { autoplaySuggestions: true }).effective.autoplaySuggestions).toBe(true);
+  });
+
   it('overlays only the keys present and replaces (never merges) arrays', () => {
     expect(mergePrefs(APP_DEFAULTS, { density: 'compact' })).toEqual({ ...APP_DEFAULTS, density: 'compact' });
     const base = { ...APP_DEFAULTS, hiddenNavLinks: ['/shorts', '/channels'] };

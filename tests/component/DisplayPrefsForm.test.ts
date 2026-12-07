@@ -142,6 +142,18 @@ describe('DisplayPrefsForm — home section', () => {
     await vi.waitFor(() => expect((box.element as HTMLInputElement).checked).toBe(true));
   });
 
+  it('starts the autoplay toggle off (opt-in) and snaps it back after a failed save', async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url === '/api/settings/display') return buildView({}, {});
+      throw { data: { statusMessage: 'nope' } };
+    });
+    const w = await mountSuspended(DisplayPrefsForm, { props: { mode: 'user' } });
+    const box = w.find('[data-testid="autoplay-toggle"]');
+    expect((box.element as HTMLInputElement).checked).toBe(false);
+    await box.setValue(true);
+    await vi.waitFor(() => expect((box.element as HTMLInputElement).checked).toBe(false));
+  });
+
 });
 
 describe('DisplayPrefsForm — modes', () => {
