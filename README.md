@@ -128,4 +128,9 @@ A few versions are deliberately constrained in `package.json`; keep them until t
 - **`rolldown ~1.2.1`** is a direct dependency on purpose: it satisfies Nuxt's peer dependency and pins the version Vite resolves to (see above).
 - **`undici 7.30.5`** is pinned exactly: it backs `safeFetch`/the SSRF-guarded podcast pipeline, so bumps should be deliberate and run through the full suite.
 
-Remaining `npm audit` findings (`tar`, `glob`, `minimatch`) come only from build/dev-time chains (nitropack → @vercel/nft → node-pre-gyp, and @vue/test-utils → js-beautify). They never ship in the image or run against untrusted input; no fixed versions exist within their parents' semver ranges, so they are accepted until those tools release updates.
+`npm audit` is at **0 vulnerabilities**, kept there by three further overrides whose parents have no upstream fix path yet (their latest releases still require the vulnerable majors):
+
+- **`tar ^8.1.4`** — build-time only (nitropack → archiver, @vercel/nft → node-pre-gyp); the advisories are about extracting hostile archives.
+- **`minimatch ^11.0.10`** and **`js-beautify.glob ^15.0.2`** — dev-time only (@vue/test-utils → js-beautify → editorconfig/glob, nitropack → archiver → readdir-glob).
+
+These force majors their parents declare as unsupported, so they are re-validated whenever Dependabot touches them: the full Vitest suite plus `npm run build` (which exercises archiver/readdir-glob through Nitro packaging and js-beautify through the component tests) must stay green. Drop an override as soon as the parent package ships a fixed range.
