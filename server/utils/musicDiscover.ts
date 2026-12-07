@@ -111,6 +111,13 @@ export function buildLikedMix(db: Database.Database, session: DiscoverUserSessio
   if (artistIds.length > 0) {
     const artistMarks = placeholders(artistIds);
     const genreSql = genreValues.length > 0 ? ` OR t.genre IN (${placeholders(genreValues)})` : '';
+    // The artist/genre OR is deliberately a single full scan of music_tracks.
+    // Measured on the 90k-track audit library (scripts/query-plan-audit.mjs):
+    // an index on genre makes the planner switch to MULTI-INDEX OR, and genre
+    // lists are usually low-selectivity (a handful of genres cover most of a
+    // catalogue), so merging two large rowid sets costs more than the scan.
+    // Splitting into UNION branches only helps when matches stay a small
+    // fraction of the table — re-benchmark before changing this.
     related.push(...db.prepare(`
       SELECT ${MUSIC_TRACK_COLUMNS}
       FROM music_tracks t
