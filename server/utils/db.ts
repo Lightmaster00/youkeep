@@ -542,6 +542,10 @@ export function openDatabase(dbPath: string): Database.Database {
     CREATE INDEX IF NOT EXISTS idx_podcast_episodes_show_status ON podcast_episodes(show_id, download_status);
     CREATE INDEX IF NOT EXISTS idx_videos_channel_upload ON videos(channel_id, upload_date);
     CREATE INDEX IF NOT EXISTS idx_user_history_user_watched ON user_history(user_id, watched_at);
+    -- Covering index for the home "popular" aggregation: COUNT(DISTINCT user_id)
+    -- GROUP BY video_id over the whole history. Without it SQLite walks
+    -- idx_user_history_video_id and looks up every row for user_id.
+    CREATE INDEX IF NOT EXISTS idx_user_history_video_user ON user_history(video_id, user_id);
     CREATE INDEX IF NOT EXISTS idx_user_seen_videos_video_id ON user_seen_videos(video_id);
   `);
 
