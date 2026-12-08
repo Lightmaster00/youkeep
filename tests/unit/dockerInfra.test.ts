@@ -80,10 +80,12 @@ describe('entrypoint.sh (dry run)', () => {
 
   it('chowns (without following symlinks) only when the data folder owner differs', () => {
     const [uid, gid] = owner().split(':');
-    const same = run({ PUID: uid!, PGID: gid! });
+    // Run as root (a CI container), the folder belongs to root: allow it, or the script refuses.
+    const root = uid === '0' ? { ALLOW_ROOT: 'true' } : {};
+    const same = run({ PUID: uid!, PGID: gid!, ...root });
     expect(same.status).toBe(0);
     expect(same.stdout).not.toMatch(/chown -R/);
-    const other = run({ PUID: String(Number(uid) + 1), PGID: gid! });
+    const other = run({ PUID: String(Number(uid) + 1), PGID: gid === '0' ? '1000' : gid! });
     expect(other.stdout).toMatch(/chown -R -h \d+:\d+ /);
   });
 });

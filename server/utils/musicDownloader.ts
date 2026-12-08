@@ -18,6 +18,9 @@ import { runInBackground } from './background';
 import { usableStoredSchedule } from './validation';
 import { SYNC_TYPE_CONFIG } from './autoSync';
 
+/** How far a filesystem may round a file's mtime down (FAT and SMB shares keep 2 s). */
+const MTIME_GRANULARITY_MS = 2000;
+
 // Define global-backed state to survive development HMR module hot reloads,
 // same pattern as downloader.ts's own worker state.
 const _g = globalThis as any;
@@ -125,7 +128,9 @@ export function cleanupPartialMusicFiles(trackId: string, artistId: string, opts
       // file (e.g. the audio a manual clip backfill is trying to supplement),
       // not a partial artifact of the attempt being aborted — leave it alone.
       try {
-        if (fs.statSync(fullPath).mtimeMs < opts.newerThan) continue;
+        // Filesystems round mtimes down (to the kernel tick, or 2 s on FAT/SMB shares): a file
+        // written right after the attempt began can look older than it, so allow that margin.
+        if (fs.statSync(fullPath).mtimeMs < opts.newerThan - MTIME_GRANULARITY_MS) continue;
       } catch (e) {
         continue;
       }

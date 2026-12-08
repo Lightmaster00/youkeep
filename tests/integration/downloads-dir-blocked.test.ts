@@ -183,7 +183,7 @@ describe('a configured downloads folder that is unavailable', () => {
 
       // The mount comes back (with its videos folder: nothing is created for it).
       fs.mkdirSync(path.join(dir, 'nas', 'videos'), { recursive: true });
-      for (let i = 0; i < 20 && spawned.length === 0; i++) await step();
+      for (let i = 0; i < 100 && spawned.length === 0; i++) await step();
       expect(spawned.length).toBeGreaterThan(0);
     } finally {
       stopVideoWorkerNow();

@@ -83,21 +83,6 @@ export function clearThumbWidthCache(): void {
   widthCache.clear();
 }
 
-/** Width in pixels read from a JPEG, PNG or WebP header, or null when unknown. */
-export function readImageWidth(file: string): number | null {
-  let fd: number | null = null;
-  try {
-    fd = fs.openSync(file, 'r');
-    const buf = Buffer.alloc(512 * 1024);
-    const n = fs.readSync(fd, buf, 0, buf.length, 0);
-    return imageWidthFromHeader(buf.subarray(0, n));
-  } catch {
-    return null;
-  } finally {
-    if (fd !== null) { try { fs.closeSync(fd); } catch {} }
-  }
-}
-
 export function imageWidthFromHeader(buf: Buffer): number | null {
   // PNG: signature, then the IHDR chunk with the width first.
   if (buf.length >= 24 && buf.readUInt32BE(0) === 0x89504e47 && buf.toString('ascii', 12, 16) === 'IHDR') {

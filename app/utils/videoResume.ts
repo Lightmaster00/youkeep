@@ -52,14 +52,6 @@ export function saveResumePosition(videoId: string, seconds: number, duration: n
   write(map);
 }
 
-export function clearResumePosition(videoId: string) {
-  const map = read();
-  if (videoId in map) {
-    delete map[videoId];
-    write(map);
-  }
-}
-
 /** Where to start when resuming: null when the saved spot is too early or too late. */
 export function resumeTarget(saved: number | null, duration: number): number | null {
   if (saved === null || saved < VIDEO_RESUME_MIN_SECONDS) return null;
