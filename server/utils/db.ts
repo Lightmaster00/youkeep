@@ -471,6 +471,22 @@ export function openDatabase(dbPath: string): Database.Database {
   try { db.exec(`ALTER TABLE user_history ADD COLUMN position_seconds INTEGER NOT NULL DEFAULT 0;`); } catch (e) {}
   try { db.exec(`ALTER TABLE user_history ADD COLUMN duration_seconds INTEGER;`); } catch (e) {}
   try { db.exec(`ALTER TABLE user_history ADD COLUMN position_updated_at INTEGER;`); } catch (e) {}
+  // Per-channel retention (server/utils/retention.ts): keep the N last videos
+  // and/or the videos less than X days old; NULL = that limit is off. Shorts
+  // count in their own bucket by default.
+  try { db.exec(`ALTER TABLE channels ADD COLUMN retention_keep_last INTEGER;`); } catch (e) {}
+  try { db.exec(`ALTER TABLE channels ADD COLUMN retention_max_age_days INTEGER;`); } catch (e) {}
+  try { db.exec(`ALTER TABLE channels ADD COLUMN retention_shorts_separate INTEGER DEFAULT 1;`); } catch (e) {}
+  // Videos a retention pass removed: a later sync never re-queues these ids
+  // (an admin adding one by hand removes its record and re-queues it).
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS pruned_videos (
+      video_id TEXT PRIMARY KEY,
+      channel_id TEXT NOT NULL,
+      pruned_at INTEGER NOT NULL,
+      reason TEXT NOT NULL
+    );
+  `);
   db.exec(`
     CREATE TABLE IF NOT EXISTS user_seen_videos (
       user_id TEXT NOT NULL,

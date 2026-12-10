@@ -1638,6 +1638,15 @@ export function upsertIngestedChannel(
   return { savePathKept };
 }
 
+/**
+ * Removes a video from `pruned_videos` so a manual add re-queues it (rule 5 of
+ * the retention spec). The automatic channel listing never calls this: pruned
+ * videos stay out until an admin asks for them by hand.
+ */
+function unpruneManuallyAddedVideo(db: ReturnType<typeof getDb>, videoId: string): void {
+  db.prepare('DELETE FROM pruned_videos WHERE video_id = ?').run(videoId);
+}
+
 export async function ingestUrl(
   url: string,
   options: {
@@ -1834,6 +1843,9 @@ export async function ingestUrl(
         ? new Date(entry.timestamp * 1000).toISOString().slice(0, 10).replace(/-/g, '')
         : null;
 
+      // A manual import re-queues a video a retention pass pruned (rule 5).
+      unpruneManuallyAddedVideo(db, entry.id);
+
       const priorStatus = checkVideoStatus.get(entry.id) as { download_status: string } | undefined;
 
       upsertPlaylistVideo.run(
@@ -2002,8 +2014,12 @@ export async function ingestUrl(
     `);
 
     const checkExists = db.prepare('SELECT 1 FROM videos WHERE id = ?');
+    // A video a retention pass removed stays out of the archive until an admin
+    // adds it by hand (rule 4): a listing never re-queues it.
+    const isPrunedVideo = db.prepare('SELECT 1 FROM pruned_videos WHERE video_id = ?');
 
     let skippedInvalid = 0;
+    let skippedPruned = 0;
     // One transaction for the whole listing (thousands of rows): one commit, not one per row.
     db.transaction(() => {
     for (const entry of videoEntries) {
@@ -2021,6 +2037,12 @@ export async function ingestUrl(
       // Filter by upload date
       const uploadDate = entry.upload_date || null;
       if (channelPref.date_after && uploadDate && uploadDate < channelPref.date_after) {
+        continue;
+      }
+
+      // Pruned by retention: skipped, never re-queued by a listing.
+      if (isPrunedVideo.get(entry.id)) {
+        skippedPruned++;
         continue;
       }
 
@@ -2051,12 +2073,20 @@ export async function ingestUrl(
     })();
 
     if (skippedInvalid > 0) addLog(`Channel "${channelTitle}": skipped ${skippedInvalid} listing entry(ies) without a valid video id.`);
+    if (skippedPruned > 0) addLog(`Channel "${channelTitle}": kept ${skippedPruned} retention-pruned video(s) out of the queue.`);
 
     // Only trigger queue processing if the channel is already set to 'downloading'
     const channelState = db.prepare('SELECT sync_status FROM channels WHERE id = ?').get(channelId) as { sync_status: string } | undefined;
     if (channelState?.sync_status === 'downloading') {
       videoImportDeps.startWorker();
     }
+
+    // A retention pass right after this channel's listing. It checks its own
+    // limits and never runs during a library tidy. Dynamic import: retention
+    // imports this module, so a static one would be a cycle.
+    import('./retention')
+      .then((m) => m.runRetentionPassForChannel(channelId))
+      .catch((err) => console.error(`Retention pass failed for channel ${channelId}:`, err));
 
     // Automatically synchronize playlists for this channel in the background
     videoImportDeps.syncPlaylists(channelId).catch(err => {
@@ -2094,6 +2124,9 @@ export async function ingestUrl(
   ) ? 1 : 0;
 
   const priorStatus = db.prepare('SELECT download_status FROM videos WHERE id = ?').get(videoId) as { download_status: string } | undefined;
+
+  // A manual add re-queues a video a retention pass pruned (rule 5).
+  unpruneManuallyAddedVideo(db, videoId);
 
   db.prepare(`
     INSERT INTO videos (id, title, description, channel_id, upload_date, duration, view_count, download_status, is_manually_queued, is_short, created_at)

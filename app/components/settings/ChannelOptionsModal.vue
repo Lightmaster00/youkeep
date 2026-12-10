@@ -22,6 +22,8 @@
         <p class="section-desc">YouKeep adds a folder per channel and per video inside this folder.</p>
       </div>
 
+      <RetentionSettings :channel-id="channelId" :form="form" />
+
       <div class="channel-options-actions">
         <button type="button" class="btn btn-secondary" @click="$emit('close')">Cancel</button>
         <button type="submit" class="btn btn-primary" :disabled="saving" data-testid="opt-save">{{ saving ? 'Saving...' : 'Save' }}</button>
@@ -33,6 +35,7 @@
 <script setup lang="ts">
 import { ref, reactive, watch } from 'vue';
 import BaseModal from '~/components/BaseModal.vue';
+import RetentionSettings from '~/components/settings/RetentionSettings.vue';
 import { useToast } from '~/composables/useToast';
 
 const props = defineProps<{ channelId: string | null; channelName: string }>();
@@ -42,7 +45,7 @@ const toast = useToast();
 const loading = ref(false);
 const loadError = ref(false);
 const saving = ref(false);
-const form = reactive({ downloadVideos: true, downloadShorts: false, downloadLives: false, dateAfter: '', customSavePath: '' });
+const form = reactive({ downloadVideos: true, downloadShorts: false, downloadLives: false, dateAfter: '', customSavePath: '', retentionKeepLast: '', retentionMaxAgeDays: '', retentionShortsSeparate: true });
 
 function toInputDate(value: unknown): string {
   return typeof value === 'string' && /^\d{8}$/.test(value)
@@ -61,6 +64,9 @@ async function load(id: string) {
     form.downloadLives = Number(c.download_lives) === 1;
     form.dateAfter = toInputDate(c.date_after);
     form.customSavePath = c.custom_save_path || '';
+    form.retentionKeepLast = c.retention_keep_last != null ? String(c.retention_keep_last) : '';
+    form.retentionMaxAgeDays = c.retention_max_age_days != null ? String(c.retention_max_age_days) : '';
+    form.retentionShortsSeparate = c.retention_shorts_separate == null || Number(c.retention_shorts_separate) === 1;
   } catch {
     loadError.value = true;
   } finally {
@@ -83,6 +89,9 @@ async function save() {
         downloadLives: form.downloadLives,
         dateAfter: form.dateAfter || null,
         customSavePath: form.customSavePath.trim() || null,
+        retentionKeepLast: form.retentionKeepLast === '' ? null : Number(form.retentionKeepLast),
+        retentionMaxAgeDays: form.retentionMaxAgeDays === '' ? null : Number(form.retentionMaxAgeDays),
+        retentionShortsSeparate: form.retentionShortsSeparate,
       },
     });
     toast.success('Channel options saved.');

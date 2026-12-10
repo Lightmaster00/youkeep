@@ -42,6 +42,16 @@ describe('ChannelOptionsModal', () => {
     expect(val(w, 'opt-folder').value).toBe('/data/videos/Chan');
   });
 
+  it('loads the retention limits into the form', async () => {
+    channel.retention_keep_last = 5;
+    channel.retention_max_age_days = 90;
+    channel.retention_shorts_separate = 0;
+    const w = await mountModal();
+    expect((val(w, 'retention-keep-last') as HTMLInputElement).value).toBe('5');
+    expect((val(w, 'retention-max-age') as HTMLInputElement).value).toBe('90');
+    expect((val(w, 'retention-shorts-separate') as HTMLInputElement).checked).toBe(false);
+  });
+
   it('saves with PUT options and emits saved then close', async () => {
     const w = await mountModal();
     await w.find('[data-testid="opt-shorts"]').setValue(true);
@@ -50,7 +60,7 @@ describe('ChannelOptionsModal', () => {
     await w.find('[data-testid="channel-options-form"]').trigger('submit');
     await flushPromises();
     const put = fetchMock.mock.calls.find(([u, o]) => u === '/api/admin/channels/UC1/options' && o?.method === 'PUT');
-    expect(put![1].body).toEqual({ downloadVideos: true, downloadShorts: true, downloadLives: true, dateAfter: null, customSavePath: null });
+    expect(put![1].body).toEqual({ downloadVideos: true, downloadShorts: true, downloadLives: true, dateAfter: null, customSavePath: null, retentionKeepLast: null, retentionMaxAgeDays: null, retentionShortsSeparate: true });
     expect(w.emitted('saved')).toHaveLength(1);
     expect(w.emitted('close')).toHaveLength(1);
   });

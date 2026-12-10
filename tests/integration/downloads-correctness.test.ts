@@ -56,7 +56,7 @@ beforeEach(() => {
   db = createTestDb();
   for (const col of ['description TEXT', 'banner_url TEXT', 'download_videos INTEGER DEFAULT 1', 'download_shorts INTEGER DEFAULT 0',
     'download_lives INTEGER DEFAULT 0', 'date_after TEXT']) db.exec(`ALTER TABLE channels ADD COLUMN ${col}`);
-  db.exec('ALTER TABLE videos ADD COLUMN size_bytes INTEGER');
+  // videos.size_bytes is part of the shared test schema now.
   (globalThis as any).getDb = () => db;
   (globalThis as any).requireAdmin = async () => ({ id: 'admin', role: 'admin' });
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'yk-correct-'));

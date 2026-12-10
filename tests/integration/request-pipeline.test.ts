@@ -50,7 +50,8 @@ afterAll(async () => {
 beforeEach(async () => {
   db = createTestDb();
   for (const col of ['first_name TEXT', 'last_name TEXT', 'email TEXT', 'phone TEXT', 'dob TEXT']) db.exec(`ALTER TABLE users ADD COLUMN ${col}`);
-  for (const col of ['like_count INTEGER', 'size_bytes INTEGER']) db.exec(`ALTER TABLE videos ADD COLUMN ${col}`);
+  // videos.size_bytes is part of the shared test schema now.
+  for (const col of ['like_count INTEGER']) db.exec(`ALTER TABLE videos ADD COLUMN ${col}`);
   for (const col of ['description TEXT', 'banner_url TEXT']) db.exec(`ALTER TABLE channels ADD COLUMN ${col}`);
   Object.assign(globalThis as any, auth, { getDb: () => db });
   resetAllRateLimits();
