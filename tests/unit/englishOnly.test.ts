@@ -79,6 +79,11 @@ const ALLOWLIST: Array<{ file: string; text: string; reason: string }> = [
     text: 'Português',
     reason: 'native language name, same as above',
   },
+  {
+    file: join('server', 'utils', 'importParsers.ts'),
+    text: 'chaîne',
+    reason: 'Google Takeout exports its CSV headers in the account language; these strings are matched against file content, never shown to a user',
+  },
 ];
 
 function frenchHits(source: string, file: string): string[] {
