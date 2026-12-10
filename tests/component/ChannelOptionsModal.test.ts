@@ -33,6 +33,7 @@ const val = (w: any, id: string) => w.find(`[data-testid="${id}"]`).element as H
 
 describe('ChannelOptionsModal', () => {
   it('loads the channel options into the form', async () => {
+    channel.download_quality = '720';
     const w = await mountModal();
     expect(w.text()).toContain('Options for Chan');
     expect(val(w, 'opt-videos').checked).toBe(true);
@@ -40,6 +41,7 @@ describe('ChannelOptionsModal', () => {
     expect(val(w, 'opt-lives').checked).toBe(true);
     expect(val(w, 'opt-date').value).toBe('2024-01-31');
     expect(val(w, 'opt-folder').value).toBe('/data/videos/Chan');
+    expect((val(w, 'opt-quality') as HTMLSelectElement).value).toBe('720');
   });
 
   it('saves with PUT options and emits saved then close', async () => {
@@ -50,7 +52,7 @@ describe('ChannelOptionsModal', () => {
     await w.find('[data-testid="channel-options-form"]').trigger('submit');
     await flushPromises();
     const put = fetchMock.mock.calls.find(([u, o]) => u === '/api/admin/channels/UC1/options' && o?.method === 'PUT');
-    expect(put![1].body).toEqual({ downloadVideos: true, downloadShorts: true, downloadLives: true, dateAfter: null, customSavePath: null });
+    expect(put![1].body).toEqual({ downloadVideos: true, downloadShorts: true, downloadLives: true, dateAfter: null, customSavePath: null, downloadQuality: null });
     expect(w.emitted('saved')).toHaveLength(1);
     expect(w.emitted('close')).toHaveLength(1);
   });

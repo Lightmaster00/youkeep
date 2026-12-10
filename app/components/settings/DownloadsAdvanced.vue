@@ -17,6 +17,18 @@
       </section>
 
       <section>
+        <h3>Default download quality</h3>
+        <p class="section-desc">Used by channels that did not pick their own quality. It applies to future downloads only.</p>
+        <div class="form-group" style="max-width: 260px;">
+          <select v-model="defaultQuality" class="form-select" data-testid="default-quality" :disabled="!qualityLoaded || savingQuality" @change="saveDefaultQuality">
+            <option v-for="q in QUALITIES" :key="q" :value="q" :disabled="q === 'audio' && !ffmpegAvailable" :title="q === 'audio' && !ffmpegAvailable ? 'Audio-only needs ffmpeg on the server.' : undefined">
+              {{ q === 'best' ? 'Best available' : q === 'audio' ? 'Audio only' : `${q}p max` }}{{ q === 'audio' && !ffmpegAvailable ? ' (needs ffmpeg)' : '' }}
+            </option>
+          </select>
+        </div>
+      </section>
+
+      <section>
         <h3>Sponsor segments (videos)</h3>
         <p class="section-desc">Uses the community SponsorBlock database and applies to new downloads only. Each kind of segment can be kept, marked as a chapter, or cut from the file.</p>
         <p v-if="sbLoadFailed" class="section-desc" data-testid="sponsorblock-load-error">
@@ -102,6 +114,37 @@ async function saveSponsorBlock() {
   }
 }
 
+const QUALITIES = ['best', '2160', '1440', '1080', '720', '480', '360', 'audio'] as const;
+const defaultQuality = ref('best');
+const qualityLoaded = ref(false);
+const savingQuality = ref(false);
+const ffmpegAvailable = ref(true);
+
+async function loadDefaultQuality() {
+  try {
+    const data = await $fetch<{ quality: string; ffmpegAvailable: boolean }>('/api/admin/settings/download-quality');
+    defaultQuality.value = data?.quality || 'best';
+    ffmpegAvailable.value = !!data?.ffmpegAvailable;
+    qualityLoaded.value = true;
+  } catch {
+    // Keep the default shown.
+  }
+}
+
+async function saveDefaultQuality() {
+  if (savingQuality.value) return;
+  savingQuality.value = true;
+  try {
+    await $fetch('/api/admin/settings/download-quality', { method: 'POST', body: { quality: defaultQuality.value } });
+    toast.success('Default download quality saved.');
+  } catch (err: any) {
+    toast.error(err?.data?.statusMessage || 'Could not save the default quality.');
+    await loadDefaultQuality();
+  } finally {
+    savingQuality.value = false;
+  }
+}
+
 const clipsEnabled = ref(false);
 const togglingClips = ref(false);
 
@@ -134,6 +177,7 @@ async function onClipsChange(event: Event) {
 onMounted(() => {
   loadSponsorBlock();
   loadClips();
+  loadDefaultQuality();
 });
 </script>
 

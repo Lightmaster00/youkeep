@@ -11,6 +11,7 @@ YouKeep is a sleek, self-hosted YouTube downloader and archiver built with Nuxt 
 - **FTS5 Virtual Table Search**: Highly performant search indexing of video titles, descriptions, and channel names.
 - **Robust Authentication**: Multi-user support with custom password modification.
 - **Custom Saved Paths**: Map downloaded channels directly to organized directories on disk.
+- **Per-Channel Download Quality**: Each channel picks a maximum resolution (up to 2160p) or audio-only; a global default covers the rest. The choice applies to future downloads only.
 
 ## Docker Deployment (Recommended)
 

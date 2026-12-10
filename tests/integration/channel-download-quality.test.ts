@@ -1,0 +1,124 @@
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
+import { EventEmitter } from 'events';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import Database from 'better-sqlite3';
+
+// yt-dlp and ffmpeg are never run: spawn hands back controllable fake processes.
+const children: { args: string[]; child: any }[] = [];
+vi.mock('child_process', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('child_process')>();
+  return {
+    ...actual,
+    // status 0 everywhere: ffmpeg counts as available.
+    spawnSync: () => ({ status: 0, stdout: Buffer.from(''), stderr: Buffer.from('') }),
+    spawn: (_cmd: string, args: string[]) => {
+      const child: any = new EventEmitter();
+      child.stdout = new EventEmitter();
+      child.stderr = new EventEmitter();
+      child.kill = vi.fn();
+      children.push({ args, child });
+      if (args.includes('--get-comments')) setImmediate(() => child.emit('close', 1));
+      return child;
+    },
+  };
+});
+
+import optionsHandler from '../../server/api/admin/channels/[id]/options.put';
+import { downloadVideoFile } from '../../server/utils/downloader';
+import { getDataDir } from '../../server/utils/dataDir';
+import { assertInTmp, createTestDb, insertChannel, insertVideo, mockEvent } from '../helpers/testDb';
+
+let db: Database.Database;
+let dir: string;
+
+beforeAll(() => {
+  // getYtdlPath() finds a (fake) managed binary instead of downloading one.
+  const bin = path.join(getDataDir(), 'bin');
+  assertInTmp(bin);
+  fs.mkdirSync(bin, { recursive: true });
+  fs.writeFileSync(path.join(bin, process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp'), 'fake');
+});
+
+beforeEach(() => {
+  vi.spyOn(console, 'log').mockImplementation(() => {});
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  db = createTestDb();
+  // The shared test schema lacks the follow-option columns options.put reads.
+  for (const col of ['download_videos INTEGER DEFAULT 1', 'download_shorts INTEGER DEFAULT 0',
+    'download_lives INTEGER DEFAULT 0', 'date_after TEXT']) db.exec(`ALTER TABLE channels ADD COLUMN ${col}`);
+  (globalThis as any).getDb = () => db;
+  (globalThis as any).requireAdmin = async () => ({ id: 'admin', role: 'admin' });
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'yk-quality-'));
+  db.prepare("INSERT INTO settings (key, value) VALUES ('default_downloads_dir', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(dir);
+  children.length = 0;
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+const tick = () => new Promise((r) => setImmediate(r));
+
+describe('PUT /api/admin/channels/:id/options — downloadQuality', () => {
+  it('stores a known quality and clears with null', async () => {
+    insertChannel(db, { id: 'c1', title: 'Chan' });
+    await optionsHandler(mockEvent('', { method: 'PUT', params: { id: 'c1' }, body: { downloadQuality: '720' } }));
+    expect((db.prepare('SELECT download_quality FROM channels WHERE id = ?').get('c1') as any).download_quality).toBe('720');
+    await optionsHandler(mockEvent('', { method: 'PUT', params: { id: 'c1' }, body: { downloadQuality: null } }));
+    expect((db.prepare('SELECT download_quality FROM channels WHERE id = ?').get('c1') as any).download_quality).toBeNull();
+  });
+
+  it('keeps the current quality when the field is not sent', async () => {
+    insertChannel(db, { id: 'c1', title: 'Chan' });
+    db.prepare("UPDATE channels SET download_quality = '480' WHERE id = 'c1'").run();
+    await optionsHandler(mockEvent('', { method: 'PUT', params: { id: 'c1' }, body: { downloadVideos: true } }));
+    expect((db.prepare('SELECT download_quality FROM channels WHERE id = ?').get('c1') as any).download_quality).toBe('480');
+  });
+
+  it.each(['4k', '1080p', '-720', '', 'BEST'])('refuses %j with a 400 (empty string clears instead)', async (bad) => {
+    insertChannel(db, { id: 'c1', title: 'Chan' });
+    if (bad === '') {
+      await optionsHandler(mockEvent('', { method: 'PUT', params: { id: 'c1' }, body: { downloadQuality: '' } }));
+      expect((db.prepare('SELECT download_quality FROM channels WHERE id = ?').get('c1') as any).download_quality).toBeNull();
+      return;
+    }
+    await expect(optionsHandler(mockEvent('', { method: 'PUT', params: { id: 'c1' }, body: { downloadQuality: bad } }))).rejects.toMatchObject({ statusCode: 400 });
+    expect((db.prepare('SELECT download_quality FROM channels WHERE id = ?').get('c1') as any).download_quality).toBeNull();
+  });
+});
+
+describe('a channel capped at 720 hands height<=720 to yt-dlp', () => {
+  it('passes the capped selector in the spawned arguments', async () => {
+    insertChannel(db, { id: 'c1', title: 'Chan', customSavePath: dir });
+    db.prepare("UPDATE channels SET download_quality = '720' WHERE id = 'c1'").run();
+    insertVideo(db, { id: 'v1', channelId: 'c1', downloadStatus: 'downloading' });
+
+    // The fake process never closes on its own; the promise stays pending and
+    // is discarded — only the spawned arguments matter here.
+    void downloadVideoFile('v1', 'c1').catch(() => {});
+    for (let i = 0; i < 50 && !children.some((c) => c.args.includes('--no-playlist')); i++) await tick();
+
+    const main = children.find((c) => c.args.includes('--no-playlist'));
+    expect(main, 'yt-dlp was never spawned').toBeTruthy();
+    const fIndex = main!.args.indexOf('-f');
+    expect(fIndex).toBeGreaterThan(-1);
+    expect(main!.args[fIndex + 1]).toContain('height<=720');
+    expect(main!.args[fIndex + 1].endsWith('/best')).toBe(true); // uncapped last fallback
+  });
+
+  it('a channel without a choice follows the global default', async () => {
+    insertChannel(db, { id: 'c2', title: 'Chan2', customSavePath: dir });
+    db.prepare("INSERT INTO settings (key, value) VALUES ('default_download_quality', '360') ON CONFLICT(key) DO UPDATE SET value = excluded.value").run();
+    insertVideo(db, { id: 'v2', channelId: 'c2', downloadStatus: 'downloading' });
+
+    void downloadVideoFile('v2', 'c2').catch(() => {});
+    for (let i = 0; i < 50 && !children.some((c) => c.args.includes('--no-playlist')); i++) await tick();
+
+    const main = children.find((c) => c.args.includes('--no-playlist'))!;
+    const fIndex = main.args.indexOf('-f');
+    expect(main.args[fIndex + 1]).toContain('height<=360');
+  });
+});

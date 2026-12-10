@@ -7,6 +7,7 @@ import { Cron } from 'croner';
 import { getDb } from './db';
 import { getDataDir } from './dataDir';
 import { parseChaptersFromInfoData, buildSponsorBlockMarkArgs, buildSponsorBlockRemoveArgs } from './chapters';
+import { buildFormatArgs, resolveDownloadQuality } from './downloadQuality';
 import { parseMaxConcurrentDownloads, hasCapacityForMoreDownloads, hasEnoughDiskSpace, resetStaleDownloadsForTable, runSyncAllEntities, workerErrorBackoffMs } from './concurrency';
 import { extractInfoFields, saveDownloadedVideo, sanitizeCategories, sanitizeTags, type VideoInfoFields } from './videoInfo';
 import { enqueueBackgroundImport } from './backgroundImports';
@@ -750,12 +751,14 @@ async function runSingleDownload(videoId: string, videoTitle: string, channelId:
       addLog(`Skipped "${videoTitle}" (${videoId}): ${err.message}`);
       return;
     }
-    // Mark as completed
+    // Mark as completed. An audio-only channel produces a file with no video
+    // stream: players use the thumbnail instead (is_audio_only).
+    const audioOnlyDone = resolveDownloadQuality(db, channelId) === 'audio' && isFfmpegAvailable();
     db.prepare(`
       UPDATE videos
-      SET download_status = 'completed', download_progress = 100, download_speed = null, download_eta = null, is_manually_queued = 0, last_error = null, retry_count = 0
+      SET download_status = 'completed', download_progress = 100, download_speed = null, download_eta = null, is_manually_queued = 0, last_error = null, retry_count = 0, is_audio_only = ?
       WHERE id = ?
-    `).run(videoId);
+    `).run(audioOnlyDone ? 1 : 0, videoId);
     addLog(`Download SUCCEEDED: "${videoTitle}"`);
   } catch (err: any) {
     recordFailedAttempt(videoId, videoTitle, err.message || String(err));
@@ -1084,6 +1087,15 @@ export function downloadVideoFile(videoId: string, channelId: string): Promise<v
     const sponsorBlockRemoveArgs = buildSponsorBlockRemoveArgs(sponsorBlockSettings);
 
     const channel = db.prepare('SELECT * FROM channels WHERE id = ?').get(channelId) as { title: string; custom_save_path: string | null; date_after?: string | null } | undefined;
+    // The channel's quality choice, else the global default, else 'best'.
+    // Audio-only without ffmpeg falls back to the default (the option is
+    // greyed out in the UI for the same reason).
+    let quality = resolveDownloadQuality(db, channelId);
+    if (quality === 'audio' && !ffmpegAvailable) {
+      addLog(`Channel ${channelId}: audio-only needs ffmpeg; downloading at the best available quality instead.`);
+      quality = 'best';
+    }
+    const { args: formatArgs, audioOnly } = buildFormatArgs(quality, ffmpegAvailable);
     const basePath = resolveChannelBaseDir(channel?.custom_save_path);
     const videoRow = db.prepare('SELECT is_short, title, is_manually_queued FROM videos WHERE id = ?').get(videoId) as { is_short: number; title: string; is_manually_queued: number | null } | undefined;
     // One folder per video: <base>/<Channel>/<Title> [<id>]/<Title> [<id>].<ext>
@@ -1108,7 +1120,7 @@ export function downloadVideoFile(videoId: string, channelId: string): Promise<v
 
     const args = [
       '--ignore-errors',
-      '-f', ffmpegAvailable ? 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best' : 'best[ext=mp4]/best',
+      ...formatArgs,
       '-o', outputTemplate,
       '--write-thumbnail',
       '--concurrent-fragments', '16',
@@ -1120,9 +1132,11 @@ export function downloadVideoFile(videoId: string, channelId: string): Promise<v
       ...sponsorBlockMarkArgs,
     ];
 
-    if (ffmpegAvailable) {
+    if (ffmpegAvailable && !audioOnly) {
       args.push('--convert-thumbnails', 'jpg');
       args.push('--merge-output-format', 'mp4');
+    }
+    if (ffmpegAvailable) {
       args.push(...sponsorBlockRemoveArgs);
     }
 
