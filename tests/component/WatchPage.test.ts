@@ -4,6 +4,7 @@ import { flushPromises } from '@vue/test-utils';
 import WatchPage from '../../app/pages/watch/[id].vue';
 import { useToast } from '../../app/composables/useToast';
 import { manualCopy } from '../../app/utils/clipboard';
+import { buildView } from '../../shared/displayPrefs';
 
 // The SSR-side fetch of the playlist panel must go through useRequestFetch
 // (forwards the viewer's cookies); a separate mock proves it does.
@@ -246,6 +247,47 @@ describe('watch page sidebar: related videos', () => {
     const w = await mountWatch();
     expect(relatedCalls().map(([, o]) => o.params.type)).toEqual(['short', 'video']);
     expect(w.text()).toContain('Related one');
+    w.unmount();
+  });
+});
+
+describe('watch page autoplay of suggestions', () => {
+  const relatedOne = async (url: string) => (url === '/api/videos'
+    ? { videos: [{ id: 'r1', title: 'Related one', duration: 60, view_count: 1, upload_date: '20260101', is_short: 0 }] }
+    : {});
+  const withAutoplay = (on: boolean) => {
+    useState('display_prefs').value = buildView({ autoplaySuggestions: on }, null);
+    useState('display_prefs_for').value = null;
+  };
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    useState('display_prefs').value = buildView({}, null);
+    useState('display_prefs_for').value = undefined;
+  });
+
+  it('plays the first suggestion when the video ends and autoplay is on', async () => {
+    requestFetchMock.mockImplementation(relatedOne);
+    withAutoplay(true);
+    const w = await mountWatch();
+    const push = vi.spyOn(useRouter(), 'push');
+    vi.useFakeTimers();
+    w.findComponent({ name: 'VideoPlayer' }).vm.$emit('ended');
+    expect(useToast().toasts.value.some((t: any) => String(t.message).includes('Related one'))).toBe(true);
+    vi.advanceTimersByTime(1600);
+    expect(push).toHaveBeenCalledWith('/watch/r1');
+    w.unmount();
+  });
+
+  it('stays on the video when autoplay is off', async () => {
+    requestFetchMock.mockImplementation(relatedOne);
+    withAutoplay(false);
+    const w = await mountWatch();
+    const push = vi.spyOn(useRouter(), 'push');
+    vi.useFakeTimers();
+    w.findComponent({ name: 'VideoPlayer' }).vm.$emit('ended');
+    vi.advanceTimersByTime(1600);
+    expect(push).not.toHaveBeenCalled();
     w.unmount();
   });
 });
