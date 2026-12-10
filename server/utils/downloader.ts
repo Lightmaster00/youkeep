@@ -7,6 +7,7 @@ import { Cron } from 'croner';
 import { getDb } from './db';
 import { getDataDir } from './dataDir';
 import { parseChaptersFromInfoData, buildSponsorBlockMarkArgs, buildSponsorBlockRemoveArgs } from './chapters';
+import { notifyNewVideoCompleted, notifyDownloadFailed, notifyYtdlpBroken } from './notifications';
 import { parseMaxConcurrentDownloads, hasCapacityForMoreDownloads, hasEnoughDiskSpace, resetStaleDownloadsForTable, runSyncAllEntities, workerErrorBackoffMs } from './concurrency';
 import { extractInfoFields, saveDownloadedVideo, sanitizeCategories, sanitizeTags, type VideoInfoFields } from './videoInfo';
 import { enqueueBackgroundImport } from './backgroundImports';
@@ -512,6 +513,7 @@ export async function updateYtdl(): Promise<string> {
     return output;
   } catch (err: any) {
     addLog(`yt-dlp update failed: ${err.message || err}`);
+    notifyYtdlpBroken(`The update check failed: ${err.message || err}`);
     throw err;
   }
 }
@@ -718,6 +720,7 @@ export function recordFailedAttempt(videoId: string, videoTitle: string, errMsg:
         WHERE id = ?
       `).run(errMsg, nextRetryCount, videoId);
       addLog(`Video "${videoTitle}" (${videoId}) permanently marked as failed after ${nextRetryCount} attempts.`);
+      notifyDownloadFailed({ title: videoTitle, error: errMsg });
     } else {
       // Back to pending; the worker takes videos with fewer failed attempts first,
       // so it goes to the end of the queue without touching created_at (which
@@ -757,6 +760,8 @@ async function runSingleDownload(videoId: string, videoTitle: string, channelId:
       WHERE id = ?
     `).run(videoId);
     addLog(`Download SUCCEEDED: "${videoTitle}"`);
+    // Fire-and-forget: a notification never slows the queue down.
+    notifyNewVideoCompleted({ title: videoTitle, kind: 'video', id: videoId });
   } catch (err: any) {
     recordFailedAttempt(videoId, videoTitle, err.message || String(err));
     // Brief pause so a rapidly-failing video isn't immediately re-picked; scoped to this
