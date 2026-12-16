@@ -83,3 +83,38 @@ describe('/search: Videos then Shorts', () => {
     w.unmount();
   });
 });
+
+describe('/search: what is said in the videos', () => {
+  const hit = (id: string) => ({ video: { id, title: `Video ${id}`, channel_title: 'Chan' }, lang: 'en', moments: [
+    { start: 3723.4, excerpt: [{ text: 'we eat ', match: false }, { text: 'sushi', match: true }, { text: '<b>now', match: false }] },
+  ] });
+
+  it('links each moment to the video at that time, and shows more on demand', async () => {
+    requestFetchMock.mockImplementation(async (url: string) => (url === '/api/videos/subtitle-search' ? { results: [hit('a')], hasMore: true } : {}));
+    vi.stubGlobal('$fetch', vi.fn(async () => ({ results: [hit('a'), hit('b')], hasMore: true })));
+    const w = await mountSuspended(SearchPage, { route: { path: '/search', query: { q: 'sushi' } } });
+    await flushPromises();
+    const moment = w.find('[data-testid="subtitle-moment"]');
+    expect(moment.attributes('href')).toBe('/watch/a?t=3723');
+    expect(moment.text()).toContain('1:02:03');
+    expect(moment.text()).toContain('…we eat sushi<b>now…');
+    expect(moment.find('mark').text()).toBe('sushi');
+    await w.find('[data-testid="spoken-more"]').trigger('click');
+    await flushPromises();
+    expect(w.findAll('[data-testid="subtitle-result"]')).toHaveLength(2);
+    expect(w.find('[data-testid="spoken-more"]').exists()).toBe(false);
+    w.unmount();
+  });
+
+  it('shows nothing when there is no result or the search fails', async () => {
+    for (const answer of [async () => ({ results: [], hasMore: false }), async () => { throw new Error('down'); }]) {
+      clearNuxtData();
+      requestFetchMock.mockImplementation(async (url: string) => (url === '/api/videos/subtitle-search' ? answer() : {}));
+      const w = await mountSuspended(SearchPage, { route: { path: '/search', query: { q: 'sushi' } } });
+      await flushPromises();
+      expect(w.find('[data-testid="search-spoken"]').exists()).toBe(false);
+      expect(w.find('[data-testid="search-videos"]').exists()).toBe(true);
+      w.unmount();
+    }
+  });
+});
