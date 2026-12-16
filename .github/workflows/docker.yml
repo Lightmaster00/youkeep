@@ -1,14 +1,15 @@
-name: Publish Docker image
+name: Test and publish
 
 on:
   push:
     branches: [main]
     tags: ['v*']
+  # Pull requests run the tests only; nothing is published.
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  packages: write
 
 # Every third-party action is pinned to the full commit SHA of a reviewed
 # release (the version it corresponds to is in the trailing comment), so a
@@ -33,7 +34,11 @@ jobs:
   publish:
     # An image (and `latest`) is only published once the test suite passed.
     needs: test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1

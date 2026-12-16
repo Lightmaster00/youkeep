@@ -296,9 +296,13 @@ describe('GET /downloads/...?w= (video thumbnails)', () => {
       active--;
     };
     const pending = ['c1', 'c2', 'c3', 'c4', 'c5'].map((id) => videoRoute(videoEvent(`${id}.jpg`, '?w=160')));
-    for (let i = 0; i < 20; i++) {
-      await new Promise((r) => setImmediate(r));
-      releases.shift()?.();
+    // The image headers are really read from disk: go by what started, not by a
+    // number of event-loop turns (a slow machine left every later test stuck).
+    for (let released = 0; released < 5;) {
+      await new Promise((r) => setTimeout(r, 1));
+      if (releases.length < 2 && ffmpegCalls.length < 5) continue;
+      const release = releases.shift();
+      if (release) { release(); released++; }
     }
     const bodies = await Promise.all(pending.map(async (p) => body(await p)));
     expect(bodies.every((b) => b === 'resized-160')).toBe(true);

@@ -171,11 +171,14 @@ describe('a configured downloads folder that is unavailable', () => {
     const target = path.join(dir, 'nas', 'videos');
     setDownloadsSetting(target);
 
+    // The worker also waits for real disk checks (statfs), which the fake clock
+    // does not move: every step leaves them a few real milliseconds.
+    const realSetTimeout = setTimeout;
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const worker = startQueueWorker();
-    const step = async () => { await vi.advanceTimersByTimeAsync(20_000); await new Promise((r) => setImmediate(r)); };
+    const step = async () => { await vi.advanceTimersByTimeAsync(20_000); await new Promise((r) => realSetTimeout(r, 5)); };
     try {
-      for (let i = 0; i < 5; i++) await step();
+      for (let i = 0; i < 5 || (i < 100 && !latestLogs.some((l) => /blocked/i.test(l))); i++) await step();
       expect(spawned).toHaveLength(0);
       expect((db.prepare("SELECT download_status FROM videos WHERE id = 'vid00000001'").get() as any).download_status).toBe('pending');
       expect(latestLogs.some((l) => /blocked/i.test(l))).toBe(true);
