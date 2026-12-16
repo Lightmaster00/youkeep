@@ -4,7 +4,7 @@ import crypto from 'crypto';
 import { Cron } from 'croner';
 import { getDb } from './db';
 import { getDataDir } from './dataDir';
-import { getYtdlPath, buildSpawnEnv, runProcessAsync, isFfmpegAvailable } from './ytdlp';
+import { getYtdlPath, buildSpawnEnv, runProcessAsync, isFfmpegAvailable, spawnYtdlp } from './ytdlp';
 import { addLog } from './downloadLog';
 import { isDirWritable, builtinDownloadsDirs } from './downloadFolders';
 import { usableChannelHints, CHANNEL_METADATA_TIMEOUT_MS, type ChannelFollowHints } from './channelIngest';
@@ -16,7 +16,7 @@ import { enqueueBackgroundImport } from './backgroundImports';
 import { enqueueAlbumMatch } from './albumMatchRunner';
 import { notifyNewVideoCompleted, notifyDownloadFailed } from './notifications';
 import { startProgressWriter, finishProgressWriter, stopProgressWriter } from './progressWriter';
-import { decodeChildOutput, isShuttingDown, killProcessTree, spawnInGroup, trackChild } from './processTree';
+import { isShuttingDown, killProcessTree } from './processTree';
 import { isWipeInProgress } from './libraryWipe';
 import { runInBackground } from './background';
 import { usableStoredSchedule } from './validation';
@@ -605,7 +605,7 @@ export function downloadMusicTrackFile(trackId: string, artistId: string, opts: 
       const env = buildSpawnEnv();
       addLog(`Starting ${wantClip ? 'clip' : 'audio'} download: ${ytdlPath} ${args.join(' ')}`);
       // Own process group: killing it also kills the ffmpeg yt-dlp started.
-      const child = decodeChildOutput(trackChild(spawnInGroup(ytdlPath, args, { env })));
+      const child = spawnYtdlp(ytdlPath, args, env);
       activeMusicProcesses.set(trackId, child);
       musicKeepFilesOnExit.delete(trackId); // a fresh attempt: no pause pending for it
       activeMusicDownloadStartTimes.set(trackId, attemptStartedAt);

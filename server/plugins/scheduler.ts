@@ -2,6 +2,7 @@ import { defineNitroPlugin } from 'nitropack/dist/runtime/plugin';
 import { initScheduler, syncAllChannels } from '../utils/videoSync';
 import { resetStaleDownloads, startQueueWorker } from '../utils/queueWorker';
 import { updateYtdl } from '../utils/ytdlp';
+import { sweepYtdlpRuns } from '../utils/ytdlpOptions';
 import { resumeInterruptedChannelImports } from '../utils/channelIngest';
 import { getDownloadsDirState } from '../utils/downloadFolders';
 import { backfillMissingVideoDurations, backfillMissingVideoSizes } from '../utils/videoDurations';
@@ -64,6 +65,13 @@ export default defineNitroPlugin((nitroApp) => {
   }
   // ...and again every day while the server runs.
   nitroApp.hooks.hook('close', startThumbCacheSweep());
+
+  // Cookie copies of yt-dlp runs a killed server left behind.
+  try {
+    sweepYtdlpRuns();
+  } catch (err) {
+    console.error('YouKeep Scheduler Plugin: could not remove old yt-dlp run folders:', err);
+  }
 
   console.log('YouKeep Scheduler Plugin: Initializing background cron jobs...');
   initScheduler();

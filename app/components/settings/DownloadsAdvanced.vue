@@ -2,7 +2,7 @@
   <details class="glass-panel downloads-advanced" data-testid="downloads-advanced">
     <summary class="downloads-advanced-summary">
       <span class="downloads-advanced-title">Advanced</span>
-      <span class="section-desc">Automatic sync schedules, sponsor segments in videos, and music video clips.</span>
+      <span class="section-desc">Automatic sync schedules, YouTube access (cookies, proxy, speed), sponsor segments in videos, and music video clips.</span>
     </summary>
 
     <div class="downloads-advanced-body">
@@ -27,6 +27,8 @@
           </select>
         </div>
       </section>
+
+      <YoutubeAccessSection />
 
       <section>
         <h3>Sponsor segments (videos)</h3>
@@ -80,6 +82,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import ScheduleForm from '~/components/settings/ScheduleForm.vue';
+import YoutubeAccessSection from '~/components/settings/YoutubeAccessSection.vue';
 import { useToast } from '~/composables/useToast';
 import { VIDEO_SCHEDULE_PRESETS, MUSIC_SCHEDULE_PRESETS, PODCAST_SCHEDULE_PRESETS } from '~/utils/schedulePresets';
 

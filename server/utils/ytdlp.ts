@@ -8,6 +8,7 @@ import { getDataDir } from './dataDir';
 import { notifyYtdlpBroken } from './notifications';
 import { decodeChildOutput, trackChild, spawnInGroup, killProcessTree } from './processTree';
 import { addLog } from './downloadLog';
+import { isBotCheck, pauseAllowanceMs, withYtdlpOptions } from './ytdlpOptions';
 
 // Builds a process env with common Homebrew/local bin dirs prepended to PATH,
 // so spawned binaries (yt-dlp, ffmpeg) are found regardless of the parent
@@ -120,6 +121,36 @@ function sha256OfFile(file: string): Promise<string> {
 // One install at a time: concurrent first callers share it.
 let ytdlInstall: Promise<string> | null = null;
 
+function managedYtdlpPath(): string {
+  return path.join(getBinDir(), process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp');
+}
+
+/**
+ * Starts yt-dlp with the admin's cookies, proxy, speed limit and pauses
+ * (ytdlpOptions.ts), in its own process group and reachable by shutdown.
+ * Every yt-dlp process goes through here.
+ */
+export function spawnYtdlp(ytdlpPath: string, args: string[], env: NodeJS.ProcessEnv): ReturnType<typeof spawnInGroup> {
+  const run = withYtdlpOptions(args);
+  let child: ReturnType<typeof spawnInGroup>;
+  try {
+    child = decodeChildOutput(trackChild(spawnInGroup(ytdlpPath, run.args, { env })));
+  } catch (err) {
+    run.cleanup();
+    throw err;
+  }
+  child.once('close', run.cleanup);
+  child.once('error', run.cleanup);
+  let reported = false;
+  child.stderr?.on('data', (data) => {
+    if (reported || !isBotCheck(data.toString())) return;
+    reported = true;
+    addLog('YouTube refuses this server until it signs in. Add or renew the cookies in Settings > Downloads > Advanced > YouTube access.');
+    notifyYtdlpBroken('YouTube asks this server to sign in. Add or renew the cookies in Settings > Downloads > Advanced.');
+  });
+  return child;
+}
+
 /**
  * Gets the path of the locally managed yt-dlp executable, downloading it if
  * it doesn't exist: the release asset is written to a temporary file, its
@@ -127,14 +158,12 @@ let ytdlInstall: Promise<string> | null = null;
  * renamed into place (refused, and nothing installed, on a mismatch).
  */
 export async function getYtdlPath(): Promise<string> {
-  const isWin = process.platform === 'win32';
-  const filename = isWin ? 'yt-dlp.exe' : 'yt-dlp';
-  const ytdlPath = path.join(getBinDir(), filename);
+  const ytdlPath = managedYtdlpPath();
   if (fs.existsSync(ytdlPath) && fs.statSync(ytdlPath).size > 0) {
     return ytdlPath;
   }
   if (!ytdlInstall) {
-    ytdlInstall = installYtdl(ytdlPath, filename).finally(() => { ytdlInstall = null; });
+    ytdlInstall = installYtdl(ytdlPath, path.basename(ytdlPath)).finally(() => { ytdlInstall = null; });
   }
   return ytdlInstall;
 }
@@ -235,11 +264,14 @@ export function runProcessAsync(
       fn();
     };
     try {
-      const child = decodeChildOutput(trackChild(spawnInGroup(commandPath, args, { env })));
+      const isYtdlp = path.resolve(commandPath) === managedYtdlpPath();
+      const child = isYtdlp
+        ? spawnYtdlp(commandPath, args, env)
+        : decodeChildOutput(trackChild(spawnInGroup(commandPath, args, { env })));
       let stdout = '';
       let stderr = '';
 
-      const limit = timeoutMs && timeoutMs > 0 ? timeoutMs : DEFAULT_PROCESS_TIMEOUT_MS;
+      const limit = (timeoutMs && timeoutMs > 0 ? timeoutMs : DEFAULT_PROCESS_TIMEOUT_MS) + (isYtdlp ? pauseAllowanceMs() : 0);
       timer = setTimeout(() => {
         killProcessTree(child);
         finish(() => reject(new Error(`Timed out after ${Math.round(limit / 1000)} s`)));
