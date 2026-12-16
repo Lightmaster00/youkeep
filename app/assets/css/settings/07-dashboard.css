@@ -1,0 +1,283 @@
+/* Overview banner, metric cards and health check. */
+/* Diagnostic Dashboard Enhancements */
+.settings-container .dashboard-banner {
+  margin-bottom: 16px;
+  padding: 24px;
+  border-radius: var(--border-radius-lg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  background: linear-gradient(135deg, rgba(30, 30, 50, 0.4) 0%, rgba(15, 15, 25, 0.5) 100%);
+}
+
+.settings-container .banner-content h2 {
+  font-size: 22px;
+  font-weight: 800;
+  color: white;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.01em;
+}
+
+.settings-container .banner-content p {
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  margin: 0;
+  max-width: 600px;
+  line-height: 1.5;
+}
+
+.settings-container .system-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+
+.settings-container .pulse-dot {
+  width: 6px;
+  height: 6px;
+  background: #10b981;
+  border-radius: 50%;
+  display: inline-block;
+  animation: pulse-badge 2s infinite ease-in-out;
+}
+
+@keyframes pulse-badge {
+  0% { transform: scale(0.85); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 0.6; }
+  100% { transform: scale(0.85); opacity: 1; }
+}
+
+.settings-container .banner-quick-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  background: rgba(255, 255, 255, 0.02);
+  padding: 14px 24px;
+  border-radius: var(--border-radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.settings-container .quick-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-container .stat-number {
+  font-size: 20px;
+  font-weight: 800;
+  color: white;
+  font-family: var(--font-title);
+}
+
+.settings-container .settings-text-accent {
+  color: var(--accent-secondary) !important;
+}
+
+.settings-container .stat-label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.settings-container .quick-stat-divider {
+  width: 1px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 480px) {
+  .settings-container .quick-stat-divider {
+    display: none;
+  }
+}
+
+.settings-container .metric-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.settings-container .metric-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+}
+
+.settings-container .metric-card:hover .metric-icon {
+  color: white;
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-2px);
+}
+
+.settings-container .metric-card.glow-purple:hover {
+  border-color: rgba(139, 92, 246, 0.3);
+  box-shadow: 0 8px 30px rgba(139, 92, 246, 0.1);
+}
+
+.settings-container .metric-card.glow-blue:hover {
+  border-color: rgba(59, 130, 246, 0.3);
+  box-shadow: 0 8px 30px rgba(59, 130, 246, 0.1);
+}
+
+.settings-container .metric-card.glow-green:hover {
+  border-color: rgba(16, 185, 129, 0.3);
+  box-shadow: 0 8px 30px rgba(16, 185, 129, 0.1);
+}
+
+.settings-container .metric-card.glow-pink:hover {
+  border-color: rgba(236, 72, 153, 0.3);
+  box-shadow: 0 8px 30px rgba(236, 72, 153, 0.1);
+}
+
+.settings-container .col-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding-bottom: 12px;
+}
+
+.settings-container .col-header h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.01em;
+  color: white;
+}
+
+.settings-container .stats-item-title-col {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-container .mini-tag {
+  font-size: 8px !important;
+  padding: 1px 4px !important;
+  border-radius: 4px !important;
+  line-height: 1 !important;
+}
+
+.settings-container .diagnostic-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-container .diagnostic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.settings-container .diag-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.settings-container .diag-label {
+  color: var(--text-secondary);
+}
+
+.settings-container .diag-value {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.settings-container .font-highlight {
+  color: var(--accent-primary) !important;
+}
+
+.settings-container .warning-highlight {
+  color: #fbbf24 !important;
+}
+
+.settings-container .diagnostic-check {
+  margin-top: auto;
+  background: rgba(16, 185, 129, 0.02);
+  border: 1px solid rgba(16, 185, 129, 0.1);
+  border-radius: var(--border-radius-md);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.settings-container .check-radar {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.settings-container .radar-dot {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  width: 6px;
+  height: 6px;
+  background: #10b981;
+  border-radius: 50%;
+}
+
+.settings-container .radar-ring {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #10b981;
+  border-radius: 50%;
+  animation: radar-ripple 1.8s infinite ease-out;
+  opacity: 0;
+}
+
+@keyframes radar-ripple {
+  0% { transform: scale(0.4); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+.settings-container .check-text h4 {
+  font-size: 13px;
+  font-weight: 700;
+  color: #34d399;
+  margin: 0;
+}
+
+.settings-container .check-text p {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin: 2px 0 0 0;
+}

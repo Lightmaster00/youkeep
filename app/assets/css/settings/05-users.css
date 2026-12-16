@@ -1,0 +1,198 @@
+/* Users: list, roles and permissions. */
+/* Users Admin Layout */
+.settings-container .users-layout {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .settings-container .users-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.settings-container .user-form-panel, .settings-container .users-list-panel {
+  padding: 24px;
+  border-radius: var(--border-radius-md);
+}
+
+.settings-container .role-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.settings-container .role-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.settings-container .role-option input {
+  display: none;
+}
+
+.settings-container .role-option span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.settings-container .role-option.selected {
+  border-color: var(--accent-primary);
+  background: rgba(139, 92, 246, 0.08);
+}
+
+.settings-container .role-option.selected span {
+  color: white;
+}
+
+.settings-container .permissions-grids {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.settings-container .perm-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-container .perm-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.settings-container .checklist-container {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  padding: 8px;
+  max-height: 150px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-container .check-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.settings-container .check-item input {
+  cursor: pointer;
+}
+
+.settings-container .check-item span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-container .settings-form-msg {
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.settings-container .settings-success-msg {
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+}
+
+.settings-container .settings-error-msg {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+.settings-container .users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-container .user-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: var(--border-radius-sm);
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.settings-container .user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-container .user-headline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-container .user-created {
+  font-size: 11px;
+}
+
+.settings-container .user-access-summary {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.settings-container .user-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.settings-container .btn-icon-sm {
+  padding: 8px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Account Profile Pane */
+.settings-container .profile-details-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.settings-container .ml-2 { margin-left: 8px; }
+.settings-container .mr-2 { margin-right: 8px; }
+.settings-container .mt-2 { margin-top: 8px; }
+.settings-container .mt-3 { margin-top: 12px; }
+.settings-container .mt-4 { margin-top: 24px; }
+.settings-container .text-success { color: #4ade80; }
+.settings-container .text-danger { color: #f87171; }
+.settings-container .text-muted { color: var(--text-muted); }
+
+.settings-container .spin-anim {
+  animation: spin 1.2s linear infinite;
+}

@@ -1,0 +1,86 @@
+/* System: binaries and the log terminal. */
+/* System diagnostics tab improvements */
+.settings-container .system-diagnostic-col .binary-path-box {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  padding: 10px 14px;
+  border-radius: var(--border-radius-md);
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-container .path-label {
+  color: var(--text-secondary);
+}
+
+.settings-container .path-code {
+  color: #a78bfa;
+  word-break: break-all;
+}
+
+.settings-container .diagnostic-version-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.settings-container .ffmpeg-warning-box {
+  background: rgba(245, 158, 11, 0.03);
+  border: 1px solid rgba(245, 158, 11, 0.1);
+  padding: 12px;
+  border-radius: var(--border-radius-md);
+}
+
+.settings-container .warning-title {
+  color: #fbbf24;
+  font-size: 12px;
+  display: block;
+}
+
+.settings-container .warning-desc {
+  font-size: 11px;
+  line-height: 1.4;
+  margin: 4px 0 0 0;
+  color: var(--text-secondary);
+}
+
+/* Terminal enhancement */
+.settings-container .logs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  margin-bottom: 14px;
+}
+
+.settings-container .terminal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.settings-container .terminal-dot.green {
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+
+.settings-container .logs-terminal {
+  background: #09090f;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.6);
+  padding: 16px;
+  border-radius: 6px;
+  max-height: 480px;
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  overflow-y: auto;
+}
+
+.settings-container .log-line {
+  line-height: 1.6;
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.01);
+}

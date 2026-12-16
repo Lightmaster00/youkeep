@@ -1,0 +1,206 @@
+/* Dashboard columns, buttons, section titles and search field. */
+/* Premium Settings Layout System */
+.settings-container .downloads-dashboard-layout, .settings-container .system-dashboard-layout, .settings-container .users-dashboard-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+@media (max-width: 1024px) {
+  .settings-container .downloads-dashboard-layout, .settings-container .system-dashboard-layout, .settings-container .users-dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.settings-container .downloads-header-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 24px;
+  border-radius: var(--border-radius-lg);
+  margin-bottom: 16px;
+}
+
+.settings-container .downloads-header-panel h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: white;
+  margin: 0 0 4px 0;
+}
+
+.settings-container .downloads-header-panel p {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Button & Card Styles */
+.settings-container .btn-primary-glow {
+  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+  color: white;
+  border: none;
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.2);
+}
+
+.settings-container .btn-primary-glow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.45);
+}
+
+.settings-container .btn-secondary-dark {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.settings-container .btn-secondary-dark:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: white;
+}
+
+.settings-container .btn-clean {
+  border-radius: var(--border-radius-md) !important;
+  font-size: 13px !important;
+}
+
+/* Form items icons */
+.settings-container .section-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  padding-bottom: 16px;
+}
+
+.settings-container .section-title-row h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: white;
+  margin: 0 0 2px 0;
+}
+
+.settings-container .section-title-row .section-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.settings-container .icon-orb {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.settings-container .icon-orb.bg-purple {
+  background: rgba(139, 92, 246, 0.15);
+  color: #a78bfa;
+  border: 1px solid rgba(139, 92, 246, 0.25);
+}
+
+.settings-container .icon-orb.bg-blue {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.25);
+}
+
+.settings-container .icon-orb.bg-pink {
+  background: rgba(236, 72, 153, 0.15);
+  color: #f472b6;
+  border: 1px solid rgba(236, 72, 153, 0.25);
+}
+
+/* Custom search elements */
+.settings-container .search-input-wrapper {
+  position: relative;
+  flex: 1;
+}
+
+.settings-container .settings-search-input {
+  padding-left: 40px !important;
+}
+
+.settings-container .search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.settings-container .results-header {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+
+.settings-container .search-results-grid {
+  display: grid;
+  /* min(300px, 100%) instead of a bare 300px: minmax()'s minimum is a hard
+     floor, so on a content box narrower than 300px (any viewport under
+     ~430px) the single column was wider than its container — the largest
+     overflow bug found in this sub-project (up to 172px at 320px on the
+     Downloads tab's real search results). No-op at every width where 300px
+     fits. */
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 12px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+/* .form-select (the preset-interval / visibility <select> elements in the
+   Downloads/Music/Podcasts ingestion forms) has no CSS rule anywhere in
+   this codebase — unlike its sibling .form-input, which has width: 100% in
+   main.css:148. Without it, a native <select> falls back to the browser's
+   default content-based sizing (fitting its widest <option> text,
+   e.g. "Every 12 hours"), ignoring its container's actual width.
+   max-width: 100% alone was tested and found inert here — only width: 100%
+   overrides a select's default sizing algorithm. */
+.settings-container .form-select {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Custom forms integration */
+.settings-container .policy-form-block {
+  width: 100%;
+}
+
+.settings-container .border-t {
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.settings-container .input-action-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.settings-container .input-action-row .form-input {
+  flex: 1;
+}
+
+.settings-container .flex-1 {
+  flex: 1;
+}
+
+.settings-container .flex-align-center {
+  display: flex;
+  align-items: center;
+}
+
+.settings-container .gap-10 {
+  gap: 10px;
+}

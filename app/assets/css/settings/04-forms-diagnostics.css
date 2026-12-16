@@ -1,0 +1,136 @@
+/* Checkboxes, schedules and diagnostics. */
+/* Configuration Elements */
+.settings-container .checkbox-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.settings-container .checkbox-container input {
+  display: none;
+}
+
+.settings-container .checkmark {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  display: inline-block;
+  position: relative;
+  transition: all 0.2s;
+}
+
+.settings-container .checkbox-container input:checked ~ .checkmark {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+.settings-container .checkbox-container input:checked ~ .checkmark::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.settings-container .schedule-settings-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .settings-container .schedule-settings-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+.settings-container .diagnostic-pre {
+  background: #030307;
+  padding: 12px;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 11px;
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.settings-container .diagnostic-status-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.settings-container .diagnostic-label {
+  font-weight: 600;
+  color: var(--text-secondary);
+  width: 70px;
+}
+
+.settings-container .badge-status {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.settings-container .badge-success {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.settings-container .badge-warning {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.settings-container .badge-danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.settings-container .diagnostic-version-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.settings-container .ffmpeg-warning-box {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.15);
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.settings-container .warning-title {
+  color: #f59e0b;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.settings-container .warning-desc {
+  margin: 0;
+}
+
+.settings-container .btn-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}

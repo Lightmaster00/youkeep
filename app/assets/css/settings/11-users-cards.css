@@ -1,0 +1,244 @@
+/* Users: role cards, permissions and user cards. */
+/* User management improvements */
+.settings-container .role-selector-premium {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+  /* The two .role-card children (each flex: 1, "Standard User" and
+     "Administrator") needed ~204px combined at a 320px viewport, where the
+     row's own available width was 142px. flex-wrap lets each card fall to
+     its own full-width row instead of overflowing. */
+  flex-wrap: wrap;
+}
+
+.settings-container .role-card {
+  flex: 1;
+  cursor: pointer;
+}
+
+.settings-container .role-card-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--border-radius-md);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  transition: all 0.25s ease;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.settings-container .role-card:hover .role-card-inner {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.settings-container .role-card.active .role-card-inner {
+  background: rgba(139, 92, 246, 0.1);
+  border-color: rgba(139, 92, 246, 0.4);
+  color: white;
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.08);
+}
+
+.settings-container .permissions-section-premium {
+  background: rgba(255, 255, 255, 0.01);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  padding: 16px;
+  border-radius: var(--border-radius-md);
+}
+
+.settings-container .permissions-section-premium h4 {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 10px 0;
+  color: white;
+}
+
+.settings-container .checklist-container-premium {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.02);
+  padding: 10px;
+  border-radius: 6px;
+}
+
+.settings-container .check-item-premium {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.settings-container .check-item-premium:hover {
+  color: var(--text-primary);
+}
+
+.settings-container .credentials-alert-box {
+  background: rgba(16, 185, 129, 0.04);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+  padding: 16px;
+  border-radius: var(--border-radius-md);
+}
+
+.settings-container .alert-title {
+  color: #34d399;
+  font-size: 13.5px;
+  display: block;
+}
+
+.settings-container .credentials-display {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.settings-container .pass-code {
+  font-size: 13px !important;
+  color: #34d399 !important;
+  background: rgba(0, 0, 0, 0.3) !important;
+  padding: 3px 8px !important;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.settings-container .user-card-premium {
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: var(--border-radius-lg);
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease;
+}
+
+.settings-container .user-card-premium:hover {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+  transform: translateY(-2px);
+}
+
+.settings-container .user-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.settings-container .user-avatar-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 10px rgba(139, 92, 246, 0.15);
+}
+
+.settings-container .user-headline-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* Without this, the column's automatic minimum size is floored by its
+     content (a real username like "dev-fixture-admin" has no breakable
+     characters), which overflowed the ~104px header row at a 320px
+     viewport even before considering the badge below. */
+  min-width: 0;
+}
+
+.settings-container .user-headline-col h4 {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: white;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Scoped to .user-headline-col specifically — the global .badge class
+   (main.css:310) is used elsewhere in the app and must not be changed.
+   "Administrator" is one unbreakable word with the same shape as the h4
+   username above: min-width: 0 lets it shrink, the rest truncates it. */
+.settings-container .user-headline-col .badge {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+}
+
+
+.settings-container .user-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  padding-left: 56px;
+}
+
+.settings-container .user-card-action-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-left: 56px;
+}
+
+.settings-container .btn-action-premium-icon {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.settings-container .btn-action-premium-icon:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: white;
+}
+
+.settings-container .btn-action-premium-icon.danger-icon:hover {
+  background: rgba(239, 68, 68, 0.08);
+  color: #f87171;
+}
+
+.settings-container .btn-action-premium-icon:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+}
+
+/* Redesigned grid results for fluid layout */
+.settings-container .users-list-grid {
+  display: grid;
+  /* Same fix as .search-results-grid in Task 1: minmax()'s 300px minimum
+     overflowed any content box under ~430px (measured 158px overflow at
+     320px with 2 real user accounts). */
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 16px;
+}
+
+.settings-container .ingest-form .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
