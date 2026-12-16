@@ -493,6 +493,25 @@ export function openDatabase(dbPath: string): Database.Database {
   // Per-channel download quality (server/utils/downloadQuality.ts): NULL = the
   // global default_download_quality setting, which itself defaults to 'best'.
   try { db.exec(`ALTER TABLE channels ADD COLUMN download_quality TEXT;`); } catch (e) {}
+  // Per-channel retention (server/utils/retention.ts): keep the N last videos
+  // and/or the videos less than X days old; NULL = that limit is off. Shorts
+  // count in their own bucket by default.
+  try { db.exec(`ALTER TABLE channels ADD COLUMN retention_keep_last INTEGER;`); } catch (e) {}
+  try { db.exec(`ALTER TABLE channels ADD COLUMN retention_max_age_days INTEGER;`); } catch (e) {}
+  try { db.exec(`ALTER TABLE channels ADD COLUMN retention_shorts_separate INTEGER DEFAULT 1;`); } catch (e) {}
+  // Set for good on a video a person added or queued (is_manually_queued is
+  // cleared once it is downloaded): retention never removes it.
+  try { db.exec(`ALTER TABLE videos ADD COLUMN added_by_hand INTEGER NOT NULL DEFAULT 0;`); } catch (e) {}
+  // Videos a retention pass removed: a later sync never re-queues these ids
+  // (an admin adding one by hand removes its record and re-queues it).
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS pruned_videos (
+      video_id TEXT PRIMARY KEY,
+      channel_id TEXT NOT NULL,
+      pruned_at INTEGER NOT NULL,
+      reason TEXT NOT NULL
+    );
+  `);
   db.exec(`
     CREATE TABLE IF NOT EXISTS user_seen_videos (
       user_id TEXT NOT NULL,

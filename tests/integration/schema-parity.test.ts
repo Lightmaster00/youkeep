@@ -34,7 +34,7 @@ const REAL_ONLY: Record<string, { reason: string; names: string[] }> = {
       'channels.description', 'channels.banner_url', 'channels.download_videos', 'channels.download_shorts', 'channels.download_lives', 'channels.date_after',
       'podcast_episodes.share_token',
       'users.first_name', 'users.last_name', 'users.email', 'users.phone', 'users.dob',
-      'videos.size_bytes', 'videos.like_count',
+      'videos.like_count',
     ],
   },
   triggers: {

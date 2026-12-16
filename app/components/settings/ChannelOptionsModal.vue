@@ -33,6 +33,8 @@
         <p class="section-desc">YouKeep adds a folder per channel and per video inside this folder.</p>
       </div>
 
+      <RetentionSettings :channel-id="channelId" :form="form" />
+
       <div class="channel-options-actions">
         <button type="button" class="btn btn-secondary" @click="$emit('close')">Cancel</button>
         <button type="submit" class="btn btn-primary" :disabled="saving" data-testid="opt-save">{{ saving ? 'Saving...' : 'Save' }}</button>
@@ -44,6 +46,7 @@
 <script setup lang="ts">
 import { ref, reactive, watch } from 'vue';
 import BaseModal from '~/components/BaseModal.vue';
+import RetentionSettings from '~/components/settings/RetentionSettings.vue';
 import { useToast } from '~/composables/useToast';
 
 const props = defineProps<{ channelId: string | null; channelName: string }>();
@@ -53,7 +56,7 @@ const toast = useToast();
 const loading = ref(false);
 const loadError = ref(false);
 const saving = ref(false);
-const form = reactive({ downloadVideos: true, downloadShorts: false, downloadLives: false, dateAfter: '', customSavePath: '', downloadQuality: '' });
+const form = reactive({ downloadVideos: true, downloadShorts: false, downloadLives: false, dateAfter: '', customSavePath: '', downloadQuality: '', retentionKeepLast: '', retentionMaxAgeDays: '', retentionShortsSeparate: true });
 
 const QUALITIES = ['best', '2160', '1440', '1080', '720', '480', '360', 'audio'] as const;
 const ffmpegAvailable = ref(true);
@@ -87,6 +90,9 @@ async function load(id: string) {
     form.dateAfter = toInputDate(c.date_after);
     form.customSavePath = c.custom_save_path || '';
     form.downloadQuality = typeof c.download_quality === 'string' ? c.download_quality : '';
+    form.retentionKeepLast = c.retention_keep_last != null ? String(c.retention_keep_last) : '';
+    form.retentionMaxAgeDays = c.retention_max_age_days != null ? String(c.retention_max_age_days) : '';
+    form.retentionShortsSeparate = c.retention_shorts_separate == null || Number(c.retention_shorts_separate) === 1;
   } catch {
     loadError.value = true;
   } finally {
@@ -110,6 +116,9 @@ async function save() {
         dateAfter: form.dateAfter || null,
         customSavePath: form.customSavePath.trim() || null,
         downloadQuality: form.downloadQuality || null,
+        retentionKeepLast: form.retentionKeepLast === '' ? null : Number(form.retentionKeepLast),
+        retentionMaxAgeDays: form.retentionMaxAgeDays === '' ? null : Number(form.retentionMaxAgeDays),
+        retentionShortsSeparate: form.retentionShortsSeparate,
       },
     });
     toast.success('Channel options saved.');

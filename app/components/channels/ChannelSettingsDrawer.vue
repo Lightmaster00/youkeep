@@ -84,6 +84,8 @@
               />
             </div>
 
+            <RetentionSettings :channel-id="channelId" :form="formPref" />
+
             <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 8px;" :disabled="savingPref">
               <span v-if="savingPref" class="spinner-sm mr-2"></span>
               <span>Save preferences</span>
@@ -118,6 +120,7 @@ import { useToast } from '~/composables/useToast';
 import { useChannelDetail } from '~/composables/useChannelDetail';
 import { useChannelsList } from '~/composables/useChannelsList';
 import ChannelCategoryEditor from '~/components/channels/ChannelCategoryEditor.vue';
+import RetentionSettings from '~/components/settings/RetentionSettings.vue';
 
 const props = defineProps<{ showDrawer: boolean }>();
 const emit = defineEmits<{ 'update:showDrawer': [value: boolean] }>();
@@ -175,7 +178,10 @@ const { refreshChannels } = await useChannelsList();
 const formPref = reactive({
   downloadVideos: true,
   downloadShorts: false,
-  customSavePath: ''
+  customSavePath: '',
+  retentionKeepLast: '',
+  retentionMaxAgeDays: '',
+  retentionShortsSeparate: true
 });
 const savingPref = ref(false);
 const prefMessage = ref('');
@@ -190,6 +196,9 @@ watch(channel, (newVal) => {
     formPref.downloadVideos = newVal.download_videos === 1;
     formPref.downloadShorts = newVal.download_shorts === 1;
     formPref.customSavePath = newVal.custom_save_path || '';
+    formPref.retentionKeepLast = newVal.retention_keep_last != null ? String(newVal.retention_keep_last) : '';
+    formPref.retentionMaxAgeDays = newVal.retention_max_age_days != null ? String(newVal.retention_max_age_days) : '';
+    formPref.retentionShortsSeparate = newVal.retention_shorts_separate == null || Number(newVal.retention_shorts_separate) === 1;
 
     // date_after is deprecated
   }
@@ -227,7 +236,10 @@ const handleSavePreferences = async () => {
         downloadShorts: formPref.downloadShorts,
         // The PUT is partial: the date filter (set from Settings > Library) is
         // not part of this form and is left untouched.
-        customSavePath: formPref.customSavePath || null
+        customSavePath: formPref.customSavePath || null,
+        retentionKeepLast: formPref.retentionKeepLast === '' ? null : Number(formPref.retentionKeepLast),
+        retentionMaxAgeDays: formPref.retentionMaxAgeDays === '' ? null : Number(formPref.retentionMaxAgeDays),
+        retentionShortsSeparate: formPref.retentionShortsSeparate
       }
     });
     toast.success('Download options saved.');

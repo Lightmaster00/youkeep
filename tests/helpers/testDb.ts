@@ -123,7 +123,18 @@ export function createTestDb(): Database.Database {
       created_at INTEGER NOT NULL,
       categories TEXT,
       categories_override TEXT,
-      download_quality TEXT
+      download_quality TEXT,
+      retention_keep_last INTEGER,
+      retention_max_age_days INTEGER,
+      retention_shorts_separate INTEGER DEFAULT 1
+    );
+
+    -- Videos a retention pass removed: later syncs never re-queue these ids.
+    CREATE TABLE pruned_videos (
+      video_id TEXT PRIMARY KEY,
+      channel_id TEXT NOT NULL,
+      pruned_at INTEGER NOT NULL,
+      reason TEXT NOT NULL
     );
 
     CREATE TABLE videos (
@@ -144,8 +155,10 @@ export function createTestDb(): Database.Database {
       download_eta TEXT,
       retry_count INTEGER DEFAULT 0,
       last_error TEXT,
+      size_bytes INTEGER,
       priority INTEGER DEFAULT 0,
       is_manually_queued INTEGER DEFAULT 0,
+      added_by_hand INTEGER NOT NULL DEFAULT 0,
       local_video_path TEXT,
       local_thumbnail_path TEXT,
       categories TEXT,

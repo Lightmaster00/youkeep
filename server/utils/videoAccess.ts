@@ -54,6 +54,7 @@ export const CHANNEL_PUBLIC_COLUMNS = ['id', 'title', 'description', 'avatar_url
 export const CHANNEL_ADMIN_COLUMNS = [
   'download_videos', 'download_shorts', 'download_lives', 'date_after', 'sync_status',
   'custom_save_path', 'import_status', 'import_error', 'download_quality',
+  'retention_keep_last', 'retention_max_age_days', 'retention_shorts_separate',
 ] as const;
 
 export function channelColumnsSql(viewer: VideoViewer | null, c = 'c'): string {

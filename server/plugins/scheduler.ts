@@ -11,6 +11,7 @@ import { startAfterUpdate } from '../utils/startup';
 import { resetSyncAllFlags } from '../utils/concurrency';
 import { runInBackground } from '../utils/background';
 import { scheduleStartupCatchUp } from '../utils/autoSync';
+import { initRetentionScheduler } from '../utils/retention';
 
 // Fire-and-forget: fills NULL durations of already-downloaded videos via ffprobe.
 function runDurationBackfill() {
@@ -64,6 +65,8 @@ export default defineNitroPlugin((nitroApp) => {
   initScheduler();
   initMusicScheduler();
   initPodcastScheduler();
+  // Daily retention sweep over the channels that set a limit.
+  initRetentionScheduler();
 
   // Clean up interrupted downloads and start processing immediately on startup
   console.log('YouKeep Scheduler Plugin: Cleaning up stale downloads...');

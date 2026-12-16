@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
   const nextPriority = (maxPriorityResult?.maxPriority || 0) + 1;
 
   // Set the target video priority to nextPriority so it gets processed next and mark manually queued
-  db.prepare('UPDATE videos SET priority = ?, is_manually_queued = 1 WHERE id = ?').run(nextPriority, videoId);
+  db.prepare('UPDATE videos SET priority = ?, is_manually_queued = 1, added_by_hand = 1 WHERE id = ?').run(nextPriority, videoId);
 
   // Trigger worker
   runInBackground('startQueueWorker', () => startQueueWorker());

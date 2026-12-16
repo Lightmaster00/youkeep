@@ -25,6 +25,7 @@ export default defineEventHandler(async (event) => {
         download_speed = NULL, 
         download_eta = NULL,
         is_manually_queued = 1,
+        added_by_hand = 1,
         priority = ? 
     WHERE id = ? AND download_status != 'completed'
   `);
