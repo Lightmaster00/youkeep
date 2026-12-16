@@ -84,8 +84,11 @@ describe('the secret at rest', () => {
     expect(stored).not.toContain(secret); // the plaintext is nowhere in it
     expect(decryptTotpSecret(stored)).toBe(secret);
 
-    // A flipped character breaks the authentication tag.
-    const tampered = stored.slice(0, -4) + (stored.endsWith('A') ? 'B' : 'A') + stored.slice(-3);
+    // One flipped bit breaks the authentication tag.
+    const parts = stored.split(':');
+    const encrypted = Buffer.from(parts[3]!, 'base64');
+    encrypted[0]! ^= 1;
+    const tampered = [...parts.slice(0, 3), encrypted.toString('base64')].join(':');
     expect(decryptTotpSecret(tampered)).toBeNull();
     expect(decryptTotpSecret('garbage')).toBeNull();
   });
