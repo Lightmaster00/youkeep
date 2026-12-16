@@ -484,6 +484,20 @@ export function openDatabase(dbPath: string): Database.Database {
       FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
     );
   `);
+  // Notification destinations (server/utils/notifications.ts): ntfy, Discord
+  // or a generic webhook, each with its own events. config_json holds the
+  // secrets (token, webhook URL, signing secret): masked by the API, never logged.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS notification_targets (
+      id TEXT PRIMARY KEY,
+      type TEXT NOT NULL CHECK(type IN ('ntfy', 'discord', 'webhook')),
+      name TEXT NOT NULL,
+      config_json TEXT NOT NULL DEFAULT '{}',
+      events_json TEXT NOT NULL DEFAULT '[]',
+      enabled INTEGER NOT NULL DEFAULT 1,
+      created_at INTEGER NOT NULL
+    );
+  `);
   // Security log (server/utils/securityLog.ts): capped and purged after 90 days.
   db.exec(`
     CREATE TABLE IF NOT EXISTS security_events (
