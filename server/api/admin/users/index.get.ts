@@ -5,7 +5,7 @@ export default defineEventHandler(async (event) => {
   const db = getDb();
 
   const users = db.prepare(`
-    SELECT id, username, role, created_at 
+    SELECT id, username, role, created_at, totp_enabled 
     FROM users 
     ORDER BY username ASC
   `).all() as any[];

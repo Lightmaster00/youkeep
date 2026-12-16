@@ -98,7 +98,8 @@
     "passwordsMismatch": "As senhas não coincidem.",
     "setupFailed": "Falha na configuração.",
     "incorrect": "Credenciais incorretas.",
-    "authFailed": "Falha na autenticação"
+    "authFailed": "Falha na autenticação",
+    "totpCodeLabel": "Código de autenticação"
   },
   "error": {
     "home": "Início do YouKeep",
@@ -176,7 +177,31 @@
     "revokeMessage": "Revogar este token? Qualquer aplicativo que o use perderá o acesso imediatamente.",
     "neverExpires": "Nunca expira",
     "expired": "Expirado",
-    "expiresIn": "Expira em {count} dia | Expira em {count} dias"
+    "expiresIn": "Expira em {count} dia | Expira em {count} dias",
+    "totpTitle": "Autenticação de dois fatores",
+    "totpDesc": "Um código de seis dígitos de um aplicativo autenticador (Aegis, 2FAS, Google Authenticator…), exigido em cada login.",
+    "totpEnable": "Ativar a autenticação de dois fatores",
+    "totpDisable": "Desativar a autenticação de dois fatores",
+    "totpConfirmPassword": "Sua senha",
+    "totpScanTitle": "1. Escaneie o código QR",
+    "totpScanDesc": "Com um aplicativo autenticador. O código é desenhado no seu navegador; o segredo não vai para nenhum serviço externo.",
+    "totpManualKey": "Ou digite esta chave manualmente:",
+    "totpVerifyTitle": "2. Digite um código do aplicativo",
+    "totpCodePlaceholder": "Código de 6 dígitos",
+    "totpVerify": "Verificar e ativar",
+    "totpEnabledMsg": "A autenticação de dois fatores está ativada.",
+    "totpEnableFailed": "Esse código não está correto.",
+    "totpRecoveryTitle": "Códigos de recuperação",
+    "totpRecoveryDesc": "Guarde-os em um lugar seguro: cada um funciona uma única vez no lugar de um código. Só são mostrados agora.",
+    "totpCopyCodes": "Copiar",
+    "totpDownloadCodes": "Baixar",
+    "totpCodesCopied": "Códigos de recuperação copiados.",
+    "totpRegenerate": "Regenerar os códigos de recuperação",
+    "totpRegenerated": "Novos códigos de recuperação gerados.",
+    "totpDisableTitle": "Desativar a autenticação de dois fatores",
+    "totpDisabledMsg": "A autenticação de dois fatores está desativada.",
+    "totpPasswordWrong": "A senha não está correta.",
+    "totpSetupRequired": "Seu administrador exige autenticação de dois fatores. Configure-a para continuar."
   },
   "video": {
     "views": "{views} visualizações",

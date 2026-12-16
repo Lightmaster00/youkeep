@@ -39,6 +39,9 @@ export function createTestDb(): Database.Database {
       must_change_password INTEGER DEFAULT 0,
       ui_language TEXT,
       content_language TEXT,
+      totp_secret_enc TEXT,
+      totp_enabled INTEGER NOT NULL DEFAULT 0,
+      totp_last_step INTEGER,
       created_at INTEGER NOT NULL
     );
 
@@ -48,8 +51,19 @@ export function createTestDb(): Database.Database {
       expires_at INTEGER NOT NULL,
       last_seen_at INTEGER,
       remember INTEGER NOT NULL DEFAULT 1,
+      totp_verified_at INTEGER,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
+
+    -- Ten single-use recovery codes per account, bcrypt-hashed.
+    CREATE TABLE user_recovery_codes (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      code_hash TEXT NOT NULL,
+      used_at INTEGER,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+    CREATE INDEX idx_user_recovery_codes_user ON user_recovery_codes(user_id);
 
     CREATE TABLE api_tokens (
       id TEXT PRIMARY KEY,

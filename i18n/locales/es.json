@@ -98,7 +98,8 @@
     "passwordsMismatch": "Las contraseñas no coinciden.",
     "setupFailed": "Error en la configuración.",
     "incorrect": "Credenciales incorrectas.",
-    "authFailed": "Error de autenticación"
+    "authFailed": "Error de autenticación",
+    "totpCodeLabel": "Código de autenticación"
   },
   "error": {
     "home": "Inicio de YouKeep",
@@ -176,7 +177,31 @@
     "revokeMessage": "¿Revocar este token? Cualquier aplicación que lo use perderá el acceso de inmediato.",
     "neverExpires": "No caduca",
     "expired": "Caducado",
-    "expiresIn": "Caduca en {count} día | Caduca en {count} días"
+    "expiresIn": "Caduca en {count} día | Caduca en {count} días",
+    "totpTitle": "Autenticación en dos pasos",
+    "totpDesc": "Un código de seis cifras de una aplicación de autenticación (Aegis, 2FAS, Google Authenticator…), requerido en cada inicio de sesión.",
+    "totpEnable": "Activar la doble autenticación",
+    "totpDisable": "Desactivar la doble autenticación",
+    "totpConfirmPassword": "Tu contraseña",
+    "totpScanTitle": "1. Escanea el código QR",
+    "totpScanDesc": "Con una aplicación de autenticación. El código se dibuja en tu navegador; el secreto no sale hacia ningún servicio externo.",
+    "totpManualKey": "O introduce esta clave manualmente:",
+    "totpVerifyTitle": "2. Introduce un código de la aplicación",
+    "totpCodePlaceholder": "Código de 6 cifras",
+    "totpVerify": "Verificar y activar",
+    "totpEnabledMsg": "La autenticación en dos pasos está activada.",
+    "totpEnableFailed": "Ese código no es correcto.",
+    "totpRecoveryTitle": "Códigos de recuperación",
+    "totpRecoveryDesc": "Guárdlos en un lugar seguro: cada uno sirve una sola vez en lugar de un código. Solo se muestran ahora.",
+    "totpCopyCodes": "Copiar",
+    "totpDownloadCodes": "Descargar",
+    "totpCodesCopied": "Códigos de recuperación copiados.",
+    "totpRegenerate": "Regenerar los códigos de recuperación",
+    "totpRegenerated": "Nuevos códigos de recuperación generados.",
+    "totpDisableTitle": "Desactivar la doble autenticación",
+    "totpDisabledMsg": "La autenticación en dos pasos está desactivada.",
+    "totpPasswordWrong": "La contraseña no es correcta.",
+    "totpSetupRequired": "Tu administrador requiere la autenticación en dos pasos. Configúrala para continuar."
   },
   "video": {
     "views": "{views} visualizaciones",

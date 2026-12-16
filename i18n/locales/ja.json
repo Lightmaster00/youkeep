@@ -98,7 +98,8 @@
     "passwordsMismatch": "パスワードが一致しません。",
     "setupFailed": "セットアップに失敗しました。",
     "incorrect": "認証情報が正しくありません。",
-    "authFailed": "認証に失敗しました"
+    "authFailed": "認証に失敗しました",
+    "totpCodeLabel": "認証コード"
   },
   "error": {
     "home": "YouKeep ホーム",
@@ -176,7 +177,31 @@
     "revokeMessage": "このトークンを無効化しますか？使用中のアプリはすぐにアクセスできなくなります。",
     "neverExpires": "無期限",
     "expired": "期限切れ",
-    "expiresIn": "あと{count}日で期限切れ"
+    "expiresIn": "あと{count}日で期限切れ",
+    "totpTitle": "二要素認証",
+    "totpDesc": "認証アプリ（Aegis、2FAS、Google Authenticator…）の6桁のコード。ログインのたびに必要です。",
+    "totpEnable": "二要素認証を有効にする",
+    "totpDisable": "二要素認証を無効にする",
+    "totpConfirmPassword": "パスワード",
+    "totpScanTitle": "1. QRコードをスキャン",
+    "totpScanDesc": "認証アプリで読み取ります。QRはブラウザ上で描画され、シークレットは外部サービスに送信されません。",
+    "totpManualKey": "またはこのキーを手動で入力：",
+    "totpVerifyTitle": "2. アプリのコードを入力",
+    "totpCodePlaceholder": "6桁のコード",
+    "totpVerify": "確認して有効にする",
+    "totpEnabledMsg": "二要素認証が有効です。",
+    "totpEnableFailed": "そのコードは正しくありません。",
+    "totpRecoveryTitle": "リカバリーコード",
+    "totpRecoveryDesc": "安全な場所に保管してください：各コードは1回だけ使用できます。表示されるのは今だけです。",
+    "totpCopyCodes": "コピー",
+    "totpDownloadCodes": "ダウンロード",
+    "totpCodesCopied": "リカバリーコードをコピーしました。",
+    "totpRegenerate": "リカバリーコードを再生成",
+    "totpRegenerated": "新しいリカバリーコードを生成しました。",
+    "totpDisableTitle": "二要素認証を無効にする",
+    "totpDisabledMsg": "二要素認証は無効です。",
+    "totpPasswordWrong": "パスワードが正しくありません。",
+    "totpSetupRequired": "管理者が二要素認証を要求しています。続行するには設定してください。"
   },
   "video": {
     "views": "{views}回視聴",

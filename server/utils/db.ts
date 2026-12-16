@@ -457,6 +457,25 @@ export function openDatabase(dbPath: string): Database.Database {
   // migration count as "remember me" so nobody is signed out by an upgrade.
   try { db.exec(`ALTER TABLE sessions ADD COLUMN last_seen_at INTEGER;`); } catch (e) {}
   try { db.exec(`ALTER TABLE sessions ADD COLUMN remember INTEGER NOT NULL DEFAULT 1;`); } catch (e) {}
+  // Two-factor authentication (server/utils/totp.ts): the secret is stored
+  // encrypted (AES-256-GCM, key derived from csrf_secret), totp_last_step is
+  // the replay guard, and the ten recovery codes are bcrypt hashes.
+  try { db.exec(`ALTER TABLE users ADD COLUMN totp_secret_enc TEXT;`); } catch (e) {}
+  try { db.exec(`ALTER TABLE users ADD COLUMN totp_enabled INTEGER NOT NULL DEFAULT 0;`); } catch (e) {}
+  try { db.exec(`ALTER TABLE users ADD COLUMN totp_last_step INTEGER;`); } catch (e) {}
+  // When a session last proved a TOTP code: creating an API token from a
+  // session needs one less than ten minutes old while TOTP is on.
+  try { db.exec(`ALTER TABLE sessions ADD COLUMN totp_verified_at INTEGER;`); } catch (e) {}
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS user_recovery_codes (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      code_hash TEXT NOT NULL,
+      used_at INTEGER,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+  `);
+  try { db.exec(`CREATE INDEX IF NOT EXISTS idx_user_recovery_codes_user ON user_recovery_codes(user_id);`); } catch (e) {}
   // Home, subscriptions and recommendations: YouTube categories and tags (JSON
   // arrays, filled after a download or by the metadata backfill), the
   // server-side resume position, and "seen" marks of subscription videos.

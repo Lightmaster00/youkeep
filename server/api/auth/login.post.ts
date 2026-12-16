@@ -5,6 +5,7 @@ import { verifyPassword, createSession } from '../../utils/auth';
 import { loginLockStatus, recordFailedLoginAttempt, clearLoginAttemptsFor } from '../../utils/rateLimit';
 import { getClientIp, trustedProxyHops } from '../../utils/trustProxy';
 import { recordSecurityEvent, isKnownLoginIp } from '../../utils/securityLog';
+import { createTotpChallenge } from '../../utils/totpChallenge';
 
 export default defineEventHandler(async (event) => {
   const body = await readJsonObject(event);
@@ -78,6 +79,18 @@ export default defineEventHandler(async (event) => {
   }
 
   clearLoginAttemptsFor(ip, username);
+
+  // Two-factor on: no session yet — a five-minute challenge bound to this
+  // account and address, proved at POST /api/auth/login/totp.
+  if (user.totp_enabled === 1) {
+    return {
+      success: true,
+      totpRequired: true,
+      challenge: createTotpChallenge(user.id, ip),
+      user: { id: user.id, username: user.username, role: user.role, mustChangePassword: user.must_change_password === 1 },
+    };
+  }
+
   // "Remember me": without it the session also ends after 24 h unused.
   await createSession(user.id, event, { remember: body.remember === true });
   if (!isKnownLoginIp(user.id, ip)) {

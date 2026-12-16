@@ -33,6 +33,12 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
     return navigateTo(safeRedirectPath(to.query.redirect) || '/');
   }
 
+  // An admin forces two-factor: an account without it goes to its setup page,
+  // the same pattern as the temporary password (the account page is reachable).
+  if (auth.user.value?.totpSetupRequired && to.path !== '/account') {
+    return navigateTo('/account');
+  }
+
   // Protect admin dashboard pages from standard users
   if (to.path.startsWith('/admin') && !auth.isAdmin.value) {
     return navigateTo('/');

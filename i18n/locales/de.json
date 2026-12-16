@@ -98,7 +98,8 @@
     "passwordsMismatch": "Die Passwörter stimmen nicht überein.",
     "setupFailed": "Einrichtung fehlgeschlagen.",
     "incorrect": "Falsche Zugangsdaten.",
-    "authFailed": "Authentifizierung fehlgeschlagen"
+    "authFailed": "Authentifizierung fehlgeschlagen",
+    "totpCodeLabel": "Authentifizierungscode"
   },
   "error": {
     "home": "YouKeep-Startseite",
@@ -176,7 +177,31 @@
     "revokeMessage": "Dieses Token widerrufen? Jede App, die es nutzt, verliert sofort den Zugriff.",
     "neverExpires": "Läuft nie ab",
     "expired": "Abgelaufen",
-    "expiresIn": "Läuft in {count} Tag ab | Läuft in {count} Tagen ab"
+    "expiresIn": "Läuft in {count} Tag ab | Läuft in {count} Tagen ab",
+    "totpTitle": "Zwei-Faktor-Authentifizierung",
+    "totpDesc": "Ein sechsstelliger Code aus einer Authenticator-App (Aegis, 2FAS, Google Authenticator…), bei jeder Anmeldung erforderlich.",
+    "totpEnable": "Zwei-Faktor aktivieren",
+    "totpDisable": "Zwei-Faktor deaktivieren",
+    "totpConfirmPassword": "Ihr Passwort",
+    "totpScanTitle": "1. QR-Code scannen",
+    "totpScanDesc": "Mit einer Authenticator-App. Der Code wird in Ihrem Browser gezeichnet; das Geheimnis verlässt Ihren Rechner nicht.",
+    "totpManualKey": "Oder geben Sie diesen Schlüssel manuell ein:",
+    "totpVerifyTitle": "2. Code aus der App eingeben",
+    "totpCodePlaceholder": "6-stelliger Code",
+    "totpVerify": "Prüfen und aktivieren",
+    "totpEnabledMsg": "Zwei-Faktor-Authentifizierung ist aktiv.",
+    "totpEnableFailed": "Dieser Code ist nicht korrekt.",
+    "totpRecoveryTitle": "Wiederherstellungscodes",
+    "totpRecoveryDesc": "Bewahren Sie sie sicher auf: Jeder funktioniert einmalig statt eines Codes. Sie werden nur jetzt angezeigt.",
+    "totpCopyCodes": "Kopieren",
+    "totpDownloadCodes": "Herunterladen",
+    "totpCodesCopied": "Wiederherstellungscodes kopiert.",
+    "totpRegenerate": "Wiederherstellungscodes neu generieren",
+    "totpRegenerated": "Neue Wiederherstellungscodes generiert.",
+    "totpDisableTitle": "Zwei-Faktor deaktivieren",
+    "totpDisabledMsg": "Zwei-Faktor-Authentifizierung ist deaktiviert.",
+    "totpPasswordWrong": "Das Passwort ist nicht korrekt.",
+    "totpSetupRequired": "Ihr Administrator verlangt Zwei-Faktor-Authentifizierung. Bitte richten Sie sie ein, um fortzufahren."
   },
   "video": {
     "views": "{views} Aufrufe",
