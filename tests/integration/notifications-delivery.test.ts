@@ -137,14 +137,14 @@ describe('delivery to a real HTTP server', () => {
     await until(() => received.length >= 3, 'three destinations received their message');
 
     const ntfy = received.find((r) => r.url === '/youkeep')!;
-    expect(ntfy.headers.title).toBe('1 new videos');
+    expect(ntfy.headers.title).toBe('1 new video');
     expect(ntfy.headers.click).toBe(`${baseUrl}/watch/vid12345678`);
     expect(ntfy.headers.authorization).toBe('Bearer tok1234567890');
     expect(ntfy.body).toContain('A great video');
 
     const discord = received.find((r) => r.url === '/discord')!;
     const discordBody = JSON.parse(discord.body);
-    expect(discordBody.content).toBe('1 new videos');
+    expect(discordBody.content).toBe('1 new video');
     expect(discordBody.embeds[0].description).toContain(`[A great video](${baseUrl}/watch/vid12345678)`);
 
     const generic = received.find((r) => r.url === '/hook')!;

@@ -185,11 +185,11 @@ export function buildNtfyRequest(target: NotificationTarget, title: string, mess
 
 /** Discord webhook: JSON {content, embeds}. */
 export function buildDiscordRequest(target: NotificationTarget, title: string, items: NotificationItem[]): BuiltRequest {
-  const description = items.map((item) => (item.url ? `• [${item.title}](${item.url})` : `• ${item.title}`)).join('\n') || ' ';
+  const description = joinWithin(items.map((item) => (item.url ? `• [${item.title}](${item.url})` : `• ${item.title}`)), DISCORD_MAX_BYTES) || ' ';
   return {
     url: target.config.webhookUrl ?? '',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content: title, embeds: [{ title: 'YouKeep', description: description.slice(0, 4000) }] }),
+    body: JSON.stringify({ content: title, embeds: [{ title: 'YouKeep', description }] }),
   };
 }
 
@@ -214,7 +214,25 @@ export function buildRequestFor(target: NotificationTarget, event: NotificationE
 }
 
 function formatMessage(items: NotificationItem[]): string {
-  return items.map((item) => (item.detail ? `${item.title} — ${item.detail}` : item.title)).join('\n');
+  return joinWithin(items.map((item) => (item.detail ? `${item.title} — ${item.detail}` : item.title)), NTFY_MAX_BYTES);
+}
+
+/** ntfy turns a message over 4096 bytes into an attachment, or refuses it. */
+const NTFY_MAX_BYTES = 4000;
+/** Discord refuses an embed description over 4096 characters. */
+const DISCORD_MAX_BYTES = 4000;
+
+/** Whole lines up to `maxBytes`, then how many were left out. */
+function joinWithin(lines: string[], maxBytes: number): string {
+  const kept: string[] = [];
+  let used = 40; // room for the last line
+  for (const line of lines) {
+    used += Buffer.byteLength(line, 'utf8') + 1;
+    if (used > maxBytes) break;
+    kept.push(line);
+  }
+  if (kept.length < lines.length) kept.push(`…and ${lines.length - kept.length} more`);
+  return kept.join('\n');
 }
 
 // ---------------------------------------------------------------------------
@@ -233,6 +251,11 @@ export function isSendableUrl(value: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** The host only: a webhook's path or query is its secret, an ntfy topic too. */
+function hostForLog(url: string): string {
+  try { return new URL(url).host; } catch { return 'invalid address'; }
 }
 
 /** One delivery attempt. Never throws: the outcome comes back as a result. */
@@ -264,7 +287,7 @@ export function sendWithRetries(target: NotificationTarget, request: BuiltReques
   const attempt = async (remaining: number[]) => {
     const result = await deliverOnce(target, request);
     if (result.ok || remaining.length === 0) {
-      if (!result.ok) console.error(`[notifications] "${target.name}" could not be reached (${request.url}): ${result.error}`);
+      if (!result.ok) console.error(`[notifications] "${target.name}" could not be reached (${hostForLog(request.url)}): ${result.error}`);
       return;
     }
     const timer = setTimeout(() => { void attempt(remaining.slice(1)); }, remaining[0]!);
@@ -309,21 +332,35 @@ export function resetNotificationState(): void {
  * `windowMs` exists for tests (0 flushes on the next turn of the loop).
  */
 export function queueNotificationItem(event: NotificationEvent, item: NotificationItem, windowMs: number = BATCH_WINDOW_MS): void {
-  const buffer = state.buffers.get(event) ?? [];
-  buffer.push(item);
-  state.buffers.set(event, buffer);
+  if (RATE_LIMITED_EVENTS.includes(event)) {
+    // A condition, not a list: every check reports it again (the queue looks at
+    // the disk each turn), so only the latest state is kept, once a day.
+    if (wasSentToday(event)) return;
+    state.buffers.set(event, [item]);
+  } else {
+    const buffer = state.buffers.get(event) ?? [];
+    buffer.push(item);
+    state.buffers.set(event, buffer);
+  }
   if (state.timers.has(event)) return; // the scheduled flush picks this one up too
   const timer = setTimeout(() => { void flushNotificationBatch(event); }, windowMs);
   (timer as any).unref?.();
   state.timers.set(event, timer);
 }
 
-const EVENT_TITLES: Record<NotificationEvent, string> = {
-  new_video: 'new videos',
-  download_failed: 'failed downloads',
-  disk_low: 'the download disk is almost full',
-  ytdlp_broken: 'yt-dlp is not working',
-};
+function wasSentToday(event: NotificationEvent): boolean {
+  return Date.now() - (state.lastSentAt.get(event) ?? 0) < RATE_LIMIT_MS;
+}
+
+/** The headline of one message: "1 new video", "The download disk is almost full". */
+export function notificationTitle(event: NotificationEvent, count: number): string {
+  switch (event) {
+    case 'new_video': return `${count} new ${count === 1 ? 'video' : 'videos'}`;
+    case 'download_failed': return `${count} failed ${count === 1 ? 'download' : 'downloads'}`;
+    case 'disk_low': return 'The download disk is almost full';
+    case 'ytdlp_broken': return 'yt-dlp is not working';
+  }
+}
 
 /** Sends what the batch holds to every subscribed destination, then clears it. */
 export async function flushNotificationBatch(event: NotificationEvent): Promise<{ sent: number; items: number }> {
@@ -334,18 +371,14 @@ export async function flushNotificationBatch(event: NotificationEvent): Promise<
   if (items.length === 0) return { sent: 0, items: 0 };
 
   // Rate-limited events: at most one message per day while the condition lasts.
-  if (RATE_LIMITED_EVENTS.includes(event)) {
-    const now = Date.now();
-    const last = state.lastSentAt.get(event) ?? 0;
-    if (now - last < RATE_LIMIT_MS) return { sent: 0, items: items.length };
-    state.lastSentAt.set(event, now);
-  }
+  const rateLimited = RATE_LIMITED_EVENTS.includes(event);
+  if (rateLimited && wasSentToday(event)) return { sent: 0, items: items.length };
 
   const db = getDb();
   const targets = getEnabledTargetsFor(db, event);
   if (targets.length === 0) return { sent: 0, items: items.length };
 
-  const title = `${items.length} ${EVENT_TITLES[event]}`;
+  const title = notificationTitle(event, items.length);
   const at = Date.now();
   let sent = 0;
   for (const target of targets) {
@@ -356,6 +389,8 @@ export async function flushNotificationBatch(event: NotificationEvent): Promise<
     sendWithRetries(target, request);
     sent++;
   }
+  // Only a message that left uses up the day: a destination added later still gets one.
+  if (rateLimited && sent > 0) state.lastSentAt.set(event, Date.now());
   return { sent, items: items.length };
 }
 

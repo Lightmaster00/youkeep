@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import crypto from 'crypto';
 import Database from 'better-sqlite3';
 import {
@@ -6,6 +6,7 @@ import {
   maskTargetForApi, createNotificationTarget, updateNotificationTarget, listNotificationTargets,
   getEnabledTargetsFor, queueNotificationItem, flushNotificationBatch, resetNotificationState,
   isSendableUrl, getDiskLowThresholdBytes, setPublicUrl, getPublicUrl,
+  notificationTitle, notifyDiskLow, sendWithRetries,
   type NotificationTarget,
 } from '../../server/utils/notifications';
 import { createTestDb } from '../helpers/testDb';
@@ -138,6 +139,59 @@ describe('batching and rate limits', () => {
     const result = await flushNotificationBatch('new_video');
     expect(result.sent).toBe(0);
     expect(result.items).toBe(1);
+  });
+});
+
+describe('messages', () => {
+  const sendAndCapture = async (type: 'discord' | 'ntfy', event: 'new_video' | 'disk_low') => {
+    const bodies: RequestInit[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => { bodies.push(init); return new Response(''); }));
+    createNotificationTarget(db, { type, name: 'N', config: { webhookUrl: 'https://d.example.org/w', serverUrl: 'https://n.example.org', topic: 't' }, events: [event] });
+    await flushNotificationBatch(event);
+    vi.unstubAllGlobals();
+    return bodies;
+  };
+
+  it('a full disk seen by every queue check is one line', async () => {
+    for (let i = 120; i > 0; i--) notifyDiskLow(i * 1024 ** 2);
+    const [sent] = await sendAndCapture('discord', 'disk_low');
+    const body = JSON.parse(String(sent!.body));
+    expect(body.content).toBe('The download disk is almost full');
+    expect(body.embeds[0].description).toBe('• Only 0.0 GB left on the download disk.');
+  });
+
+  it('an alert nobody received does not use up the day', async () => {
+    notifyDiskLow(1);
+    expect((await flushNotificationBatch('disk_low')).sent).toBe(0); // no destination yet
+    notifyDiskLow(1);
+    expect(await sendAndCapture('ntfy', 'disk_low')).toHaveLength(1);
+  });
+
+  it('a long batch is cut between lines and says how many are missing', async () => {
+    for (let i = 0; i < 200; i++) queueNotificationItem('new_video', { title: `Vidéo ${i} ${'é'.repeat(40)}` });
+    const [sent] = await sendAndCapture('ntfy', 'new_video');
+    const text = String(sent!.body);
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(4096);
+    const lines = text.split('\n');
+    expect(lines.at(-1)).toBe(`…and ${200 - (lines.length - 1)} more`);
+  });
+
+  it('titles agree in number', () => {
+    expect(notificationTitle('new_video', 1)).toBe('1 new video');
+    expect(notificationTitle('download_failed', 2)).toBe('2 failed downloads');
+  });
+
+  it('a failed delivery never logs the address, which is the secret', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 404 })));
+    const t = target({ type: 'discord', name: 'D', config: { webhookUrl: 'https://discord.example.org/api/webhooks/1/SECRET' } });
+    sendWithRetries(t, buildRequestFor(t, 'new_video', 'T', [], 1)!, []);
+    await vi.waitFor(() => expect(err).toHaveBeenCalled());
+    const logged = JSON.stringify(err.mock.calls);
+    expect(logged).toContain('discord.example.org');
+    expect(logged).not.toContain('SECRET');
+    err.mockRestore();
+    vi.unstubAllGlobals();
   });
 });
 
