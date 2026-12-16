@@ -545,8 +545,8 @@ export function extensionFromUrl(url: string): string | null {
 }
 
 // Like formatBytesToSpeed/formatSecondsToETA in downloadProgress.ts, but also
-// covering the zero and unknown values of the byte-count-based progress this pipeline computes (yt-dlp's stdout already
-// gives a formatted speed/ETA string; a raw fetch() stream does not).
+// covering the zero and unknown values of the byte-count-based progress this
+// pipeline computes (a raw fetch() stream gives no formatted speed or ETA).
 function formatBytesPerSec(bytesPerSec: number): string {
   if (!Number.isFinite(bytesPerSec) || bytesPerSec <= 0) return '0KB/s';
   if (bytesPerSec >= 1024 * 1024 * 1024) return (bytesPerSec / (1024 * 1024 * 1024)).toFixed(1) + ' GB/s';
