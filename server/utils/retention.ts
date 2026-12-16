@@ -43,7 +43,7 @@ export function planChannelPrune(db: Database.Database, channelId: string, now =
   if (!settings) return [];
 
   const candidates = db.prepare(`
-    SELECT v.id, v.title, v.is_short, v.upload_date, v.created_at, v.size_bytes
+    SELECT v.id, v.title, v.is_short, v.was_live, v.upload_date, v.created_at, v.size_bytes
     FROM videos v
     WHERE v.channel_id = ? AND v.download_status = 'completed'
       AND NOT (
@@ -55,7 +55,7 @@ export function planChannelPrune(db: Database.Database, channelId: string, now =
       )
     ORDER BY (v.upload_date IS NULL), v.upload_date DESC, v.created_at DESC
   `).all(channelId, now - WATCHED_PROTECTION_MS) as {
-    id: string; title: string; is_short: number; upload_date: string | null; created_at: number; size_bytes: number | null;
+    id: string; title: string; is_short: number; was_live: number | null; upload_date: string | null; created_at: number; size_bytes: number | null;
   }[];
 
   const plan = new Map<string, RetentionPlanItem>();
@@ -65,15 +65,13 @@ export function planChannelPrune(db: Database.Database, channelId: string, now =
 
   // "Keep the N last": with shorts counted apart, videos and shorts each keep
   // their own N newest; together, they share one ranking (the query order).
+  // Live recordings always keep their own N: their tab is listed apart, and a
+  // weekly stream must not push the channel's videos out.
   if (settings.keepLast !== null) {
-    let keptVideos = 0;
-    let keptShorts = 0;
+    const kept = { video: 0, short: 0, live: 0 };
     for (const row of candidates) {
-      const isShort = row.is_short === 1;
-      const kept = settings.shortsSeparate
-        ? (isShort ? ++keptShorts : ++keptVideos) <= settings.keepLast
-        : (++keptVideos + keptShorts) <= settings.keepLast;
-      if (!kept && !plan.has(row.id)) plan.set(row.id, toItem(row, 'keep_last'));
+      const bucket = row.was_live === 1 ? 'live' : row.is_short === 1 && settings.shortsSeparate ? 'short' : 'video';
+      if (++kept[bucket] > settings.keepLast && !plan.has(row.id)) plan.set(row.id, toItem(row, 'keep_last'));
     }
   }
 

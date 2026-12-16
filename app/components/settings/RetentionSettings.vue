@@ -1,7 +1,7 @@
 <template>
   <div class="retention-settings" data-testid="retention-settings">
     <span class="form-label">Keep on disk</span>
-    <p class="section-desc">Limit what this channel keeps: the N last videos, or the videos less than X days old. Both can be set; a video goes as soon as it exceeds either. Videos beyond these limits are not downloaded either. Videos in a personal playlist, added by hand, or being watched are never removed.</p>
+    <p class="section-desc">Limit what this channel keeps: the N last videos, or the videos less than X days old. Live recordings keep their own N. Both can be set; a video goes as soon as it exceeds either. Videos beyond these limits are not downloaded either. Videos in a personal playlist, added by hand, or being watched are never removed.</p>
     <div class="retention-fields">
       <div class="form-group">
         <label class="form-label" for="retention-keep-last">Keep the last N videos</label>

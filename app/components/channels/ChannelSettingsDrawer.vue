@@ -70,6 +70,13 @@
                 <div class="toggle-slider"></div>
                 <span>Shorts</span>
               </label>
+
+              <!-- Toggle switch Live recordings -->
+              <label class="toggle-switch">
+                <input type="checkbox" v-model="formPref.downloadLives" class="toggle-input" data-testid="drawer-lives" />
+                <div class="toggle-slider"></div>
+                <span>Live recordings</span>
+              </label>
             </div>
 
             <!-- Custom save path -->
@@ -178,6 +185,7 @@ const { refreshChannels } = await useChannelsList();
 const formPref = reactive({
   downloadVideos: true,
   downloadShorts: false,
+  downloadLives: false,
   customSavePath: '',
   retentionKeepLast: '',
   retentionMaxAgeDays: '',
@@ -195,6 +203,7 @@ watch(channel, (newVal) => {
     lastLoadedChannelId = newVal.id;
     formPref.downloadVideos = newVal.download_videos === 1;
     formPref.downloadShorts = newVal.download_shorts === 1;
+    formPref.downloadLives = newVal.download_lives === 1;
     formPref.customSavePath = newVal.custom_save_path || '';
     formPref.retentionKeepLast = newVal.retention_keep_last != null ? String(newVal.retention_keep_last) : '';
     formPref.retentionMaxAgeDays = newVal.retention_max_age_days != null ? String(newVal.retention_max_age_days) : '';
@@ -234,6 +243,7 @@ const handleSavePreferences = async () => {
       body: {
         downloadVideos: formPref.downloadVideos,
         downloadShorts: formPref.downloadShorts,
+        downloadLives: formPref.downloadLives,
         // The PUT is partial: the date filter (set from Settings > Library) is
         // not part of this form and is left untouched.
         customSavePath: formPref.customSavePath || null,
