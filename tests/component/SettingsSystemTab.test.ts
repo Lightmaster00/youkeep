@@ -28,10 +28,10 @@ const mountTab = async () => {
 };
 
 describe('SettingsSystemTab', () => {
-  it('groups the page under eight sections in order', async () => {
+  it('groups the page under nine sections in order', async () => {
     const w = await mountTab();
     const ids = w.findAll('[data-testid^="system-"]').map((s: any) => s.attributes('data-testid'));
-    expect(ids).toEqual(['system-modules', 'system-default-display', 'system-search', 'system-backups', 'system-tools', 'system-force-totp', 'system-security', 'system-danger']);
+    expect(ids).toEqual(['system-modules', 'system-default-display', 'system-search', 'system-backups', 'system-archive', 'system-tools', 'system-force-totp', 'system-security', 'system-danger']);
     expect(w.find('[data-testid="system-default-display"]').text()).toContain('Default display');
     expect(w.find('[data-testid="system-search"]').text()).toContain('Search providers');
     expect(w.find('[data-testid="system-search"]').text()).toContain('Current space only');

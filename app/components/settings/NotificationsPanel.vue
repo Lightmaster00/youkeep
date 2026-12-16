@@ -113,6 +113,7 @@ const EVENTS = [
   { key: 'disk_low', label: 'Disk almost full' },
   { key: 'ytdlp_broken', label: 'yt-dlp not working' },
   { key: 'backup_failed', label: 'Database backup failed' },
+  { key: 'archive_problem', label: 'Videos lost, damaged or gone from YouTube' },
 ];
 
 const toast = useToast();

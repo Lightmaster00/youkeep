@@ -685,6 +685,20 @@ export function openDatabase(dbPath: string): Database.Database {
     console.error('FTS5 virtual table initialization warning (ensure your SQLite build supports FTS5):', err);
   }
 
+  // What the archive checks found (archiveCheck.ts).
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS video_checks (
+      video_id TEXT PRIMARY KEY,
+      file_state TEXT,
+      file_checked_at INTEGER,
+      youtube_state TEXT,
+      youtube_checked_at INTEGER,
+      gone_since INTEGER,
+      gone_confirmed INTEGER NOT NULL DEFAULT 0,
+      FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
+    );
+  `);
+
   // What is said in the videos (subtitleIndex.ts). The index holds no text.
   db.exec(`
     CREATE TABLE IF NOT EXISTS subtitle_passages (
