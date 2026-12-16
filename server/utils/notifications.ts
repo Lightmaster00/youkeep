@@ -13,7 +13,7 @@ import type Database from 'better-sqlite3';
 import { getDb } from './db';
 import { describeErrorForLog, maskSecret } from './redact';
 
-export const NOTIFICATION_EVENTS = ['new_video', 'download_failed', 'disk_low', 'ytdlp_broken'] as const;
+export const NOTIFICATION_EVENTS = ['new_video', 'download_failed', 'disk_low', 'ytdlp_broken', 'backup_failed'] as const;
 export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[number];
 
 export const NOTIFICATION_TYPES = ['ntfy', 'discord', 'webhook'] as const;
@@ -302,8 +302,8 @@ export function sendWithRetries(target: NotificationTarget, request: BuiltReques
 
 /** new_video and download_failed wait for this window: one message per batch. */
 export const BATCH_WINDOW_MS = 10 * 60 * 1000;
-/** disk_low and ytdlp_broken: at most one message per day while it lasts. */
-export const RATE_LIMITED_EVENTS: NotificationEvent[] = ['disk_low', 'ytdlp_broken'];
+/** disk_low, ytdlp_broken and backup_failed: at most one message per day while it lasts. */
+export const RATE_LIMITED_EVENTS: NotificationEvent[] = ['disk_low', 'ytdlp_broken', 'backup_failed'];
 const RATE_LIMIT_MS = 24 * 60 * 60 * 1000;
 
 interface BatchState {
@@ -359,6 +359,7 @@ export function notificationTitle(event: NotificationEvent, count: number): stri
     case 'download_failed': return `${count} failed ${count === 1 ? 'download' : 'downloads'}`;
     case 'disk_low': return 'The download disk is almost full';
     case 'ytdlp_broken': return 'yt-dlp is not working';
+    case 'backup_failed': return 'The database backup failed';
   }
 }
 
@@ -446,5 +447,14 @@ export function videoLink(videoId: string): string | undefined {
     return publicUrl ? `${publicUrl}/watch/${encodeURIComponent(videoId)}` : undefined;
   } catch {
     return undefined;
+  }
+}
+
+/** The database could not be saved (dbBackup.ts). */
+export function notifyBackupFailed(reason: string): void {
+  try {
+    queueNotificationItem('backup_failed', { title: 'The database was not saved.', detail: reason.slice(0, 200) });
+  } catch (err) {
+    console.error('[notifications] Could not queue the backup notification:', err);
   }
 }

@@ -24,7 +24,9 @@ export type SecurityEventType =
   | 'user_deleted'
   | 'user_role_changed'
   | 'library_wipe_started'
-  | 'library_tidy_started';
+  | 'library_tidy_started'
+  | 'backup_downloaded'
+  | 'backup_restore_prepared';
 
 export interface SecurityEventDetails {
   /** The user the event is about (the actor, or the attempted name for a failed login). */

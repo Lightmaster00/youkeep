@@ -1,7 +1,7 @@
 <template>
   <div class="security-log-panel" data-testid="security-log-panel">
     <div class="security-log-head">
-      <p class="section-desc security-log-intro">Failed sign-ins, sign-ins from a new address, password, token and account changes, and library wipe or tidy runs. Kept 90 days.</p>
+      <p class="section-desc security-log-intro">Failed sign-ins, sign-ins from a new address, password, token and account changes, library wipe or tidy runs, and database backups downloaded or restored. Kept 90 days.</p>
       <button type="button" class="btn btn-secondary-dark btn-icon-sm" :disabled="loading" data-testid="security-log-refresh" @click="load">
         {{ loading ? 'Loading...' : 'Refresh' }}
       </button>
@@ -69,6 +69,8 @@ const TYPE_LABELS: Record<string, string> = {
   user_role_changed: 'Role changed',
   library_wipe_started: 'Library wipe started',
   library_tidy_started: 'Library tidy started',
+  backup_downloaded: 'Database backup downloaded',
+  backup_restore_prepared: 'Database restore prepared',
 };
 
 function typeLabel(type: string): string {
