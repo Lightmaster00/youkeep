@@ -28,6 +28,13 @@
       </div>
     </section>
 
+    <!-- What is said in the videos: each result opens at that moment. -->
+    <section v-if="isEnabled('video') && spoken.results.length > 0" class="search-section" data-testid="search-spoken">
+      <h2 class="search-section-title">{{ t('search.spoken') }}</h2>
+      <SubtitleResults :results="spoken.results" />
+      <button v-if="spoken.hasMore && !spokenAll" type="button" class="btn btn-secondary-dark search-show-more" :disabled="spokenLoading" data-testid="spoken-more" @click="showAllSpoken">{{ t('common.showMore') }}</button>
+    </section>
+
     <section v-if="isEnabled('music')" class="search-section">
       <h2 class="search-section-title">{{ t('search.music') }}</h2>
       <div v-if="tracksPending" class="search-loading">{{ t('common.loadingDots') }}</div>
@@ -83,10 +90,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useMusicPlayer } from '~/composables/useMusicPlayer';
 import { usePodcastPlayer } from '~/composables/usePodcastPlayer';
+import SubtitleResults, { type SubtitleResult } from '~/components/SubtitleResults.vue';
 import { highlightMatch } from '../utils/highlightMatch';
 
 const { t } = useI18n();
@@ -109,12 +117,25 @@ const section = (key: string, enabled: () => boolean, load: () => Promise<any[]>
   { default: () => [] },
 );
 
-const [videosState, shortsState, tracksState, episodesState] = await Promise.all([
+interface SpokenResults { results: SubtitleResult[]; hasMore: boolean }
+const noSpoken = (): SpokenResults => ({ results: [], hasMore: false });
+
+const [videosState, shortsState, spokenState, tracksState, episodesState] = await Promise.all([
   section('videos', () => isEnabled('video'), async () =>
     ((await requestFetch<any>('/api/videos', { params: { q: query.value, status: 'completed', limit: 10, seed, type: 'video' } }))?.videos || [])),
   // A Shorts failure only hides that section: the long videos still show.
   section('shorts', () => isEnabled('video'), async () =>
     ((await requestFetch<any>('/api/videos', { params: { q: query.value, status: 'completed', limit: 12, seed, type: 'short' } }).catch(() => null))?.videos || [])),
+  // Same for the subtitles: without them the section is simply not there.
+  useAsyncData<SpokenResults>(
+    () => `search-spoken:${query.value}`,
+    async () => {
+      if (!query.value || !isEnabled('video')) return noSpoken();
+      const found = await requestFetch<any>('/api/videos/subtitle-search', { params: { q: query.value } }).catch(() => null);
+      return found?.results ? found : noSpoken();
+    },
+    { default: noSpoken },
+  ),
   section('tracks', () => isEnabled('music'), async () =>
     ((await requestFetch<any>('/api/music/tracks/search', { params: { q: query.value } }))?.tracks || []).slice(0, 10)),
   section('episodes', () => isEnabled('podcasts'), async () =>
@@ -125,6 +146,23 @@ const videos = computed(() => videosState.data.value || []);
 const videosPending = computed(() => videosState.pending.value);
 const videosError = computed(() => !!videosState.error.value);
 const shorts = computed(() => shortsState.data.value || []);
+const spokenAll = ref<SpokenResults | null>(null);
+const spokenLoading = ref(false);
+const spoken = computed(() => spokenAll.value ?? spokenState.data.value ?? noSpoken());
+watch(query, () => { spokenAll.value = null; });
+
+async function showAllSpoken() {
+  const asked = query.value;
+  spokenLoading.value = true;
+  try {
+    const found = await $fetch<SpokenResults>('/api/videos/subtitle-search', { params: { q: asked, limit: 30 } });
+    if (asked === query.value && found?.results) spokenAll.value = found;
+  } catch {
+    // The first results stay, and the button can be pressed again.
+  } finally {
+    spokenLoading.value = false;
+  }
+}
 const tracks = computed(() => tracksState.data.value || []);
 const tracksPending = computed(() => tracksState.pending.value);
 const tracksError = computed(() => !!tracksState.error.value);
@@ -190,6 +228,10 @@ function playEpisode(ep: any) {
   display: inline-block;
   margin-top: 12px;
   color: var(--accent-primary);
+}
+
+.search-show-more {
+  margin-top: 12px;
 }
 
 .search-loading,

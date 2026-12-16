@@ -22,7 +22,8 @@ const REAL_ONLY: Record<string, { reason: string; names: string[] }> = {
     reason: 'Features whose tests use the real schema (openDatabase in a temp file), plus FTS5 shadow tables.',
     names: [
       'comments', 'playlist_videos', 'playlists', 'reports',
-      'search_platforms', 'video_chapters',
+      'search_platforms', 'video_chapters', 'subtitle_passages', 'video_subtitle_scans',
+      'subtitles_fts', 'subtitles_fts_config', 'subtitles_fts_data', 'subtitles_fts_docsize', 'subtitles_fts_idx',
       'videos_fts', 'videos_fts_config', 'videos_fts_content', 'videos_fts_data', 'videos_fts_docsize', 'videos_fts_idx',
       'music_tracks_fts', 'music_tracks_fts_config', 'music_tracks_fts_content', 'music_tracks_fts_data', 'music_tracks_fts_docsize', 'music_tracks_fts_idx',
       'podcast_episodes_fts', 'podcast_episodes_fts_config', 'podcast_episodes_fts_content', 'podcast_episodes_fts_data', 'podcast_episodes_fts_docsize', 'podcast_episodes_fts_idx',
@@ -41,7 +42,7 @@ const REAL_ONLY: Record<string, { reason: string; names: string[] }> = {
     reason: 'FTS sync and rename triggers and the require-id guards: covered by fts-*.test.ts and db-schema-hardening.test.ts on the real schema.',
     names: [
       'channels_fts_rename', 'music_albums_fts_rename', 'music_artists_fts_rename', 'podcast_shows_fts_rename',
-      'videos_ai', 'videos_ad', 'videos_au', 'videos_require_id',
+      'subtitle_passages_ad', 'videos_ai', 'videos_ad', 'videos_au', 'videos_require_id',
       'music_tracks_ai', 'music_tracks_ad', 'music_tracks_au', 'music_tracks_require_id',
       'podcast_episodes_ai', 'podcast_episodes_ad', 'podcast_episodes_au', 'podcast_episodes_require_id',
     ],
@@ -56,7 +57,7 @@ const REAL_ONLY: Record<string, { reason: string; names: string[] }> = {
       'idx_personal_playlist_videos_playlist_id', 'idx_personal_playlist_videos_video_id', 'idx_playlist_videos_video_id',
       'idx_podcast_episode_progress_episode_id', 'idx_podcast_episodes_pub_ts', 'idx_podcast_episodes_show_id',
       'idx_podcast_episodes_show_status', 'idx_podcast_show_follows_show_id', 'idx_reports_video_id',
-      'idx_sessions_expires_at', 'idx_sessions_user_id', 'idx_user_channel_access_channel_id',
+      'idx_sessions_expires_at', 'idx_sessions_user_id', 'idx_subtitle_passages_video_id', 'idx_user_channel_access_channel_id',
       'idx_user_hidden_videos_video_id', 'idx_user_history_user_id', 'idx_user_history_user_watched', 'idx_user_history_video_id', 'idx_user_history_video_user',
       'idx_user_subscriptions_channel_id', 'idx_users_username_nocase', 'idx_video_chapters_video_id',
       'idx_videos_channel_id', 'idx_videos_channel_upload', 'idx_videos_channel_visibility_status', 'idx_user_seen_videos_video_id', 'idx_videos_download_status',

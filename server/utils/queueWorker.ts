@@ -11,6 +11,7 @@ import { getIsProcessing, wakeWorker, setIsProcessing, setWorkerShouldRun, getWo
 import { getDownloadsDirState, getDownloadsDir, resolveChannelBaseDir } from './downloadFolders';
 import { downloadVideoFile, DateFilterSkipError } from './videoDownload';
 import { cleanupPartialFiles } from './downloadCancel';
+import { indexNewVideoSubtitles } from './subtitleIndex';
 
 // The last blocked reason reported, so the loud error is logged once per change.
 let reportedBlockedReason: string | null = null;
@@ -248,6 +249,7 @@ async function runSingleDownload(videoId: string, videoTitle: string, channelId:
       WHERE id = ?
     `).run(videoId);
     addLog(`Download SUCCEEDED: "${videoTitle}"`);
+    indexNewVideoSubtitles(videoId);
     // Fire-and-forget: a notification never slows the queue down.
     notifyNewVideoCompleted({ title: videoTitle, kind: 'video', id: videoId });
   } catch (err: any) {

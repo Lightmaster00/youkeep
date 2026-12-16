@@ -9,6 +9,7 @@ YouKeep is a sleek, self-hosted YouTube downloader and archiver built with Nuxt 
 - **Automated Ingestion & Download**: Fetches metadata and automatically queues downloads for channels, playlists, shorts, or lives.
 - **Dedicated Shorts Interface**: Scrollable reels viewer styled as a smartphone frame.
 - **Lock Screen Controls**: Videos, music and podcasts show their title and cover on the lock screen and answer to headphone buttons and media keys.
+- **Search in What Is Said**: The search page also looks in the subtitles and opens the video at the right moment. New downloads are added at once; an existing archive is read in the background after the update. Only videos downloaded with subtitles (French, English or Spanish, automatic ones included) can be found this way.
 - **FTS5 Virtual Table Search**: Highly performant search indexing of video titles, descriptions, and channel names.
 - **Robust Authentication**: Multi-user support with custom password modification and optional two-factor login (TOTP), which an admin can make mandatory.
 - **Custom Saved Paths**: Map downloaded channels directly to organized directories on disk.

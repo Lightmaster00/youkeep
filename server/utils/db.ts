@@ -685,6 +685,36 @@ export function openDatabase(dbPath: string): Database.Database {
     console.error('FTS5 virtual table initialization warning (ensure your SQLite build supports FTS5):', err);
   }
 
+  // What is said in the videos (subtitleIndex.ts). The index holds no text.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS subtitle_passages (
+      id INTEGER PRIMARY KEY,
+      video_id TEXT NOT NULL,
+      lang TEXT NOT NULL,
+      start_s REAL NOT NULL,
+      end_s REAL NOT NULL,
+      FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_subtitle_passages_video_id ON subtitle_passages(video_id);
+
+    CREATE TABLE IF NOT EXISTS video_subtitle_scans (
+      video_id TEXT PRIMARY KEY,
+      scanned_at INTEGER NOT NULL,
+      FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
+    );
+
+    CREATE VIRTUAL TABLE IF NOT EXISTS subtitles_fts USING fts5(
+      text,
+      content='',
+      contentless_delete=1,
+      tokenize="unicode61 remove_diacritics 2"
+    );
+
+    CREATE TRIGGER IF NOT EXISTS subtitle_passages_ad AFTER DELETE ON subtitle_passages BEGIN
+      DELETE FROM subtitles_fts WHERE rowid = old.id;
+    END;
+  `);
+
   // Setup FTS5 Virtual Table for Music Track Search (if not exists)
   try {
     db.exec(`
