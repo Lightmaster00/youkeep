@@ -6,6 +6,7 @@
     @timeupdate="onTimeUpdate"
     @loadedmetadata="onLoadedMetadata"
     @durationchange="onLoadedMetadata"
+    @seeked="onSeeked"
     @ended="onEnded"
     @play="onPlay"
     @pause="onPause"
@@ -75,6 +76,7 @@ import { usePodcastPlayer, formatPodcastTime, PLAYBACK_RATES } from '~/composabl
 import { useMusicPlayer } from '~/composables/useMusicPlayer';
 import { useToast } from '~/composables/useToast';
 import { useActiveMiniPlayer } from '~/composables/useActiveMiniPlayer';
+import { usePlayerMediaSession } from '~/composables/usePlayerMediaSession';
 
 const {
   currentEpisode, isPlaying, currentTime, duration, playbackRate, audioEl,
@@ -100,9 +102,38 @@ const audioElRef = ref<HTMLAudioElement | null>(null);
 // so the right-hand time label isn't stuck at 0:00 on a restored episode.
 const displayDuration = computed(() => duration.value || currentEpisode.value?.duration || 0);
 
+// Lock screen, headphones and media keys: the same jumps as the bar's buttons.
+const { syncMediaSession, keepMediaSession } = usePlayerMediaSession('podcast', {
+  current: () => currentEpisode.value && {
+    id: currentEpisode.value.id,
+    title: currentEpisode.value.title,
+    artist: currentEpisode.value.show_title ?? undefined,
+    artwork: currentEpisode.value.show_cover_url,
+  },
+  isPlaying,
+  currentTime,
+  duration: () => displayDuration.value,
+  rate: playbackRate,
+  actions: {
+    play: () => { if (!isPlaying.value) togglePlay(); },
+    pause: () => { if (isPlaying.value) togglePlay(); },
+    stop: () => { if (isPlaying.value) togglePlay(); },
+    seekbackward: () => skipBack(),
+    seekforward: () => skipForward(),
+    seekto: (details) => { if (details.seekTime !== undefined) seek(details.seekTime); },
+  },
+});
+
+function onSeeked() {
+  if (!audioElRef.value) return;
+  currentTime.value = audioElRef.value.currentTime;
+  syncMediaSession();
+}
+
 function onTimeUpdate() {
   if (!audioElRef.value) return;
   currentTime.value = audioElRef.value.currentTime;
+  keepMediaSession();
   debouncedSave();
   // Throttled inside: at most one server sync per 15 seconds while playing.
   if (isPlaying.value) syncProgress();
@@ -121,6 +152,7 @@ function onLoadedMetadata() {
   if (audioElRef.value.playbackRate !== playbackRate.value) {
     audioElRef.value.playbackRate = playbackRate.value;
   }
+  syncMediaSession();
 }
 
 // No queue, so there is nothing to advance to — just stop and persist the
