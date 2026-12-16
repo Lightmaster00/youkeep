@@ -65,7 +65,7 @@ export function parseCsv(text: string): string[][] {
 
 /**
  * Known header names for the three Takeout columns, in English and in the
- * languages Google Translate exports use. An unknown header falls back to the
+ * languages Google Takeout exports use. An unknown header falls back to the
  * positional order Takeout uses: Channel Id, Channel Url, Channel Title.
  */
 const TAKEOUT_HEADERS = {
@@ -75,9 +75,11 @@ const TAKEOUT_HEADERS = {
 };
 
 function findColumn(header: string[], names: string[]): number {
-  const lower = header.map((h) => h.trim().toLowerCase());
+  // NFKC: the Japanese export writes "ＩＤ" in full width in some versions.
+  const normalize = (value: string) => value.normalize('NFKC').trim().toLowerCase();
+  const normalized = header.map(normalize);
   for (const name of names) {
-    const index = lower.indexOf(name);
+    const index = normalized.indexOf(normalize(name));
     if (index >= 0) return index;
   }
   return -1;
@@ -88,20 +90,17 @@ export function parseTakeoutSubscriptions(text: string): ParseResult {
   const rows = parseCsv(text);
   if (rows.length === 0) throw new ImportFileError('The file is empty.');
   const header = rows[0]!;
-  let idCol = findColumn(header, TAKEOUT_HEADERS.channelId);
-  let urlCol = findColumn(header, TAKEOUT_HEADERS.channelUrl);
-  let titleCol = findColumn(header, TAKEOUT_HEADERS.channelTitle);
-  if (idCol < 0 && urlCol < 0 && titleCol < 0) {
-    // No known header: Takeout's own column order.
-    idCol = 0; urlCol = 1; titleCol = 2;
-  }
+  // A header that is not recognised falls back to Takeout's own column order
+  // (id, address, title), unless a recognised one already holds that place.
+  const found = [TAKEOUT_HEADERS.channelId, TAKEOUT_HEADERS.channelUrl, TAKEOUT_HEADERS.channelTitle].map((names) => findColumn(header, names));
+  const [idCol, urlCol, titleCol] = found.map((column, position) => (column >= 0 || found.includes(position) ? column : position)) as [number, number, number];
 
   const items: ParsedSubscription[] = [];
   const problems: ParsedProblem[] = [];
   for (let i = 1; i < rows.length; i++) {
     const row = rows[i]!;
-    const channelId = (row[idCol] ?? '').trim();
-    const url = (row[urlCol] ?? '').trim();
+    const channelId = (idCol >= 0 ? (row[idCol] ?? '') : '').trim();
+    const url = (urlCol >= 0 ? (row[urlCol] ?? '') : '').trim();
     const title = (titleCol >= 0 ? (row[titleCol] ?? '') : '').trim();
     if (!HTTP_URL.test(url)) {
       problems.push({ line: i + 1, reason: url === '' ? 'no channel address' : 'the channel address is not an http(s) URL' });

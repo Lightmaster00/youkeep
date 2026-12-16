@@ -84,3 +84,23 @@ describe('decodeXmlEntities', () => {
     expect(decodeXmlEntities('&lt;a&gt; &quot;q&quot; &apos;s&apos; &#65;&#x42; &nbsp; &amp;')).toBe('<a> "q" \'s\' AB &nbsp; &');
   });
 });
+
+describe('Takeout headers in other languages', () => {
+  it.each([
+    ['Japanese', 'チャンネル ID,チャンネル URL,チャンネル名'],
+    ['Japanese, full width', 'チャンネル ＩＤ,チャンネルＵＲＬ,チャンネル名'],
+    ['Russian', 'Идентификатор канала,URL канала,Название канала'],
+    ['Chinese', '频道 ID,频道网址,频道名称'],
+    ['only the title known', 'x,y,Channel Title'],
+    ['nothing known', 'ID des chaînes,URL des chaînes,Titres des chaînes'],
+  ])('%s', (_label, header) => {
+    const { items, problems } = parseTakeoutSubscriptions(`${header}\nUCabc,http://www.youtube.com/channel/UCabc,Chan\n`);
+    expect(problems).toEqual([]);
+    expect(items).toEqual([{ kind: 'channel', name: 'Chan', url: 'http://www.youtube.com/channel/UCabc', channelId: 'UCabc' }]);
+  });
+
+  it('columns in another order are still followed', () => {
+    const { items } = parseTakeoutSubscriptions('Channel Title,Channel Id,Channel Url\nChan,UCabc,http://www.youtube.com/channel/UCabc\n');
+    expect(items[0]).toMatchObject({ name: 'Chan', channelId: 'UCabc' });
+  });
+});
