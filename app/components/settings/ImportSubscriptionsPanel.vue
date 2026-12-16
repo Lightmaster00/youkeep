@@ -45,6 +45,7 @@
           <div class="import-option-row">
             <label class="checkbox-container"><input v-model="options.downloadVideos" type="checkbox" data-testid="import-opt-videos" /><span class="checkmark"></span>Videos</label>
             <label class="checkbox-container"><input v-model="options.downloadShorts" type="checkbox" data-testid="import-opt-shorts" /><span class="checkmark"></span>Shorts (channels)</label>
+            <label class="checkbox-container"><input v-model="options.downloadLives" type="checkbox" data-testid="import-opt-lives" /><span class="checkmark"></span>Live recordings (channels)</label>
           </div>
           <div class="import-option-row">
             <label class="form-label" for="import-date">Only after</label>
@@ -120,7 +121,7 @@ const items = ref<PreviewItem[] | null>(null);
 const problems = ref<Problem[]>([]);
 const selected = ref<boolean[]>([]);
 
-const options = reactive({ downloadVideos: true, downloadShorts: false, dateAfter: '', visibility: 'public', syncStatus: 'paused', quality: '' });
+const options = reactive({ downloadVideos: true, downloadShorts: false, downloadLives: false, dateAfter: '', visibility: 'public', syncStatus: 'paused', quality: '' });
 const qualities = ref<string[]>(['best', '2160', '1440', '1080', '720', '480', '360', 'audio']);
 const ffmpegAvailable = ref(true);
 

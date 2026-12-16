@@ -63,6 +63,10 @@
               <span>Shorts :</span>
               <strong>{{ singleChannelData.stats.completedShortsCount + singleChannelData.stats.pendingShortsCount + singleChannelData.stats.downloadingShortsCount + singleChannelData.stats.failedShortsCount }}</strong>
             </div>
+            <div class="flex-align-between">
+              <span>Live recordings:</span>
+              <strong>{{ singleChannelData.stats.completedShortsCount + singleChannelData.stats.pendingShortsCount + singleChannelData.stats.downloadingShortsCount + singleChannelData.stats.failedShortsCount }}</strong>
+            </div>
           </div>
         </div>
 

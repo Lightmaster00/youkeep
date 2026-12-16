@@ -234,6 +234,8 @@ export function wakeWorker() {
 
 // Maximum time (ms) a single download is allowed to run before being killed
 const DOWNLOAD_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+/** Live recordings last hours: the same limit would cut them every time. */
+const LIVE_DOWNLOAD_TIMEOUT_MS = 3 * 60 * 60 * 1000;
 
 // Where the managed yt-dlp binary lives. Created only when yt-dlp is needed
 // (getYtdlPath), never as a side effect of importing this module.
@@ -1107,7 +1109,7 @@ export function downloadVideoFile(videoId: string, channelId: string): Promise<v
       quality = 'best';
     }
     const basePath = resolveChannelBaseDir(channel?.custom_save_path);
-    const videoRow = db.prepare('SELECT is_short, title, is_manually_queued, added_by_hand FROM videos WHERE id = ?').get(videoId) as { is_short: number; title: string; is_manually_queued: number | null; added_by_hand: number } | undefined;
+    const videoRow = db.prepare('SELECT is_short, was_live, title, is_manually_queued, added_by_hand FROM videos WHERE id = ?').get(videoId) as { is_short: number; was_live: number | null; title: string; is_manually_queued: number | null; added_by_hand: number } | undefined;
     const { args: formatArgs, audioOnly } = buildFormatArgs(quality, ffmpegAvailable, videoRow?.is_short === 1);
     // One folder per video: <base>/<Channel>/<Title> [<id>]/<Title> [<id>].<ext>
     // An existing folder for this id is reused (resume after a title change).
@@ -1194,17 +1196,18 @@ export function downloadVideoFile(videoId: string, channelId: string): Promise<v
     };
 
     // Watchdog: kill and fail if download hangs for too long
+    const timeoutMs = videoRow?.was_live === 1 ? LIVE_DOWNLOAD_TIMEOUT_MS : DOWNLOAD_TIMEOUT_MS;
     const watchdog = setTimeout(() => {
       if (!settled) {
         endProgress();
-        addLog(`yt-dlp [${videoId}] timed out after ${DOWNLOAD_TIMEOUT_MS / 60000} minutes. Cancelling.`);
+        addLog(`yt-dlp [${videoId}] timed out after ${timeoutMs / 60000} minutes. Cancelling.`);
         killProcessTree(child);
         stopCommentExtraction(videoId);
         activeProcesses.delete(videoId);
         cleanupPartialFiles(videoId, channelId);
-        settle(() => reject(new Error(`Timeout: the download exceeded ${DOWNLOAD_TIMEOUT_MS / 60000} minutes`)));
+        settle(() => reject(new Error(`Timeout: the download exceeded ${timeoutMs / 60000} minutes`)));
       }
-    }, DOWNLOAD_TIMEOUT_MS);
+    }, timeoutMs);
 
     child.on('error', (err) => {
       clearTimeout(watchdog);
@@ -1544,10 +1547,26 @@ export const videoImportDeps = {
 };
 
 /**
- * Marks the channel as importing and queues the listing of its Videos and
- * Shorts tabs (as chosen in its options) in the background, at most
+ * Lists a channel's Live tab (`/streams`): the recordings of finished streams.
+ * A channel that never streamed has no such tab and yt-dlp then fails, so a
+ * failure is logged and never fails the rest. Returns how many were added.
+ */
+async function ingestLivesTab(baseUrl: string, options: Parameters<typeof ingestUrl>[1], label: string): Promise<number> {
+  try {
+    const res = await ingestUrl(`${baseUrl}/streams`, options);
+    if (res.success) return res.count;
+    addLog(`No live recording listed for channel ${label}: ${res.message}`);
+  } catch (e: any) {
+    addLog(`No live recording listed for channel ${label}: ${e?.message || e}`);
+  }
+  return 0;
+}
+
+/**
+ * Marks the channel as importing and queues the listing of its Videos, Shorts
+ * and Live tabs (as chosen in its options) in the background, at most
  * MAX_CONCURRENT_IMPORTS at once. Ends as 'done', or 'failed' with the error
- * when the main listing fails (a Shorts failure is only logged, as before).
+ * when the main listing fails (a Shorts or Live failure is only logged).
  * Never throws. Returns false when the channel does not exist.
  */
 export function startChannelImport(channelId: string): boolean {
@@ -1559,7 +1578,7 @@ export function startChannelImport(channelId: string): boolean {
   enqueueBackgroundImport(`video:${channelId}`, async () => {
     const db = getDb();
     try {
-      const prefs = db.prepare('SELECT download_videos, download_shorts FROM channels WHERE id = ?').get(channelId) as { download_videos: number | null; download_shorts: number | null } | undefined;
+      const prefs = db.prepare('SELECT download_videos, download_shorts, download_lives FROM channels WHERE id = ?').get(channelId) as { download_videos: number | null; download_shorts: number | null; download_lives: number | null } | undefined;
       // Unfollowed while queued: nothing to import.
       if (!prefs) return;
       const baseUrl = `https://www.youtube.com/channel/${channelId}`;
@@ -1578,6 +1597,7 @@ export function startChannelImport(channelId: string): boolean {
           addLog(`Shorts ingestion failed for channel ${channelId}: ${e?.message || e}`);
         }
       }
+      if (prefs.download_lives === 1) added += await ingestLivesTab(baseUrl, {}, channelId);
       db.prepare("UPDATE channels SET import_status = 'done', import_error = NULL WHERE id = ?").run(channelId);
       addLog(`Channel ${channelId} imported in the background: ${added} new video(s).`);
     } catch (err: any) {
@@ -1698,7 +1718,7 @@ export async function ingestUrl(
 ): Promise<{ success: boolean; message: string; count: number; savePathKept?: boolean; importing?: boolean; channelId?: string }> {
   const db = getDb();
   
-  // If this is a base channel URL, split it into videos and shorts calls to ensure we retrieve everything.
+  // If this is a base channel URL, split it into one call per tab to ensure we retrieve everything.
   const channelPattern = /youtube\.com\/(channel\/[a-zA-Z0-9_-]+|@[a-zA-Z0-9._-]+|c\/[a-zA-Z0-9_-]+|user\/[a-zA-Z0-9_-]+)\/?$/;
   if (channelPattern.test(url.trim()) && !options.channelMetadataOnly) {
     const baseUrl = url.trim().replace(/\/$/, '');
@@ -1769,21 +1789,26 @@ export async function ingestUrl(
       }
     }
     
-    let msg = '';
-    if (options.download_videos !== 0 && options.download_shorts !== 0) {
-      msg = 'Channel synchronized (Videos and Shorts).';
-    } else if (options.download_videos !== 0) {
-      msg = 'Channel synchronized (Regular videos only).';
-    } else if (options.download_shorts !== 0) {
-      msg = 'Channel synchronized (Shorts only).';
-    } else {
-      msg = 'Channel registered (no content selected for sync).';
-    }
+    // Live recordings only when asked for: here, else in the channel's saved options.
+    const savedLives = metadata.channelId
+      ? (db.prepare('SELECT download_lives FROM channels WHERE id = ?').get(metadata.channelId) as { download_lives: number | null } | undefined)?.download_lives
+      : 0;
+    const withLives = (options.download_lives ?? savedLives) === 1;
+    const livesCount = withLives ? await ingestLivesTab(baseUrl, options, metadata.channelId ?? baseUrl) : 0;
+
+    const synced = [
+      ...(options.download_videos !== 0 ? ['Videos'] : []),
+      ...(options.download_shorts !== 0 ? ['Shorts'] : []),
+      ...(withLives ? ['Live recordings'] : []),
+    ];
+    const msg = synced.length > 0
+      ? `Channel synchronized (${synced.join(', ')}).`
+      : 'Channel registered (no content selected for sync).';
 
     return {
       success: true,
       message: msg,
-      count: videosCount + shortsCount,
+      count: videosCount + shortsCount + livesCount,
       ...(metadata.savePathKept ? { savePathKept: true } : {}),
     };
   }
@@ -1990,10 +2015,10 @@ export async function ingestUrl(
 
     // Resolve channel preferences
     const channelPref = existingChannel || {
-      download_videos: 1,
-      download_shorts: 0,
-      download_lives: 0,
-      date_after: null as string | null
+      download_videos: dlVideos,
+      download_shorts: dlShorts,
+      download_lives: dlLives,
+      date_after: dateAfter
     };
 
     // Collect all nested leaf video entries recursively and tag their type
@@ -2003,11 +2028,14 @@ export async function ingestUrl(
       if (!item) return;
       let nextType = currentType;
 
-      if (item.title?.toLowerCase().endsWith('- live') || item.webpage_url?.includes('/streams')) {
+      // Only a tab's own title names its type ("Channel - Live"): a video may
+      // well be called "Concert - Live".
+      const tabTitle = Array.isArray(item.entries) && typeof item.title === 'string' ? item.title.toLowerCase() : '';
+      if (tabTitle.endsWith('- live') || item.webpage_url?.includes('/streams')) {
         nextType = 'live';
-      } else if (item.title?.toLowerCase().endsWith('- shorts') || item.webpage_url?.includes('/shorts')) {
+      } else if (tabTitle.endsWith('- shorts') || item.webpage_url?.includes('/shorts')) {
         nextType = 'short';
-      } else if (item.title?.toLowerCase().endsWith('- videos') || item.webpage_url?.includes('/videos')) {
+      } else if (tabTitle.endsWith('- videos') || item.webpage_url?.includes('/videos')) {
         nextType = 'video';
       }
 
@@ -2031,8 +2059,8 @@ export async function ingestUrl(
     // (no FTS trigger churn on every re-sync). @listedTitle is the listed
     // title itself (null when the listing has none).
     const upsertVideo = db.prepare(`
-      INSERT INTO videos (id, title, description, channel_id, upload_date, duration, view_count, download_status, is_short, created_at)
-      VALUES (@id, @title, @description, @channelId, @uploadDate, @duration, @viewCount, 'pending', @isShort, @createdAt)
+      INSERT INTO videos (id, title, description, channel_id, upload_date, duration, view_count, download_status, is_short, was_live, created_at)
+      VALUES (@id, @title, @description, @channelId, @uploadDate, @duration, @viewCount, 'pending', @isShort, @wasLive, @createdAt)
       ON CONFLICT(id) DO UPDATE SET
         title = COALESCE(@listedTitle, title),
         description = COALESCE(NULLIF(excluded.description, ''), description),
@@ -2054,7 +2082,7 @@ export async function ingestUrl(
     // "Keep the last N": the tab lists the newest first, so whatever comes after
     // the Nth entry is never queued (it would be downloaded, then deleted), and
     // what an earlier listing queued beyond it leaves the queue. Each tab is
-    // listed on its own, so videos and shorts count apart here.
+    // listed on its own, so videos, shorts and live recordings count apart here.
     const keepLast = readRetentionSettings(db, channelId)?.keepLast ?? null;
     const listedByType = new Map<string, number>();
     const isDroppable = db.prepare(`
@@ -2076,9 +2104,13 @@ export async function ingestUrl(
       }
 
       // Filter by content type
-      if (entry.contentType === 'live') continue;
+      if (entry.contentType === 'live' && channelPref.download_lives !== 1) continue;
       if (entry.contentType === 'short' && channelPref.download_shorts === 0) continue;
       if (entry.contentType === 'video' && channelPref.download_videos === 0) continue;
+
+      // On air or announced (a stream, a premiere): nothing complete to download
+      // yet. A later sync lists it again once it is over.
+      if (entry.live_status === 'is_live' || entry.live_status === 'is_upcoming') continue;
 
       // Filter by upload date
       const uploadDate = entry.upload_date || null;
@@ -2122,6 +2154,7 @@ export async function ingestUrl(
         duration,
         viewCount,
         isShort: isShortFlag,
+        wasLive: entry.contentType === 'live' ? 1 : 0,
         createdAt: Date.now(),
         listedTitle: typeof entry.title === 'string' && entry.title ? entry.title : null,
       });

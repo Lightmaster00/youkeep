@@ -22,6 +22,7 @@ export interface ImportBatchItem {
 export interface ImportBatchOptions {
   downloadVideos?: boolean;
   downloadShorts?: boolean;
+  downloadLives?: boolean;
   dateAfter?: string | null;
   visibility?: string;
   syncStatus?: string;

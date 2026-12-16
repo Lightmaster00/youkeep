@@ -25,6 +25,7 @@ export default defineEventHandler(async (event) => {
   if (typeof rawOptions !== 'object' || rawOptions === null) badRequest('options must be an object.');
   const downloadVideos = optionalBoolean(rawOptions, 'downloadVideos');
   const downloadShorts = optionalBoolean(rawOptions, 'downloadShorts');
+  const downloadLives = optionalBoolean(rawOptions, 'downloadLives');
 
   let dateAfter: string | null | undefined;
   if (rawOptions.dateAfter !== undefined && rawOptions.dateAfter !== null && rawOptions.dateAfter !== '') {
@@ -45,6 +46,7 @@ export default defineEventHandler(async (event) => {
   const options: ImportBatchOptions = {
     ...(downloadVideos !== undefined ? { downloadVideos } : {}),
     ...(downloadShorts !== undefined ? { downloadShorts } : {}),
+    ...(downloadLives !== undefined ? { downloadLives } : {}),
     ...(dateAfter !== undefined ? { dateAfter } : {}),
     ...(visibility !== undefined ? { visibility } : {}),
     syncStatus,

@@ -20,6 +20,7 @@ export function enqueueSubscriptionImport(batchId: string, item: ImportBatchItem
         const res = await ingestUrl(item.url, {
           download_videos: options.downloadVideos === undefined ? undefined : (options.downloadVideos ? 1 : 0),
           download_shorts: options.downloadShorts === undefined ? undefined : (options.downloadShorts ? 1 : 0),
+          download_lives: options.downloadLives === undefined ? undefined : (options.downloadLives ? 1 : 0),
           date_after: options.dateAfter ? normalizeDateAfter(options.dateAfter) ?? null : undefined,
           sync_status: options.syncStatus || 'paused',
           visibility: options.visibility,
