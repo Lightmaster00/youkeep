@@ -146,7 +146,7 @@ const waiting: Array<() => void> = [];
 /** Thrown when too many requests already wait for ffmpeg: the caller serves the original. */
 class QueueFullError extends Error {}
 
-async function withFfmpegSlot<T>(fn: () => Promise<T>): Promise<T> {
+export async function withFfmpegSlot<T>(fn: () => Promise<T>): Promise<T> {
   if (running >= THUMB_MAX_CONCURRENT) {
     if (waiting.length >= THUMB_MAX_WAITING) throw new QueueFullError('Too many thumbnails waiting for ffmpeg');
     await new Promise<void>((resolve) => waiting.push(resolve));

@@ -591,7 +591,8 @@
       "TB": "TB"
     },
     "showOriginalTitle": "元のタイトルを表示",
-    "showTranslatedTitle": "翻訳されたタイトルを表示"
+    "showTranslatedTitle": "翻訳されたタイトルを表示",
+    "showDearrowTitle": "DeArrowのタイトルを表示"
   },
   "music": {
     "title": "音楽",

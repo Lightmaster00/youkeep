@@ -13,7 +13,7 @@ export const MODULE_SETTING_KEYS: Record<ModuleId, string> = {
 };
 
 export const MODULE_ROUTE_PREFIXES: Record<ModuleId, string[]> = {
-  video: ['/api/videos', '/api/channels', '/api/playlists', '/api/home', '/downloads'],
+  video: ['/api/videos', '/api/channels', '/api/playlists', '/api/home', '/downloads', '/downloads-dearrow'],
   music: ['/api/music', '/downloads-music'],
   podcasts: ['/api/podcasts', '/downloads-podcasts'],
 };

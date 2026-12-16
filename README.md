@@ -12,6 +12,7 @@ YouKeep is a sleek, self-hosted YouTube downloader and archiver built with Nuxt 
 - **Robust Authentication**: Multi-user support with custom password modification and optional two-factor login (TOTP), which an admin can make mandatory.
 - **Custom Saved Paths**: Map downloaded channels directly to organized directories on disk.
 - **Per-Channel Retention**: Each channel can keep only its N last videos or the videos less than X days old (both at once). Older videos are not downloaded in the first place, pruned ones are never re-downloaded by a sync, and videos in personal playlists, added by hand, or being watched are always protected.
+- **DeArrow**: Optional community titles and thumbnails in place of clickbait ones. Off by default; only a partial hash of the video id is sent, and thumbnails are frames of your own files. Uses [DeArrow](https://dearrow.ajay.app/) data, licensed under CC BY-NC-SA 4.0.
 - **Notifications**: ntfy, Discord or a generic webhook (HMAC-signed) when videos arrive, downloads fail for good, the download disk runs low or yt-dlp breaks — batched, rate-limited and secret-safe.
 - **Per-Channel Download Quality**: Each channel picks a maximum resolution (up to 2160p) or audio-only; a global default covers the rest. The choice applies to future downloads only.
 - **Subscription Import**: Drop a Google Takeout `subscriptions.csv` (YouTube channels) or an OPML export (podcasts): preview what it holds, pick what to follow, and import in the background with progress tracking and one-click retry of the failures.

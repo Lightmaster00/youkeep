@@ -52,6 +52,20 @@
       </section>
 
       <section>
+        <h3>Clickbait titles and thumbnails (DeArrow)</h3>
+        <p class="section-desc">Shows the titles and thumbnails the DeArrow community submitted, for everyone on this server. Nothing stored changes: turn it off and the originals are back. Titles are asked from sponsor.ajay.app with a partial hash, never the video's id; thumbnails are frames of your own files.</p>
+        <label class="advanced-switch">
+          <input type="checkbox" :checked="dearrow.titles" :disabled="!dearrowLoaded || savingDearrow" data-testid="dearrow-titles" @change="onDearrowChange('titles', $event)" />
+          <span>Replace titles</span>
+        </label>
+        <label class="advanced-switch">
+          <input type="checkbox" :checked="dearrow.thumbnails" :disabled="!dearrowLoaded || savingDearrow" data-testid="dearrow-thumbnails" @change="onDearrowChange('thumbnails', $event)" />
+          <span>Replace thumbnails</span>
+        </label>
+        <p class="section-desc">Uses DeArrow data, licensed under CC BY-NC-SA 4.0, from <a href="https://dearrow.ajay.app/" target="_blank" rel="noopener noreferrer">dearrow.ajay.app</a>.</p>
+      </section>
+
+      <section>
         <h3>Music video clips</h3>
         <p class="section-desc">Also download the official video for each new track, next to the audio. Tracks you already have are not changed; use the clip download action on a track to get its video.</p>
         <label class="advanced-switch">
@@ -145,6 +159,35 @@ async function saveDefaultQuality() {
   }
 }
 
+const dearrow = ref({ titles: false, thumbnails: false });
+const dearrowLoaded = ref(false);
+const savingDearrow = ref(false);
+
+async function loadDearrow() {
+  try {
+    const data = await $fetch<{ titles: boolean; thumbnails: boolean }>('/api/admin/settings/dearrow');
+    dearrow.value = { titles: !!data?.titles, thumbnails: !!data?.thumbnails };
+    dearrowLoaded.value = true;
+  } catch {
+    // The boxes stay disabled: their real state is unknown.
+  }
+}
+
+async function onDearrowChange(name: 'titles' | 'thumbnails', event: Event) {
+  const input = event.target as HTMLInputElement;
+  savingDearrow.value = true;
+  try {
+    dearrow.value = await $fetch<{ titles: boolean; thumbnails: boolean }>('/api/admin/settings/dearrow', { method: 'POST', body: { [name]: input.checked } });
+    toast.success('DeArrow setting saved. New titles appear as videos are shown.');
+  } catch (err: any) {
+    toast.error(err?.data?.statusMessage || 'Could not save the DeArrow setting.');
+  } finally {
+    // One-way binding: make the box match the saved value.
+    input.checked = dearrow.value[name];
+    savingDearrow.value = false;
+  }
+}
+
 const clipsEnabled = ref(false);
 const togglingClips = ref(false);
 
@@ -175,6 +218,7 @@ async function onClipsChange(event: Event) {
 }
 
 onMounted(() => {
+  loadDearrow();
   loadSponsorBlock();
   loadClips();
   loadDefaultQuality();
