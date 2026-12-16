@@ -7,6 +7,7 @@ describe('thumbUrl', () => {
     expect(thumbUrl('/downloads/Chan/A%20%5Bx%5D/A%20%5Bx%5D.jpg', 480)).toBe('/downloads/Chan/A%20%5Bx%5D/A%20%5Bx%5D.jpg?w=480');
     expect(thumbUrl('/downloads-music/Artist/t1.webp', 320)).toBe('/downloads-music/Artist/t1.webp?w=320');
     expect(thumbUrl('/downloads-podcasts/Show/e1.jpg', 160)).toBe('/downloads-podcasts/Show/e1.jpg?w=160');
+    expect(thumbUrl('/downloads-dearrow/abc?t=12.5', 480)).toBe('/downloads-dearrow/abc?t=12.5&w=480');
   });
 
   it('keeps an existing query (share token) and never adds a second width', () => {

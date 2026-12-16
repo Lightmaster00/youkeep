@@ -591,7 +591,8 @@
       "TB": "TB"
     },
     "showOriginalTitle": "显示原标题",
-    "showTranslatedTitle": "显示翻译标题"
+    "showTranslatedTitle": "显示翻译标题",
+    "showDearrowTitle": "显示 DeArrow 标题"
   },
   "music": {
     "title": "音乐",

@@ -1,5 +1,6 @@
 import type Database from 'better-sqlite3';
 import { isLanguageCode, type LanguageCode } from '../../shared/languages';
+import { applyDearrow } from './dearrow';
 import { describeErrorForLog } from './redact';
 
 // Per-user language for video titles and descriptions, from the YouTube Data
@@ -231,11 +232,17 @@ export function getContentLanguage(db: Database.Database, userId: string | undef
 }
 
 /**
- * The one call routes make: translates `rows` for a signed-in viewer who
- * chose a content language and schedules the missing fetches. Guests and
- * "original" viewers cost nothing.
+ * The one call routes make. Translates `rows` for a signed-in viewer who chose
+ * a content language and schedules the missing fetches; then, for everyone,
+ * lays DeArrow titles and thumbnails over what was not translated (only when
+ * an admin turned it on).
  */
 export function applyVideoTextLanguage(db: Database.Database, viewer: { id: string } | null, rows: any[]): void {
+  translateRows(db, viewer, rows);
+  applyDearrow(db, rows);
+}
+
+function translateRows(db: Database.Database, viewer: { id: string } | null, rows: any[]): void {
   if (!viewer || rows.length === 0) return;
   try {
     const lang = getContentLanguage(db, viewer.id);

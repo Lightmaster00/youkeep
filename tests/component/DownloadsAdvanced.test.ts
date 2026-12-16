@@ -8,6 +8,7 @@ let fetchMock: ReturnType<typeof vi.fn>;
 let schedules: Record<string, { enabled: boolean; schedule: string }>;
 let failSchedule: boolean;
 let clipsEnabled: boolean;
+let dearrow: { titles: boolean; thumbnails: boolean };
 let failClips: boolean;
 let failGets: Set<string>;
 let holdPost: Promise<void> | null;
@@ -24,6 +25,7 @@ beforeEach(() => {
   };
   failSchedule = false;
   clipsEnabled = false;
+  dearrow = { titles: false, thumbnails: true };
   failClips = false;
   failGets = new Set();
   holdPost = null;
@@ -40,6 +42,10 @@ beforeEach(() => {
     }
     if (url === '/api/admin/downloader/sponsorblock' && !opts?.method) return { settings: { ...sbServer } };
     if (url === '/api/admin/downloader/sponsorblock' && opts?.method === 'POST') return { success: true };
+    if (url === '/api/admin/settings/dearrow') {
+      if (opts?.method === 'POST') dearrow = { ...dearrow, ...opts.body };
+      return { ...dearrow };
+    }
     if (url === '/api/settings/music-clips') return { enabled: clipsEnabled };
     if (url === '/api/admin/settings/music-clips' && opts?.method === 'POST') {
       if (failClips) throw Object.assign(new Error('x'), { data: { statusMessage: 'Not allowed' } });
@@ -199,11 +205,11 @@ describe('DownloadsAdvanced', () => {
     const w = await mountAdvanced();
     const toggle = w.find('[data-testid="music-clips-toggle"]');
     expect((toggle.element as HTMLInputElement).checked).toBe(true);
-    expect(w.find('.advanced-switch').text()).toBe('On');
+    expect(w.find('.advanced-switch:has([data-testid="music-clips-toggle"])').text()).toBe('On');
     await toggle.setValue(false);
     await flushPromises();
     expect(toastMessages()).toContain('Music video clips will no longer be downloaded.');
-    expect(w.find('.advanced-switch').text()).toBe('Off');
+    expect(w.find('.advanced-switch:has([data-testid="music-clips-toggle"])').text()).toBe('Off');
   });
 
   it('a double submit while a save is pending sends one request', async () => {
@@ -242,5 +248,25 @@ describe('DownloadsAdvanced', () => {
     expect(form.find('[data-testid="load-error"]').exists()).toBe(false);
     expect(form.find('button[type="submit"]').attributes('disabled')).toBeUndefined();
     expect(w.find('[data-testid="sponsorblock-form"] button[type="submit"]').attributes('disabled')).toBeUndefined();
+  });
+});
+
+describe('DeArrow', () => {
+  const box = (w: any, id: string) => w.find(`[data-testid="${id}"]`);
+  it('shows the saved choices and saves only the one changed', async () => {
+    const w = await mountSuspended(DownloadsAdvanced);
+    await flushPromises();
+    expect(box(w, 'dearrow-titles').element.checked).toBe(false);
+    expect(box(w, 'dearrow-thumbnails').element.checked).toBe(true);
+    await box(w, 'dearrow-titles').setValue(true);
+    await flushPromises();
+    expect(posts('/api/admin/settings/dearrow').map(([, o]) => o.body)).toEqual([{ titles: true }]);
+    expect(box(w, 'dearrow-titles').element.checked).toBe(true);
+  });
+  it('cannot be changed while its state is unknown', async () => {
+    failGets.add('/api/admin/settings/dearrow');
+    const w = await mountSuspended(DownloadsAdvanced);
+    await flushPromises();
+    expect(box(w, 'dearrow-titles').attributes('disabled')).toBeDefined();
   });
 });

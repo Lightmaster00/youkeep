@@ -398,6 +398,17 @@ export function openDatabase(dbPath: string): Database.Database {
       PRIMARY KEY (video_id, lang),
       FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
     );
+
+    -- DeArrow answers (server/utils/dearrow.ts). A row with NULL title and
+    -- thumb_time is a negative entry: nothing was submitted for this video.
+    CREATE TABLE IF NOT EXISTS video_dearrow (
+      video_id TEXT PRIMARY KEY,
+      title TEXT,
+      thumb_time REAL,
+      video_duration REAL,
+      fetched_at INTEGER NOT NULL,
+      FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
+    );
   `);
 
   // Run schema updates if columns are missing (database migration)

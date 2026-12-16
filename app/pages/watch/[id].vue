@@ -70,7 +70,7 @@
           data-testid="original-title-toggle"
           :aria-pressed="showOriginalTitle"
           @click="showOriginalTitle = !showOriginalTitle"
-        >{{ showOriginalTitle ? t('watch.showTranslatedTitle') : t('watch.showOriginalTitle') }}</button>
+        >{{ showOriginalTitle ? t(video.title_source === 'dearrow' ? 'watch.showDearrowTitle' : 'watch.showTranslatedTitle') : t('watch.showOriginalTitle') }}</button>
 
         <!-- Channel Row -->
         <div class="channel-row">
@@ -444,7 +444,7 @@ const { data: videoResponse, pending, error, refresh: refreshVideo } = await use
   return `/api/videos/${videoId.value}${token.value ? `?token=${token.value}` : ''}`;
 });
 const video = computed(() => videoResponse.value?.video || null);
-// The server swaps in the translated title and keeps the uploaded one as original_title.
+// The server swaps in the translated (or DeArrow) title and keeps the uploaded one as original_title.
 const showOriginalTitle = ref(false);
 const shownTitle = computed(() => (showOriginalTitle.value && video.value?.original_title) || video.value?.title || '');
 watch(() => video.value?.id, () => { showOriginalTitle.value = false; });

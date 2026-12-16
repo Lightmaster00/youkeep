@@ -591,7 +591,8 @@
       "TB": "TB"
     },
     "showOriginalTitle": "Mostrar el título original",
-    "showTranslatedTitle": "Mostrar el título traducido"
+    "showTranslatedTitle": "Mostrar el título traducido",
+    "showDearrowTitle": "Mostrar el título de DeArrow"
   },
   "music": {
     "title": "Música",
