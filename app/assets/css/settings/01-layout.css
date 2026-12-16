@@ -1,0 +1,97 @@
+/* The page, its tabs and the panes. */
+.settings-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.settings-container .settings-layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .settings-container .settings-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.settings-container .settings-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--border-radius-md);
+}
+
+@media (max-width: 900px) {
+  .settings-container .settings-tabs {
+    flex-direction: row;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 8px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+  .settings-container .settings-tabs .tab-btn {
+    width: auto;
+    flex-shrink: 0;
+    scroll-snap-align: center;
+  }
+  /* Fades on the sides that have more tabs to scroll to. */
+  .settings-container .settings-tabs.fade-end {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+  .settings-container .settings-tabs.fade-start {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+  }
+  .settings-container .settings-tabs.fade-start.fade-end {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  }
+}
+
+.settings-container .tab-btn {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+}
+
+.settings-container .tab-badge {
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 8px;
+  margin-left: auto;
+}
+
+.settings-container .settings-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-container .tab-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-container .pane-header h2 {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.settings-container .pane-header p {
+  color: var(--text-secondary);
+  font-size: 14px;
+}

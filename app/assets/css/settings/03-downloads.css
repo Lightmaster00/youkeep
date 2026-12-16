@@ -1,0 +1,273 @@
+/* Downloads: forms, queue and log. */
+/* Ingestion Form */
+.settings-container .ingest-box, .settings-container .config-section, .settings-container .profile-box {
+  padding: 24px;
+  border-radius: var(--border-radius-md);
+}
+
+.settings-container .ingest-box h3, .settings-container .config-section h3, .settings-container .profile-box h4 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.settings-container .section-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.settings-container .danger-zone-panel {
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.settings-container .danger-zone-summary {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.settings-container .danger-zone-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 12px;
+}
+
+.settings-container .danger-zone-hint code {
+  background: rgba(0, 0, 0, 0.4);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--text-primary);
+}
+
+.settings-container .danger-zone-report ul {
+  margin-top: 8px;
+  padding-left: 20px;
+  font-size: 13px;
+}
+
+.settings-container .ingest-form {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .settings-container .ingest-form {
+    flex-direction: column;
+  }
+}
+
+
+
+
+
+.settings-container .queue-actions-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* .concurrency-control is used by DownloadTypeCard.vue, whose scoped style
+   gives it `display: inline-flex; align-items: center; gap: 8px; flex-wrap:
+   wrap`. This global rule predates that (the old per-type tabs used an inline
+   style without flex-wrap, so the label + number input + Save button, ~205px
+   combined, overflowed a 320px viewport) and is kept as a safety net. */
+.settings-container .concurrency-control {
+  flex-wrap: wrap;
+}
+
+/* Queue List */
+.settings-container .queue-box {
+  padding: 24px;
+  border-radius: var(--border-radius-md);
+}
+
+.settings-container .queue-box h3 {
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+
+.settings-container .queue-empty {
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+  padding: 24px 0;
+}
+
+.settings-container .queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-container .queue-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: var(--border-radius-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-container .queue-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 16px;
+}
+
+.settings-container .queue-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-container .queue-title {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-container .queue-channel {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.settings-container .queue-error {
+  font-size: 11px;
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-family: var(--font-mono, monospace);
+  line-height: 1.4;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.settings-container .badge {
+  padding: 3px 8px;
+  font-size: 11px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.settings-container .badge-pending {
+  background: rgba(234, 179, 8, 0.15);
+  color: #fbbf24;
+}
+
+.settings-container .badge-downloading {
+  background: rgba(139, 92, 246, 0.15);
+  color: #a78bfa;
+}
+
+.settings-container .badge-completed {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+
+.settings-container .badge-failed {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+.settings-container .queue-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-container .progress-bar-bg {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.settings-container .progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--accent-primary) 0%,
+    var(--accent-secondary) 50%,
+    var(--accent-primary) 100%
+  );
+  background-size: 200% 100%;
+  box-shadow: 0 0 8px var(--accent-primary-glow), 0 0 3px var(--accent-primary);
+  border-radius: 3px;
+  animation: progress-shimmer 2.5s infinite linear;
+  transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+@keyframes progress-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.settings-container .progress-percent {
+  font-size: 12px;
+  font-weight: 600;
+  width: 35px;
+  text-align: right;
+}
+
+.settings-container .queue-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.settings-container .queue-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+
+
+/* Logs Terminal */
+.settings-container .logs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.settings-container .logs-header h3 {
+  font-size: 15px;
+}
+
+.settings-container .logs-terminal {
+  background: #030307;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  padding: 16px;
+  font-family: monospace;
+  font-size: 12px;
+  max-height: 250px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-container .log-line {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.settings-container .log-default { color: #d1d5db; }
+.settings-container .log-info { color: #3b82f6; }
+.settings-container .log-success { color: #10b981; }
+.settings-container .log-warning { color: #f59e0b; }
+.settings-container .log-error { color: #ef4444; }

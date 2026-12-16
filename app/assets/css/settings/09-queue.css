@@ -1,0 +1,210 @@
+/* The download queue cards. */
+/* Queue Premium list */
+.settings-container .queue-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+}
+
+.settings-container .queue-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text-secondary);
+  height: calc(100% - 80px);
+  min-height: 250px;
+}
+
+.settings-container .empty-icon-cloud {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  color: var(--text-muted);
+}
+
+.settings-container .queue-empty-state h4 {
+  margin: 0 0 6px 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: white;
+}
+
+.settings-container .queue-empty-state p {
+  margin: 0;
+  font-size: 12px;
+  max-width: 200px;
+  line-height: 1.4;
+}
+
+.settings-container .queue-list-premium {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 600px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.settings-container .queue-card-premium {
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: var(--border-radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: all 0.3s ease;
+}
+
+.settings-container .queue-card-premium:hover {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+  transform: translateY(-2px);
+}
+
+.settings-container .queue-card-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.settings-container .queue-card-meta-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-container .queue-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: white;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-container .queue-card-channel-name {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  /* Its sibling .queue-card-title (a few lines above) already has this
+     exact truncation. This line was simply never given the same treatment
+     — a real channel name like "DirtyBiology" (one unbreakable word) forced
+     the span to its full intrinsic width, visually colliding with
+     neighboring content in the card. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+.settings-container .status-badge {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 12px;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.settings-container .status-pending { background: rgba(255, 255, 255, 0.05); color: var(--text-secondary); }
+.settings-container .status-downloading { background: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.25); }
+.settings-container .status-completed { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); }
+.settings-container .status-failed { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.25); }
+
+.settings-container .queue-progress-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-container .progress-bar-glow-bg {
+  height: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 3px;
+  overflow: hidden;
+  flex: 1;
+}
+
+.settings-container .progress-bar-glow-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+  border-radius: 3px;
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+  transition: width 0.3s ease;
+}
+
+.settings-container .progress-percent-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: white;
+  min-width: 32px;
+  text-align: right;
+}
+
+.settings-container .queue-diagnostics-row {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.settings-container .queue-error-box {
+  background: rgba(239, 68, 68, 0.05);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+  padding: 8px 12px;
+  border-radius: var(--border-radius-sm);
+  color: #f87171;
+  font-size: 11px;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+.settings-container .queue-card-action-bar {
+  display: flex;
+  gap: 8px;
+}
+
+.settings-container .btn-action-premium {
+  padding: 4px 10px;
+  font-size: 10.5px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.settings-container .btn-action-premium:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+}
+
+.settings-container .btn-action-danger {
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.15);
+  background: rgba(239, 68, 68, 0.03);
+}
+
+.settings-container .btn-action-danger:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #f87171;
+}

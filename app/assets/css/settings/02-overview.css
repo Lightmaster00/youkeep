@@ -1,0 +1,108 @@
+/* Overview: metrics and top lists. */
+/* Metrics Dashboard */
+.settings-container .metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 16px;
+}
+
+.settings-container .metric-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border-radius: var(--border-radius-md);
+}
+
+.settings-container .metric-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.settings-container .metric-value {
+  font-size: 28px;
+  font-weight: 800;
+  font-family: var(--font-title);
+  line-height: 1.2;
+}
+
+.settings-container .metric-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.settings-container .stats-row {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-container .stats-col {
+  padding: 20px;
+  border-radius: var(--border-radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-container .stats-col h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.settings-container .stats-empty {
+  color: var(--text-muted);
+  font-size: 13px;
+  padding: 12px 0;
+}
+
+.settings-container .stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-container .stats-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-container .stats-item-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.settings-container .item-title {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 250px;
+}
+
+.settings-container .item-count {
+  color: var(--text-secondary);
+}
+
+.settings-container .stats-item-bar-bg {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.settings-container .stats-item-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-primary-hover));
+  border-radius: 3px;
+}
+
+.settings-container .secondary-gradient {
+  background: linear-gradient(90deg, var(--accent-secondary), var(--accent-secondary-hover)) !important;
+}
