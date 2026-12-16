@@ -27,6 +27,8 @@
       :loop="video?.is_short === 1"
       @click="togglePlay"
       @timeupdate="onTimeUpdate"
+      @seeked="syncMediaSession"
+      @ratechange="syncMediaSession"
       @loadedmetadata="onMetadataLoaded"
       @durationchange="onDurationChange"
       @play="onPlayTrigger"
@@ -222,6 +224,7 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { youtubeThumb } from '~/utils/thumb';
 import { isAudioOnlyVideo } from '~/utils/audioOnly';
+import { claimMediaSession, releaseMediaSession, updateMediaSession } from '~/utils/mediaSession';
 
 const { t } = useI18n();
 
@@ -405,52 +408,42 @@ const onTimeUpdate = () => {
   }
 };
 
-const updateMediaSession = () => {
-  if (process.client && 'mediaSession' in navigator && props.video) {
-    const v = videoPlayer.value;
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: props.video.title || t('player.mediaTitle'),
-      artist: props.video.channel_title || 'YouKeep',
-      album: t('player.mediaAlbum'),
-      artwork: [
-        {
-          src: props.video.local_thumbnail_path || youtubeThumb(props.video.id, props.video.is_short ? 'short' : 'video'),
-          sizes: '512x512',
-          type: 'image/jpeg'
-        }
-      ]
-    });
+const syncMediaSession = () => {
+  const v = videoPlayer.value;
+  if (v) updateMediaSession('video', { playing: !v.paused, position: v.currentTime, duration: v.duration, rate: v.playbackRate });
+};
 
-    navigator.mediaSession.setActionHandler('play', () => {
-      if (v) v.play();
-    });
-    navigator.mediaSession.setActionHandler('pause', () => {
-      if (v) v.pause();
-    });
-    navigator.mediaSession.setActionHandler('seekbackward', () => {
-      skip(-10);
-    });
-    navigator.mediaSession.setActionHandler('seekforward', () => {
-      skip(10);
-    });
-    try {
-      navigator.mediaSession.setActionHandler('seekto', (details) => {
-        if (v && details.seekTime !== undefined) {
-          v.currentTime = details.seekTime;
-        }
-      });
-    } catch (e) {}
-  }
+// Lock screen, headphones and media keys. Taken when the video plays: one that
+// is only open must not replace the music that is playing.
+const takeMediaSession = () => {
+  if (!props.video) return;
+  claimMediaSession('video', {
+    title: props.video.title || t('player.mediaTitle'),
+    artist: props.video.channel_title || 'YouKeep',
+    album: t('player.mediaAlbum'),
+    artwork: props.video.local_thumbnail_path || youtubeThumb(props.video.id, props.video.is_short ? 'short' : 'video'),
+  }, {
+    play: () => { videoPlayer.value?.play().catch(() => {}); },
+    pause: () => { videoPlayer.value?.pause(); },
+    stop: () => { videoPlayer.value?.pause(); },
+    seekbackward: () => skip(-10),
+    seekforward: () => skip(10),
+    seekto: (details) => {
+      if (videoPlayer.value && details.seekTime !== undefined) videoPlayer.value.currentTime = details.seekTime;
+    },
+  });
+  syncMediaSession();
 };
 
 const onPlayTrigger = () => {
   isPaused.value = false;
   userPausedWhileHidden = false;
-  updateMediaSession();
+  takeMediaSession();
 };
 
 const onPauseTrigger = () => {
   isPaused.value = true;
+  syncMediaSession();
   if (typeof document !== 'undefined' && document.hidden && Date.now() - hiddenAt > BROWSER_AUTO_PAUSE_WINDOW_MS) {
     userPausedWhileHidden = true;
   }
@@ -466,7 +459,7 @@ const onMetadataLoaded = () => {
   v.play().catch(() => {
     isPaused.value = true;
   });
-  updateMediaSession();
+  syncMediaSession();
 };
 
 const onDurationChange = () => {
@@ -710,6 +703,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  releaseMediaSession('video');
   document.removeEventListener('fullscreenchange', onFullscreenChange);
   document.removeEventListener('click', onDocumentClick);
   document.removeEventListener('mousemove', scrubTo);

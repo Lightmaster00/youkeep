@@ -8,6 +8,7 @@
     @timeupdate="onTimeUpdate"
     @loadedmetadata="onLoadedMetadata"
     @durationchange="onLoadedMetadata"
+    @seeked="onSeeked"
     @ended="onEnded"
     @play="onPlay"
     @pause="isPlaying = false"
@@ -135,6 +136,7 @@ import { useMusicPlayer } from '~/composables/useMusicPlayer';
 import { useToast } from '~/composables/useToast';
 import { usePodcastPlayer } from '~/composables/usePodcastPlayer';
 import { useActiveMiniPlayer } from '~/composables/useActiveMiniPlayer';
+import { usePlayerMediaSession } from '~/composables/usePlayerMediaSession';
 
 const {
   currentTrack, isPlaying, currentTime, duration,
@@ -171,6 +173,27 @@ function onPlay() {
   }
 }
 
+// Lock screen, headphones and media keys.
+const { syncMediaSession, keepMediaSession } = usePlayerMediaSession('music', {
+  current: () => currentTrack.value && {
+    id: currentTrack.value.id,
+    title: currentTrack.value.title,
+    artist: currentTrack.value.artist_name,
+    artwork: thumbUrl(currentTrack.value.local_thumbnail_path, 480),
+  },
+  isPlaying,
+  currentTime,
+  duration: () => duration.value,
+  actions: {
+    play: () => { if (!isPlaying.value) togglePlay(); },
+    pause: () => { if (isPlaying.value) togglePlay(); },
+    stop: () => { if (isPlaying.value) togglePlay(); },
+    previoustrack: () => prev(),
+    nexttrack: () => next(),
+    seekto: (details) => { if (details.seekTime !== undefined) seek(details.seekTime); },
+  },
+});
+
 const audioElRef = ref<HTMLVideoElement | null>(null);
 const volume = ref(1);
 
@@ -179,12 +202,20 @@ function onTimeUpdate() {
   if (!audioElRef.value) return;
   currentTime.value = audioElRef.value.currentTime;
   recordPlayIfThresholdReached();
+  keepMediaSession();
   debouncedSave();
 }
 
 function onLoadedMetadata() {
   if (!audioElRef.value) return;
   duration.value = audioElRef.value.duration || 0;
+  syncMediaSession();
+}
+
+function onSeeked() {
+  if (!audioElRef.value) return;
+  currentTime.value = audioElRef.value.currentTime;
+  syncMediaSession();
 }
 
 function onEnded() {
