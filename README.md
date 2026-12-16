@@ -1,6 +1,6 @@
 # YouKeep - Self-Hosted YouTube Downloader & Archiver
 
-YouKeep is a sleek, self-hosted YouTube downloader and archiver built with Nuxt 3, Vue 3, SQLite, and `yt-dlp`. It allows you to subscribe to channels, download videos, playlists, shorts, and lives, and watch them locally in a high-fidelity YouTube-like web interface.
+YouKeep is a sleek, self-hosted YouTube downloader and archiver built with Nuxt 4, Vue 3, SQLite, and `yt-dlp`. It allows you to subscribe to channels, download videos, playlists, shorts, and lives, and watch them locally in a high-fidelity YouTube-like web interface.
 
 ---
 
@@ -137,9 +137,9 @@ Writing a new component test: start from `tests/component/EmptyState.test.ts` fo
 
 A few versions are deliberately constrained in `package.json`; keep them until the reasons below stop applying:
 
-- **`nuxt ~4.6.4`** (patches only). Nuxt 4.7.x currently breaks the component test environment: API routes answer `404 Cannot find any path matching` inside `@nuxt/test-utils`, failing hundreds of tests. Revisit when upstream fixes it — Dependabot will propose the bump and CI will gate it.
-- **`overrides.vite ~8.3.8`**. Vite 8.4+ depends on rolldown `~1.3`, while Nuxt 4.6.x peers on rolldown `~1.2`. With both in the tree the production build fails with `[INVALID_EXTERNAL_ID] ... unctx ... external / non-external`. The override keeps a single rolldown line.
-- **`rolldown ~1.2.1`** is a direct dependency on purpose: it satisfies Nuxt's peer dependency and pins the version Vite resolves to (see above).
+- **`nuxt ~4.7.1`** (patches only). The component tests mock a file Nuxt generates (`#build/fetch.client.mjs`, see `tests/setup/component.ts`), which a minor release can move, as 4.7 did. Dependabot proposes the bump and CI gates it.
+- **`overrides.vite ~8.3.8`**. Added for Nuxt 4.6, whose production build failed with Vite 8.4 (two rolldown versions in the tree, `[INVALID_EXTERNAL_ID] ... unctx ...`). Nuxt 4.7 asks for Vite `^8.4.0`, so this override should go: remove it, then run the full suite and `npm run build`.
+- **`rolldown ~1.5.0`** is a direct dependency on purpose: it satisfies Nuxt's peer dependency.
 - **`undici 7.30.5`** is pinned exactly: it backs `safeFetch`/the SSRF-guarded podcast pipeline, so bumps should be deliberate and run through the full suite.
 
 `npm audit` is at **0 vulnerabilities**, kept there by three further overrides whose parents have no upstream fix path yet (their latest releases still require the vulnerable majors):
