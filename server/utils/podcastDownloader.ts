@@ -11,6 +11,7 @@ import { getDataDir } from './dataDir';
 import { addLog, builtinDownloadsDirs, isDirWritable } from './downloader';
 import { parseMaxConcurrentDownloads, hasCapacityForMoreDownloads, hasEnoughDiskSpace, resetStaleDownloadsForTable, runSyncAllEntities, workerErrorBackoffMs } from './concurrency';
 import { isShuttingDown } from './processTree';
+import { notifyNewVideoCompleted, notifyDownloadFailed } from './notifications';
 import { isPrivateNetworkUrl, safeFetch, UnsafeUrlError } from './safeUrl';
 import { MIN_FREE_DISK_SPACE_BYTES } from './concurrency';
 import { isEffectivelyPaused, isModuleEnabled } from './modules';
@@ -866,6 +867,8 @@ async function runSinglePodcastDownload(episodeId: string, episodeTitle: string,
       WHERE id = ?
     `).run(episodeId);
     addLog(`Download SUCCEEDED: "${episodeTitle}"`);
+    // Fire-and-forget: a notification never slows the queue down.
+    notifyNewVideoCompleted({ title: episodeTitle, kind: 'podcast', id: episodeId });
   } catch (err: any) {
     const errMsg = err.message || String(err);
     // Aborted by a server shutdown: left as is, reset to pending at the next start.
@@ -893,6 +896,7 @@ async function runSinglePodcastDownload(episodeId: string, episodeTitle: string,
           WHERE id = ?
         `).run(errMsg, nextRetryCount, episodeId);
         addLog(`Episode "${episodeTitle}" (${episodeId}) permanently marked as failed after ${nextRetryCount} attempts.`);
+        notifyDownloadFailed({ title: episodeTitle, error: errMsg });
       } else {
         db.prepare(`
           UPDATE podcast_episodes

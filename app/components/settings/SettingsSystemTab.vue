@@ -188,6 +188,8 @@
 
     <ServerResponsivenessPanel class="mt-3" />
 
+    <NotificationsPanel class="mt-3" />
+
   <div class="logs-container glass-panel">
     <div class="logs-header">
       <div class="flex-align-center gap-10">
@@ -215,6 +217,16 @@
   </div>
       </div>
     </details>
+
+    <div class="config-section glass-panel mt-3" data-testid="system-force-totp" style="padding: 16px;">
+      <label class="advanced-switch" style="cursor: pointer;">
+        <input type="checkbox" :checked="forceTotp" :disabled="savingForceTotp" data-testid="force-totp-toggle" @change="onForceTotpChange" />
+        <span>
+          <strong>Force two-factor authentication</strong><br />
+          <span class="section-desc">Accounts without it are sent to their setup page after logging in.</span>
+        </span>
+      </label>
+    </div>
 
     <details class="config-section glass-panel" data-testid="system-security" @toggle="onSecurityToggle">
       <summary class="system-summary">
@@ -295,6 +307,7 @@ import TidyLibraryPanel from '~/components/settings/TidyLibraryPanel.vue';
 import AlbumMatchPanel from '~/components/settings/AlbumMatchPanel.vue';
 import VideoCategoriesPanel from '~/components/settings/VideoCategoriesPanel.vue';
 import ServerResponsivenessPanel from '~/components/settings/ServerResponsivenessPanel.vue';
+import NotificationsPanel from '~/components/settings/NotificationsPanel.vue';
 import SecurityLogPanel from '~/components/settings/SecurityLogPanel.vue';
 import DownloadsBlockedBanner from '~/components/settings/DownloadsBlockedBanner.vue';
 
@@ -575,6 +588,32 @@ const onModuleChange = async (id: ModuleKey, event: Event) => {
   }
 };
 
+// "Force two-factor authentication": accounts without TOTP set it up at once.
+const forceTotp = ref(false);
+const savingForceTotp = ref(false);
+
+async function loadForceTotp() {
+  try {
+    const data = await $fetch<{ enabled: boolean }>('/api/admin/settings/force-totp');
+    forceTotp.value = !!data?.enabled;
+  } catch { /* keep the default */ }
+}
+
+async function onForceTotpChange(event: Event) {
+  const desired = (event.target as HTMLInputElement).checked;
+  savingForceTotp.value = true;
+  try {
+    await $fetch('/api/admin/settings/force-totp', { method: 'POST', body: { enabled: desired } });
+    forceTotp.value = desired;
+  } catch (err: any) {
+    toast.error(err?.data?.statusMessage || 'Could not save the two-factor setting.');
+    // One-way binding: make the box match the saved value.
+    (event.target as HTMLInputElement).checked = forceTotp.value;
+  } finally {
+    savingForceTotp.value = false;
+  }
+}
+
 // The security log is read only once its section is opened.
 const securityOpen = ref(false);
 function onSecurityToggle(event: Event) {
@@ -590,6 +629,7 @@ onMounted(() => {
   fetchSearchPlatforms();
   fetchContentSearchMode();
   fetchDiagnostics();
+  loadForceTotp();
 });
 </script>
 

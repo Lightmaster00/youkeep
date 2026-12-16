@@ -4,6 +4,7 @@ import { isModuleEnabled, isEffectivelyPaused } from './modules';
 import { isShuttingDown } from './processTree';
 import type { ModuleId } from './modules';
 import { recordSyncFinished, recordSyncStarted, type SyncType } from './autoSync';
+import { getDiskLowThresholdBytes, notifyDiskLow } from './notifications';
 
 export const DEFAULT_MAX_CONCURRENT_DOWNLOADS = 2;
 export const MAX_CONCURRENT_DOWNLOADS_CEILING = 10;
@@ -57,6 +58,11 @@ export async function hasEnoughDiskSpace(dirPath: string): Promise<boolean> {
   try {
     const stats = await fs.promises.statfs(dirPath);
     const freeBytes = stats.bavail * stats.bsize;
+    // Under the admin's "disk almost full" threshold (default 10 GB): a
+    // notification, rate-limited to one message per day. Never blocks anything.
+    try {
+      if (freeBytes < getDiskLowThresholdBytes(getDb())) notifyDiskLow(freeBytes);
+    } catch { /* the check must never break the download path */ }
     return freeBytes >= MIN_FREE_DISK_SPACE_BYTES;
   } catch {
     // If the check itself fails (e.g. platform doesn't support statfs, or the

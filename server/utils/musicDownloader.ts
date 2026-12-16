@@ -11,6 +11,7 @@ import { isEffectivelyPaused, isModuleEnabled } from './modules';
 import { entityFolderName, isContained, isValidMediaId, removeEntityFolder } from './videoPaths';
 import { enqueueBackgroundImport } from './backgroundImports';
 import { enqueueAlbumMatch } from './albumMatchRunner';
+import { notifyNewVideoCompleted, notifyDownloadFailed } from './notifications';
 import { startProgressWriter, finishProgressWriter, stopProgressWriter } from './progressWriter';
 import { decodeChildOutput, isShuttingDown, killProcessTree, spawnInGroup, trackChild } from './processTree';
 import { isWipeInProgress } from './libraryWipe';
@@ -965,6 +966,7 @@ export function recordFailedMusicAttempt(trackId: string, trackTitle: string, er
         WHERE id = ?
       `).run(errMsg, nextRetryCount, trackId);
       addLog(`Track "${trackTitle}" (${trackId}) permanently marked as failed after ${nextRetryCount} attempts.`);
+      notifyDownloadFailed({ title: trackTitle, error: errMsg });
     } else {
       db.prepare(`
         UPDATE music_tracks
@@ -1032,6 +1034,8 @@ async function runSingleMusicDownload(trackId: string, trackTitle: string, artis
 
     markMusicTrackCompleted(trackId, clipFallbackError ? `Clip unavailable, falling back to audio only: ${clipFallbackError}` : null);
     addLog(`${result.hasClip ? 'Clip' : 'Audio'} download SUCCEEDED: "${trackTitle}"`);
+    // Fire-and-forget: a notification never slows the queue down.
+    notifyNewVideoCompleted({ title: trackTitle, kind: 'music', id: trackId });
   } catch (err: any) {
     recordFailedMusicAttempt(trackId, trackTitle, err.message || String(err));
     await new Promise(resolve => setTimeout(resolve, 2000));

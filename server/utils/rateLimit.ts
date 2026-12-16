@@ -116,6 +116,31 @@ export function clearLoginAttemptsFor(ip: string, username: string): void {
   clearLoginAttempts(loginUserKey(ip, username));
 }
 
+// --- Second-factor keys --------------------------------------------------------
+// Counted per account whatever the address: whoever gets this far already has
+// the password, so changing address must not buy more guesses.
+export const MAX_TOTP_ATTEMPTS = 10;
+
+function totpUserKey(userId: string): string {
+  return `totp:${userId}`;
+}
+
+/** Lock state for a code attempt: the account, the ip:username pair or the address. */
+export function totpLockStatus(ip: string, username: string, userId: string): { locked: boolean; retryAfterMs?: number } {
+  const byUser = isLoginLocked(totpUserKey(userId));
+  return byUser.locked ? byUser : loginLockStatus(ip, username);
+}
+
+export function recordFailedTotpAttempt(ip: string, username: string, userId: string): void {
+  recordFailedLogin(totpUserKey(userId), MAX_TOTP_ATTEMPTS);
+  recordFailedLoginAttempt(ip, username);
+}
+
+export function clearTotpAttemptsFor(ip: string, username: string, userId: string): void {
+  clearLoginAttempts(totpUserKey(userId));
+  clearLoginAttemptsFor(ip, username);
+}
+
 // --- Generic per-key action limiter ------------------------------------------
 // Sliding window of timestamps per key, e.g. "20 video reports per user per hour".
 

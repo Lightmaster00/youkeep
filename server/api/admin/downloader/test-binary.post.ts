@@ -1,6 +1,7 @@
 import { defineEventHandler } from 'h3';
 import { upstreamFailure } from '../../../utils/validation';
 import { getYtdlPath, isFfmpegAvailable, runProcessAsync, buildSpawnEnv } from '../../../utils/downloader';
+import { notifyYtdlpBroken } from '../../../utils/notifications';
 
 export default defineEventHandler(async (event) => {
   await requireAdmin(event);
@@ -24,7 +25,9 @@ export default defineEventHandler(async (event) => {
       status,
       command: `${ytdlPath} --version`
     };
-  } catch (err) {
+  } catch (err: any) {
+    // The binary could not even report its version: an admin wants to know.
+    notifyYtdlpBroken(`The version test failed: ${err?.message || err}`);
     upstreamFailure('admin/downloader/test-binary', err, 'Could not run yt-dlp. Check the server logs for details.');
   }
 });

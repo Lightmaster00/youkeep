@@ -1,6 +1,7 @@
 import { defineEventHandler, createError } from 'h3';
 import { cancelDownload, normalizeCustomSavePath, normalizeDateAfter } from '../../../../utils/downloader';
 import { readJsonObject, optionalBoolean, badRequest } from '../../../../utils/validation';
+import { DOWNLOAD_QUALITIES, isValidDownloadQuality } from '../../../../utils/downloadQuality';
 import { chosenByHandSql } from '../../../../utils/retentionLimits';
 import { RETENTION_KEEP_LAST_MAX, RETENTION_MAX_AGE_DAYS_MAX } from '../../../../utils/retention';
 
@@ -17,9 +18,21 @@ export default defineEventHandler(async (event) => {
   const downloadVideos = optionalBoolean(body, 'downloadVideos');
   const downloadShorts = optionalBoolean(body, 'downloadShorts');
   const downloadLives = optionalBoolean(body, 'downloadLives');
-  const { dateAfter, customSavePath } = body;
+  const { dateAfter, customSavePath, downloadQuality } = body;
   if (customSavePath !== undefined && customSavePath !== null && typeof customSavePath !== 'string') {
     badRequest('customSavePath must be a string.');
+  }
+  // downloadQuality: not sent keeps it, null or '' clears it (back to the
+  // global default), otherwise one of the known qualities.
+  let qualityValue: string | null | undefined;
+  if (downloadQuality === undefined) {
+    qualityValue = undefined;
+  } else if (downloadQuality === null || downloadQuality === '') {
+    qualityValue = null;
+  } else if (isValidDownloadQuality(downloadQuality)) {
+    qualityValue = downloadQuality;
+  } else {
+    badRequest(`downloadQuality must be one of: ${DOWNLOAD_QUALITIES.join(', ')}, or null.`);
   }
   // Retention limits: not sent keeps them, null or '' clears one, otherwise
   // an integer within the documented bounds.
@@ -58,8 +71,8 @@ export default defineEventHandler(async (event) => {
   const db = getDb();
 
   // Retrieve existing channel settings to preserve fields if not sent
-  const channel = db.prepare('SELECT download_videos, download_shorts, download_lives, date_after, custom_save_path, retention_keep_last, retention_max_age_days, retention_shorts_separate FROM channels WHERE id = ?').get(channelId) as
-    { download_videos: number; download_shorts: number; download_lives: number; date_after: string | null; custom_save_path: string | null; retention_keep_last: number | null; retention_max_age_days: number | null; retention_shorts_separate: number | null } | undefined;
+  const channel = db.prepare('SELECT download_videos, download_shorts, download_lives, date_after, custom_save_path, download_quality, retention_keep_last, retention_max_age_days, retention_shorts_separate FROM channels WHERE id = ?').get(channelId) as
+    { download_videos: number; download_shorts: number; download_lives: number; date_after: string | null; custom_save_path: string | null; download_quality: string | null; retention_keep_last: number | null; retention_max_age_days: number | null; retention_shorts_separate: number | null } | undefined;
   if (!channel) {
     throw createError({ statusCode: 404, statusMessage: 'Channel not found.' });
   }
@@ -110,6 +123,7 @@ export default defineEventHandler(async (event) => {
       download_lives = ?, 
       date_after = ?,
       custom_save_path = ?,
+      download_quality = ?,
       retention_keep_last = ?,
       retention_max_age_days = ?,
       retention_shorts_separate = ?
@@ -121,6 +135,8 @@ export default defineEventHandler(async (event) => {
     formattedDate,
     // Not sent: the save folder stays as it is.
     customSavePath === undefined ? channel.custom_save_path : savePath,
+    // Not sent: the quality choice stays as it is.
+    qualityValue === undefined ? channel.download_quality : qualityValue,
     // Not sent: each retention setting keeps its current value.
     keepLastValue === undefined ? channel.retention_keep_last : keepLastValue,
     maxAgeValue === undefined ? channel.retention_max_age_days : maxAgeValue,

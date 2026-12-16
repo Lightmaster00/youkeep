@@ -98,7 +98,8 @@
     "passwordsMismatch": "两次输入的密码不一致。",
     "setupFailed": "设置失败。",
     "incorrect": "凭据不正确。",
-    "authFailed": "身份验证失败"
+    "authFailed": "身份验证失败",
+    "totpCodeLabel": "验证码"
   },
   "error": {
     "home": "YouKeep 首页",
@@ -176,7 +177,32 @@
     "revokeMessage": "撤销此令牌？使用它的所有应用将立即失去访问权限。",
     "neverExpires": "永不过期",
     "expired": "已过期",
-    "expiresIn": "{count} 天后过期"
+    "expiresIn": "{count} 天后过期",
+    "totpTitle": "双因素认证",
+    "totpDesc": "来自身份验证器应用（Aegis、2FAS、Google Authenticator…）的六位验证码，每次登录时都需要。",
+    "totpEnable": "启用双因素认证",
+    "totpDisable": "停用双因素认证",
+    "totpConfirmPassword": "你的密码",
+    "totpScanTitle": "1. 扫描二维码",
+    "totpScanDesc": "使用身份验证器应用。二维码在你的浏览器中绘制；密钥不会发送到任何外部服务。",
+    "totpManualKey": "或手动输入此密钥：",
+    "totpVerifyTitle": "2. 输入应用中的验证码",
+    "totpCodePlaceholder": "六位验证码",
+    "totpVerify": "验证并启用",
+    "totpEnabledMsg": "双因素认证已启用。",
+    "totpEnableFailed": "该验证码不正确。",
+    "totpRecoveryTitle": "恢复代码",
+    "totpRecoveryDesc": "请妥善保存：每个代码只能使用一次，代替验证码。它们仅在此处显示一次。",
+    "totpCopyCodes": "复制",
+    "totpDownloadCodes": "下载",
+    "totpCodesCopied": "恢复代码已复制。",
+    "totpRegenerate": "重新生成恢复代码",
+    "totpRegenerated": "新的恢复代码已生成。",
+    "totpDisableTitle": "停用双因素认证",
+    "totpDisabledMsg": "双因素认证已停用。",
+    "totpPasswordWrong": "密码不正确。",
+    "totpProofRequired": "请先在下方输入密码和验证码。",
+    "totpSetupRequired": "你的管理员要求启用双因素认证。请设置后继续。"
   },
   "video": {
     "views": "{views} 次观看",
@@ -854,6 +880,7 @@
   "errors": {
     "generic": "出了点问题。请重试。",
     "sessionExpired": "你的会话已过期。请重新登录。",
+    "loginAttemptExpired": "此次登录已过期，请重新开始。",
     "invalidCredentials": "用户名或密码无效。",
     "credentialsRequired": "必须填写用户名和密码。",
     "credentialsTooLong": "用户名或密码过长。",

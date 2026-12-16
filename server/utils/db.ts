@@ -457,6 +457,25 @@ export function openDatabase(dbPath: string): Database.Database {
   // migration count as "remember me" so nobody is signed out by an upgrade.
   try { db.exec(`ALTER TABLE sessions ADD COLUMN last_seen_at INTEGER;`); } catch (e) {}
   try { db.exec(`ALTER TABLE sessions ADD COLUMN remember INTEGER NOT NULL DEFAULT 1;`); } catch (e) {}
+  // Two-factor authentication (server/utils/totp.ts): the secret is stored
+  // encrypted (AES-256-GCM, key derived from csrf_secret), totp_last_step is
+  // the replay guard, and the ten recovery codes are bcrypt hashes.
+  try { db.exec(`ALTER TABLE users ADD COLUMN totp_secret_enc TEXT;`); } catch (e) {}
+  try { db.exec(`ALTER TABLE users ADD COLUMN totp_enabled INTEGER NOT NULL DEFAULT 0;`); } catch (e) {}
+  try { db.exec(`ALTER TABLE users ADD COLUMN totp_last_step INTEGER;`); } catch (e) {}
+  // When a session last proved a TOTP code: creating an API token from a
+  // session needs one less than ten minutes old while TOTP is on.
+  try { db.exec(`ALTER TABLE sessions ADD COLUMN totp_verified_at INTEGER;`); } catch (e) {}
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS user_recovery_codes (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      code_hash TEXT NOT NULL,
+      used_at INTEGER,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+  `);
+  try { db.exec(`CREATE INDEX IF NOT EXISTS idx_user_recovery_codes_user ON user_recovery_codes(user_id);`); } catch (e) {}
   // Home, subscriptions and recommendations: YouTube categories and tags (JSON
   // arrays, filled after a download or by the metadata backfill), the
   // server-side resume position, and "seen" marks of subscription videos.
@@ -471,6 +490,9 @@ export function openDatabase(dbPath: string): Database.Database {
   try { db.exec(`ALTER TABLE user_history ADD COLUMN position_seconds INTEGER NOT NULL DEFAULT 0;`); } catch (e) {}
   try { db.exec(`ALTER TABLE user_history ADD COLUMN duration_seconds INTEGER;`); } catch (e) {}
   try { db.exec(`ALTER TABLE user_history ADD COLUMN position_updated_at INTEGER;`); } catch (e) {}
+  // Per-channel download quality (server/utils/downloadQuality.ts): NULL = the
+  // global default_download_quality setting, which itself defaults to 'best'.
+  try { db.exec(`ALTER TABLE channels ADD COLUMN download_quality TEXT;`); } catch (e) {}
   // Per-channel retention (server/utils/retention.ts): keep the N last videos
   // and/or the videos less than X days old; NULL = that limit is off. Shorts
   // count in their own bucket by default.
@@ -498,6 +520,20 @@ export function openDatabase(dbPath: string): Database.Database {
       PRIMARY KEY (user_id, video_id),
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
       FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
+    );
+  `);
+  // Notification destinations (server/utils/notifications.ts): ntfy, Discord
+  // or a generic webhook, each with its own events. config_json holds the
+  // secrets (token, webhook URL, signing secret): masked by the API, never logged.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS notification_targets (
+      id TEXT PRIMARY KEY,
+      type TEXT NOT NULL CHECK(type IN ('ntfy', 'discord', 'webhook')),
+      name TEXT NOT NULL,
+      config_json TEXT NOT NULL DEFAULT '{}',
+      events_json TEXT NOT NULL DEFAULT '[]',
+      enabled INTEGER NOT NULL DEFAULT 1,
+      created_at INTEGER NOT NULL
     );
   `);
   // Security log (server/utils/securityLog.ts): capped and purged after 90 days.
@@ -730,6 +766,9 @@ export function openDatabase(dbPath: string): Database.Database {
   }
 
   // Seed settings if missing
+  // Global download quality for channels without their own choice (downloadQuality.ts).
+  db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('default_download_quality', 'best')").run();
+
   const settingsCheck = db.prepare("SELECT COUNT(*) as count FROM settings WHERE key = 'downloader_paused'").get() as { count: number };
   if (settingsCheck.count === 0) {
     db.prepare("INSERT INTO settings (key, value) VALUES ('downloader_paused', '0')").run();

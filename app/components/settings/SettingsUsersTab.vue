@@ -168,6 +168,16 @@
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                   <span>Reset password</span>
                 </button>
+                <button
+                  v-if="u.totpEnabled && u.id !== currentUser?.id"
+                  @click="handleResetTotp(u.id, u.username)"
+                  class="btn-action-premium-icon"
+                  title="Reset two-factor authentication"
+                  data-testid="user-reset-totp"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                  <span>Reset 2FA</span>
+                </button>
                 <button @click="loadUserForEdit(u)" class="btn-action-premium-icon" title="Edit Profile">
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                   <span>Edit</span>
@@ -340,6 +350,17 @@ const handleResetPassword = async (userId: string, username: string) => {
       oldUsername.value = res.username;
       toast.success('Password reset.');
     }
+  } catch (err: any) {
+    toast.error(err.data?.statusMessage || 'Reset failed.');
+  }
+};
+
+const handleResetTotp = async (userId: string, username: string) => {
+  if (!(await confirmAction({ title: 'Reset two-factor?', message: `Turn two-factor authentication off for "${username}"? They will be asked to set it up again.`, confirmLabel: 'Reset 2FA' }))) return;
+  try {
+    await $fetch(`/api/admin/users/${userId}/reset-totp`, { method: 'POST' });
+    toast.success('Two-factor authentication reset.');
+    refreshUsers();
   } catch (err: any) {
     toast.error(err.data?.statusMessage || 'Reset failed.');
   }

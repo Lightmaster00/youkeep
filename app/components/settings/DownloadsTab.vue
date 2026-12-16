@@ -33,6 +33,8 @@
       <DownloadQueueList :items="visible.items" :progress-for="progressFor" @action="onQueueAction" />
     </div>
 
+    <ImportSubscriptionsPanel />
+
     <DownloadsAdvanced />
   </div>
 </template>
@@ -42,6 +44,7 @@ import { onMounted, onUnmounted } from 'vue';
 import DownloadTypeCard from '~/components/settings/DownloadTypeCard.vue';
 import DownloadQueueList from '~/components/settings/DownloadQueueList.vue';
 import DownloadsAdvanced from '~/components/settings/DownloadsAdvanced.vue';
+import ImportSubscriptionsPanel from '~/components/settings/ImportSubscriptionsPanel.vue';
 import DownloadsBlockedBanner from '~/components/settings/DownloadsBlockedBanner.vue';
 import AutoSyncCard from '~/components/settings/AutoSyncCard.vue';
 import { useAllDownloads } from '~/composables/useAllDownloads';

@@ -32,6 +32,9 @@ export const EXACT_MESSAGES: Record<string, string> = {
   'You do not have permission to delete this playlist.': 'errors.playlistNoDelete',
   'title is required.': 'errors.titleRequired',
   'Reason required': 'errors.reasonRequired',
+  'The password is not correct.': 'account.totpPasswordWrong',
+  'That code is not correct.': 'account.totpEnableFailed',
+  'This login attempt has expired. Start again.': 'errors.loginAttemptExpired',
   'Too many reports. Try again later.': 'errors.tooManyReports',
 };
 

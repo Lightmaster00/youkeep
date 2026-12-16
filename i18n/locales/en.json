@@ -98,7 +98,8 @@
     "passwordsMismatch": "Passwords do not match.",
     "setupFailed": "Setup failed.",
     "incorrect": "Incorrect credentials.",
-    "authFailed": "Authentication failed"
+    "authFailed": "Authentication failed",
+    "totpCodeLabel": "Authentication code"
   },
   "error": {
     "home": "YouKeep home",
@@ -176,7 +177,32 @@
     "revokeMessage": "Revoke this token? Any app using it will immediately lose access.",
     "neverExpires": "Never expires",
     "expired": "Expired",
-    "expiresIn": "Expires in {count} day | Expires in {count} days"
+    "expiresIn": "Expires in {count} day | Expires in {count} days",
+    "totpTitle": "Two-factor authentication",
+    "totpDesc": "A six-digit code from an authenticator app (Aegis, 2FAS, Google Authenticator…), required at every login.",
+    "totpEnable": "Enable two-factor",
+    "totpDisable": "Disable two-factor",
+    "totpConfirmPassword": "Your password",
+    "totpScanTitle": "1. Scan the QR code",
+    "totpScanDesc": "With an authenticator app. The code is drawn in your browser; the secret never goes to any external service.",
+    "totpManualKey": "Or enter this key manually:",
+    "totpVerifyTitle": "2. Enter a code from the app",
+    "totpCodePlaceholder": "6-digit code",
+    "totpVerify": "Verify and enable",
+    "totpEnabledMsg": "Two-factor authentication is on.",
+    "totpEnableFailed": "That code is not correct.",
+    "totpRecoveryTitle": "Recovery codes",
+    "totpRecoveryDesc": "Store these somewhere safe: each one works once in place of a code. They are shown only now.",
+    "totpCopyCodes": "Copy",
+    "totpDownloadCodes": "Download",
+    "totpCodesCopied": "Recovery codes copied.",
+    "totpRegenerate": "Regenerate recovery codes",
+    "totpRegenerated": "New recovery codes generated.",
+    "totpDisableTitle": "Turn two-factor off",
+    "totpDisabledMsg": "Two-factor authentication is off.",
+    "totpPasswordWrong": "The password is not correct.",
+    "totpProofRequired": "Enter your password and a code below first.",
+    "totpSetupRequired": "Your administrator requires two-factor authentication. Please set it up to continue."
   },
   "video": {
     "views": "{views} views",
@@ -854,6 +880,7 @@
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "sessionExpired": "Your session expired. Please log in again.",
+    "loginAttemptExpired": "This login attempt has expired. Start again.",
     "invalidCredentials": "Invalid username or password.",
     "credentialsRequired": "Username and password are required.",
     "credentialsTooLong": "Username or password is too long.",

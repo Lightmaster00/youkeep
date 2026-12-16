@@ -7,6 +7,8 @@ import { Cron } from 'croner';
 import { getDb } from './db';
 import { getDataDir } from './dataDir';
 import { parseChaptersFromInfoData, buildSponsorBlockMarkArgs, buildSponsorBlockRemoveArgs } from './chapters';
+import { buildFormatArgs, resolveDownloadQuality } from './downloadQuality';
+import { notifyNewVideoCompleted, notifyDownloadFailed, notifyYtdlpBroken } from './notifications';
 import { parseMaxConcurrentDownloads, hasCapacityForMoreDownloads, hasEnoughDiskSpace, resetStaleDownloadsForTable, runSyncAllEntities, workerErrorBackoffMs } from './concurrency';
 import { chosenByHandSql, maxAgeCutoff, readRetentionSettings } from './retentionLimits';
 import { extractInfoFields, saveDownloadedVideo, sanitizeCategories, sanitizeTags, type VideoInfoFields } from './videoInfo';
@@ -513,6 +515,7 @@ export async function updateYtdl(): Promise<string> {
     return output;
   } catch (err: any) {
     addLog(`yt-dlp update failed: ${err.message || err}`);
+    notifyYtdlpBroken(`The update check failed: ${err.message || err}`);
     throw err;
   }
 }
@@ -722,6 +725,7 @@ export function recordFailedAttempt(videoId: string, videoTitle: string, errMsg:
         WHERE id = ?
       `).run(errMsg, nextRetryCount, videoId);
       addLog(`Video "${videoTitle}" (${videoId}) permanently marked as failed after ${nextRetryCount} attempts.`);
+      notifyDownloadFailed({ title: videoTitle, error: errMsg });
     } else {
       // Back to pending; the worker takes videos with fewer failed attempts first,
       // so it goes to the end of the queue without touching created_at (which
@@ -765,6 +769,8 @@ async function runSingleDownload(videoId: string, videoTitle: string, channelId:
       WHERE id = ?
     `).run(videoId);
     addLog(`Download SUCCEEDED: "${videoTitle}"`);
+    // Fire-and-forget: a notification never slows the queue down.
+    notifyNewVideoCompleted({ title: videoTitle, kind: 'video', id: videoId });
   } catch (err: any) {
     recordFailedAttempt(videoId, videoTitle, err.message || String(err));
     // Brief pause so a rapidly-failing video isn't immediately re-picked; scoped to this
@@ -1092,8 +1098,17 @@ export function downloadVideoFile(videoId: string, channelId: string): Promise<v
     const sponsorBlockRemoveArgs = buildSponsorBlockRemoveArgs(sponsorBlockSettings);
 
     const channel = db.prepare('SELECT * FROM channels WHERE id = ?').get(channelId) as { title: string; custom_save_path: string | null; date_after?: string | null } | undefined;
+    // The channel's quality choice, else the global default, else 'best'.
+    // Audio-only without ffmpeg falls back to the default (the option is
+    // greyed out in the UI for the same reason).
+    let quality = resolveDownloadQuality(db, channelId);
+    if (quality === 'audio' && !ffmpegAvailable) {
+      addLog(`Channel ${channelId}: audio-only needs ffmpeg; downloading at the best available quality instead.`);
+      quality = 'best';
+    }
     const basePath = resolveChannelBaseDir(channel?.custom_save_path);
     const videoRow = db.prepare('SELECT is_short, title, is_manually_queued, added_by_hand FROM videos WHERE id = ?').get(videoId) as { is_short: number; title: string; is_manually_queued: number | null; added_by_hand: number } | undefined;
+    const { args: formatArgs, audioOnly } = buildFormatArgs(quality, ffmpegAvailable, videoRow?.is_short === 1);
     // One folder per video: <base>/<Channel>/<Title> [<id>]/<Title> [<id>].<ext>
     // An existing folder for this id is reused (resume after a title change).
     const paths = resolveVideoPaths({
@@ -1116,7 +1131,7 @@ export function downloadVideoFile(videoId: string, channelId: string): Promise<v
 
     const args = [
       '--ignore-errors',
-      '-f', ffmpegAvailable ? 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best' : 'best[ext=mp4]/best',
+      ...formatArgs,
       '-o', outputTemplate,
       '--write-thumbnail',
       '--concurrent-fragments', '16',
@@ -1128,9 +1143,11 @@ export function downloadVideoFile(videoId: string, channelId: string): Promise<v
       ...sponsorBlockMarkArgs,
     ];
 
-    if (ffmpegAvailable) {
+    if (ffmpegAvailable && !audioOnly) {
       args.push('--convert-thumbnails', 'jpg');
       args.push('--merge-output-format', 'mp4');
+    }
+    if (ffmpegAvailable) {
       args.push(...sponsorBlockRemoveArgs);
     }
 
