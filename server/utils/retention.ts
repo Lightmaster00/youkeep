@@ -5,6 +5,7 @@ import { addLog, cancelDownload, getDownloadsDir, sanitizeFolderName } from './d
 import { deleteVideoCompletely } from './videoDeletion';
 import { isTidyRunning } from './videoTidy';
 import { inProgressSql } from './watchProgress';
+import { chosenByHandSql, maxAgeCutoff, readRetentionSettings, type RetentionSettings } from './retentionLimits';
 
 /**
  * Per-channel retention: each channel can limit what it keeps on disk to the
@@ -20,12 +21,6 @@ export const RETENTION_MAX_AGE_DAYS_MAX = 3_650;
 /** A video watched in the last 24 h without being finished is never pruned. */
 const WATCHED_PROTECTION_MS = 24 * 60 * 60 * 1000;
 
-export interface RetentionSettings {
-  keepLast: number | null;
-  maxAgeDays: number | null;
-  shortsSeparate: boolean;
-}
-
 export interface RetentionPlanItem {
   id: string;
   title: string;
@@ -34,31 +29,17 @@ export interface RetentionPlanItem {
   reason: 'keep_last' | 'max_age';
 }
 
-/** The channel's retention settings, or null when it has none (nothing to do). */
-export function readRetentionSettings(db: Database.Database, channelId: string): RetentionSettings | null {
-  const row = db.prepare(
-    'SELECT retention_keep_last, retention_max_age_days, retention_shorts_separate FROM channels WHERE id = ?'
-  ).get(channelId) as { retention_keep_last: number | null; retention_max_age_days: number | null; retention_shorts_separate: number | null } | undefined;
-  if (!row) return null;
-  const keepLast = typeof row.retention_keep_last === 'number' && row.retention_keep_last > 0 ? Math.floor(row.retention_keep_last) : null;
-  const maxAgeDays = typeof row.retention_max_age_days === 'number' && row.retention_max_age_days > 0 ? Math.floor(row.retention_max_age_days) : null;
-  if (keepLast === null && maxAgeDays === null) return null;
-  // Default yes: shorts count in their own bucket.
-  const shortsSeparate = row.retention_shorts_separate === null || row.retention_shorts_separate === 1;
-  return { keepLast, maxAgeDays, shortsSeparate };
-}
-
 /**
  * What a retention pass would remove from a channel, without removing
- * anything (the "Preview" button and the pass itself share this plan).
+ * anything (the "Preview" button and the pass itself share this plan; the
+ * preview passes the limits typed in the form, not saved yet).
  *
  * Only completed videos count. Order is upload date, then added date. A video
  * is protected — never pruned, never counted — when it sits in a personal
- * playlist, was queued by hand, or is being watched (started in the last 24 h
+ * playlist, was added by hand, or is being watched (started in the last 24 h
  * without being finished).
  */
-export function planChannelPrune(db: Database.Database, channelId: string, now = Date.now()): RetentionPlanItem[] {
-  const settings = readRetentionSettings(db, channelId);
+export function planChannelPrune(db: Database.Database, channelId: string, now = Date.now(), settings: RetentionSettings | null = readRetentionSettings(db, channelId)): RetentionPlanItem[] {
   if (!settings) return [];
 
   const candidates = db.prepare(`
@@ -66,8 +47,7 @@ export function planChannelPrune(db: Database.Database, channelId: string, now =
     FROM videos v
     WHERE v.channel_id = ? AND v.download_status = 'completed'
       AND NOT (
-        v.is_manually_queued = 1
-        OR EXISTS (SELECT 1 FROM personal_playlist_videos ppv WHERE ppv.video_id = v.id)
+        ${chosenByHandSql('v')}
         OR EXISTS (
           SELECT 1 FROM user_history h
           WHERE h.video_id = v.id AND h.watched_at >= ? AND ${inProgressSql('h', 'v')}
@@ -100,7 +80,7 @@ export function planChannelPrune(db: Database.Database, channelId: string, now =
   // "Keep less than X days": anything uploaded before the cutoff goes. A video
   // without an upload date cannot be aged and stays.
   if (settings.maxAgeDays !== null) {
-    const cutoff = new Date(now - settings.maxAgeDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10).replace(/-/g, '');
+    const cutoff = maxAgeCutoff(settings.maxAgeDays, now);
     for (const row of candidates) {
       if (plan.has(row.id)) continue;
       const upload = row.upload_date ? String(row.upload_date).replace(/-/g, '') : null;

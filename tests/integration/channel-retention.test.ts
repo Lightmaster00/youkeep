@@ -6,6 +6,7 @@ import Database from 'better-sqlite3';
 
 import optionsHandler from '../../server/api/admin/channels/[id]/options.put';
 import previewHandler from '../../server/api/admin/channels/[id]/retention-preview.get';
+import queueHandler from '../../server/api/admin/downloader/queue-videos.post';
 import { ingestUrl, videoImportDeps } from '../../server/utils/downloader';
 import { runRetentionPassForChannel } from '../../server/utils/retention';
 import { backgroundImportsIdle } from '../../server/utils/backgroundImports';
@@ -174,5 +175,73 @@ describe('syncs and pruned videos', () => {
 
     expect(prunedRows()).toEqual([]);
     expect(videoRow(IDS[3]!)?.download_status).toBe('pending');
+  });
+});
+
+const entries = (ids: string[]) => ids.map((id) => ({ _type: 'url', id, title: id }));
+const listing = (ids: string[]) => {
+  videoImportDeps.runYtdl = vi.fn(async () => ok({ _type: 'playlist', id: 'c1', channel_id: 'c1', channel: 'Chan', title: 'Chan - videos', entries: entries(ids) })) as any;
+  return ingestUrl('https://www.youtube.com/channel/c1/videos');
+};
+const limitedChannel = (keepLast: number | null, maxAgeDays: number | null = null) => {
+  insertChannel(db, { id: 'c1', title: 'Chan', customSavePath: dir });
+  db.prepare('UPDATE channels SET retention_keep_last = ?, retention_max_age_days = ? WHERE id = ?').run(keepLast, maxAgeDays, 'c1');
+};
+const ids = () => (db.prepare('SELECT id FROM videos ORDER BY id').all() as any[]).map((r) => r.id);
+
+describe('videos the limit would remove are not downloaded', () => {
+  it('a listing queues only the N newest', async () => {
+    limitedChannel(2);
+    expect((await listing(IDS)).count).toBe(2);
+    expect(ids()).toEqual([IDS[0], IDS[1]]);
+  });
+
+  it('a listing takes an older backlog out of the queue, but not what a person chose or what is downloaded', async () => {
+    limitedChannel(1);
+    for (const id of IDS.slice(1)) insertVideo(db, { id, channelId: 'c1', downloadStatus: 'pending' });
+    db.prepare('UPDATE videos SET added_by_hand = 1 WHERE id = ?').run(IDS[1]);
+    db.prepare("UPDATE videos SET download_status = 'downloading' WHERE id = ?").run(IDS[2]);
+    await listing(IDS);
+    expect(ids()).toEqual([IDS[0], IDS[1], IDS[2]]);
+  });
+
+  it('saving a limit trims the waiting queue at once', async () => {
+    insertChannel(db, { id: 'c1', title: 'Chan' });
+    IDS.forEach((id, i) => insertVideo(db, { id, channelId: 'c1', downloadStatus: i === 4 ? 'completed' : 'pending', createdAt: 1000 + i }));
+    await optionsHandler(mockEvent('', { method: 'PUT', params: { id: 'c1' }, body: { retentionKeepLast: 2 } }));
+    expect(ids()).toEqual([IDS[0], IDS[1], IDS[4]]);
+  });
+});
+
+describe('videos added by hand', () => {
+  it.each(['new', 'already archived'])('stay protected once downloaded (%s)', async (state) => {
+    limitedChannel(1);
+    insertVideo(db, { id: IDS[1]!, channelId: 'c1', downloadStatus: 'completed', uploadDate: '20260101' });
+    if (state !== 'new') insertVideo(db, { id: IDS[0]!, channelId: 'c1', downloadStatus: 'completed', uploadDate: '20200101' });
+    videoImportDeps.runYtdl = vi.fn(async () => ok({ id: IDS[0]!, title: 'Old', upload_date: '20200101', channel_id: 'c1', channel: 'Chan' })) as any;
+    await ingestUrl(`https://www.youtube.com/watch?v=${IDS[0]}`);
+    // What a finished download leaves behind.
+    db.prepare("UPDATE videos SET download_status = 'completed', is_manually_queued = 0 WHERE id = ?").run(IDS[0]);
+    expect(runRetentionPassForChannel('c1').removed).toBe(0);
+  });
+
+  it('videos queued from the interface count as chosen', async () => {
+    insertChannel(db, { id: 'c1', title: 'Chan' });
+    for (const id of IDS.slice(0, 3)) insertVideo(db, { id, channelId: 'c1', downloadStatus: 'pending' });
+    (globalThis as any).startQueueWorker = vi.fn();
+    (globalThis as any).readBody = async (e: any) => e.body;
+    await queueHandler(mockEvent('', { method: 'POST', body: { videoIds: [IDS[0]] } }));
+    expect(videoRow(IDS[0]!).added_by_hand).toBe(1);
+    expect(videoRow(IDS[2]!).added_by_hand).toBe(0);
+  });
+});
+
+describe('the preview', () => {
+  it('uses the limits typed in the form, saved or not', async () => {
+    seedChannelWithFiles(); // saved: keep 3
+    const preview = (query: string) => previewHandler(mockEvent('', { method: 'GET', path: `/api/x?${query}`, params: { id: 'c1' } })) as Promise<any>;
+    expect((await preview('keepLast=1&maxAgeDays=')).items).toHaveLength(4);
+    expect((await preview('keepLast=&maxAgeDays=')).items).toHaveLength(0);
+    await expect(preview('keepLast=0')).rejects.toMatchObject({ statusCode: 400 });
   });
 });

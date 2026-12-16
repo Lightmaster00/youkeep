@@ -1,6 +1,7 @@
 import { defineEventHandler, createError } from 'h3';
 import { cancelDownload, normalizeCustomSavePath, normalizeDateAfter } from '../../../../utils/downloader';
 import { readJsonObject, optionalBoolean, badRequest } from '../../../../utils/validation';
+import { chosenByHandSql } from '../../../../utils/retentionLimits';
 import { RETENTION_KEEP_LAST_MAX, RETENTION_MAX_AGE_DAYS_MAX } from '../../../../utils/retention';
 
 export default defineEventHandler(async (event) => {
@@ -81,6 +82,24 @@ export default defineEventHandler(async (event) => {
   if (downloadVideos === false) removeUnfinished('is_short = 0', []);
   if (downloadShorts === false) removeUnfinished('is_short = 1', []);
   if (dateAfterValue) removeUnfinished('upload_date IS NOT NULL AND upload_date < ?', [dateAfterValue]);
+
+  // A new "keep the last N": the rest of the waiting queue leaves now instead of
+  // being downloaded until the next sync trims it (that sync lists the N newest
+  // again). Nothing already downloaded is touched here.
+  if (keepLastValue && keepLastValue !== channel.retention_keep_last) {
+    for (const isShort of [0, 1]) {
+      const waiting = db.prepare(`
+        SELECT v.id FROM videos v
+        WHERE v.channel_id = ? AND v.is_short = ? AND v.download_status = 'pending' AND NOT ${chosenByHandSql('v')}
+        ORDER BY (v.upload_date IS NULL), v.upload_date DESC, v.created_at ASC
+        LIMIT -1 OFFSET ?
+      `).all(channelId, isShort, keepLastValue) as { id: string }[];
+      for (const row of waiting) {
+        cancelDownload(row.id, 'failed');
+        db.prepare('DELETE FROM videos WHERE id = ?').run(row.id);
+      }
+    }
+  }
 
   // Update channel options
   db.prepare(`

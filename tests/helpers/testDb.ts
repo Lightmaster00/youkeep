@@ -132,6 +132,7 @@ export function createTestDb(): Database.Database {
       size_bytes INTEGER,
       priority INTEGER DEFAULT 0,
       is_manually_queued INTEGER DEFAULT 0,
+      added_by_hand INTEGER NOT NULL DEFAULT 0,
       local_video_path TEXT,
       local_thumbnail_path TEXT,
       categories TEXT,

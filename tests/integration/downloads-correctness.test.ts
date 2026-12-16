@@ -192,6 +192,36 @@ describe('the channel date filter', () => {
     m.child.emit('close', 1);
     await manual;
   });
+
+  it('the retention age limit works the same way, and the strictest date wins', async () => {
+    insertChannel(db, { id: 'c1', customSavePath: dir });
+    const dateAfterOf = async (id: string) => {
+      spawned.length = 0;
+      const done = downloadVideoFile(id, 'c1').catch((e) => e);
+      await vi.waitFor(() => expect(spawned.find((s) => !s.args.includes('--get-comments'))).toBeDefined());
+      const main = spawned.find((s) => !s.args.includes('--get-comments'))!;
+      main.child.stdout.emit('data', Buffer.from(`[download] ${id}: upload date is not in range\n`));
+      main.child.emit('close', 0);
+      const at = main.args.indexOf('--dateafter');
+      return { date: at < 0 ? null : main.args[at + 1], error: await done };
+    };
+    const cutoff = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10).replace(/-/g, '');
+    db.prepare("UPDATE channels SET retention_max_age_days = 30, date_after = '20240101' WHERE id = 'c1'").run();
+    insertVideo(db, { id: 'auto1', channelId: 'c1', downloadStatus: 'downloading' });
+    const auto = await dateAfterOf('auto1');
+    expect(auto.date).toBe(cutoff);
+    expect(auto.error).toMatchObject({ byRetention: true });
+
+    // Chosen by a person, even on a retry (is_manually_queued is cleared by then).
+    insertVideo(db, { id: 'hand1', channelId: 'c1', downloadStatus: 'downloading' });
+    db.prepare("UPDATE videos SET added_by_hand = 1 WHERE id = 'hand1'").run();
+    expect((await dateAfterOf('hand1')).date).toBeNull();
+
+    db.prepare("UPDATE channels SET date_after = '29990101' WHERE id = 'c1'").run();
+    const filtered = await dateAfterOf('auto1');
+    expect(filtered.date).toBe('29990101');
+    expect(filtered.error).toMatchObject({ byRetention: false });
+  });
 });
 
 describe('startup resets', () => {

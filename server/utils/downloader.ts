@@ -8,6 +8,7 @@ import { getDb } from './db';
 import { getDataDir } from './dataDir';
 import { parseChaptersFromInfoData, buildSponsorBlockMarkArgs, buildSponsorBlockRemoveArgs } from './chapters';
 import { parseMaxConcurrentDownloads, hasCapacityForMoreDownloads, hasEnoughDiskSpace, resetStaleDownloadsForTable, runSyncAllEntities, workerErrorBackoffMs } from './concurrency';
+import { chosenByHandSql, maxAgeCutoff, readRetentionSettings } from './retentionLimits';
 import { extractInfoFields, saveDownloadedVideo, sanitizeCategories, sanitizeTags, type VideoInfoFields } from './videoInfo';
 import { enqueueBackgroundImport } from './backgroundImports';
 import { isEffectivelyPaused, isModuleEnabled } from './modules';
@@ -652,7 +653,10 @@ export async function startQueueWorker() {
 const DATE_FILTER_SKIP_RE = /upload date is not in range/i;
 
 /** A download yt-dlp skipped because of the channel's date filter. */
-export class DateFilterSkipError extends Error {}
+export class DateFilterSkipError extends Error {
+  /** True when the channel's retention age limit excluded the video, not its date filter. */
+  constructor(message: string, readonly byRetention = false) { super(message); }
+}
 
 /**
  * A channel's "only after" date as stored (YYYYMMDD), from either YYYYMMDD
@@ -747,6 +751,10 @@ async function runSingleDownload(videoId: string, videoTitle: string, channelId:
       // filter excludes (a later sync lists it again if the filter changes).
       cleanupPartialFiles(videoId, channelId);
       db.prepare("DELETE FROM videos WHERE id = ? AND download_status != 'completed'").run(videoId);
+      // Past the age limit for good: no need to ask YouTube again at every sync.
+      if (err.byRetention) {
+        db.prepare("INSERT OR REPLACE INTO pruned_videos (video_id, channel_id, pruned_at, reason) VALUES (?, ?, ?, 'max_age')").run(videoId, channelId, Date.now());
+      }
       addLog(`Skipped "${videoTitle}" (${videoId}): ${err.message}`);
       return;
     }
@@ -1085,7 +1093,7 @@ export function downloadVideoFile(videoId: string, channelId: string): Promise<v
 
     const channel = db.prepare('SELECT * FROM channels WHERE id = ?').get(channelId) as { title: string; custom_save_path: string | null; date_after?: string | null } | undefined;
     const basePath = resolveChannelBaseDir(channel?.custom_save_path);
-    const videoRow = db.prepare('SELECT is_short, title, is_manually_queued FROM videos WHERE id = ?').get(videoId) as { is_short: number; title: string; is_manually_queued: number | null } | undefined;
+    const videoRow = db.prepare('SELECT is_short, title, is_manually_queued, added_by_hand FROM videos WHERE id = ?').get(videoId) as { is_short: number; title: string; is_manually_queued: number | null; added_by_hand: number } | undefined;
     // One folder per video: <base>/<Channel>/<Title> [<id>]/<Title> [<id>].<ext>
     // An existing folder for this id is reused (resume after a title change).
     const paths = resolveVideoPaths({
@@ -1129,8 +1137,15 @@ export function downloadVideoFile(videoId: string, channelId: string): Promise<v
     // The channel's "only videos after" date: flat listings rarely carry an
     // upload date, so it is applied here, once yt-dlp knows it. A video an
     // admin queued by hand is always downloaded.
-    const dateAfter = normalizeDateAfter(channel?.date_after);
-    if (dateAfter && videoRow?.is_manually_queued !== 1) args.push('--dateafter', dateAfter);
+    // The same goes for the retention age limit: without it, old videos would be
+    // downloaded only for the next retention pass to delete them.
+    const dateFilter = normalizeDateAfter(channel?.date_after);
+    const maxAgeDays = readRetentionSettings(db, channelId)?.maxAgeDays ?? null;
+    const ageCutoff = maxAgeDays === null ? null : maxAgeCutoff(maxAgeDays);
+    const byRetention = ageCutoff !== null && (!dateFilter || ageCutoff > dateFilter);
+    const dateAfter = byRetention ? ageCutoff : dateFilter;
+    const chosenByHand = videoRow?.is_manually_queued === 1 || videoRow?.added_by_hand === 1;
+    if (dateAfter && !chosenByHand) args.push('--dateafter', dateAfter);
 
     args.push(
       '--no-playlist',
@@ -1272,7 +1287,7 @@ export function downloadVideoFile(videoId: string, channelId: string): Promise<v
         const videoUrlPath = found.videoUrl;
 
         if ((!videoFile || !videoUrlPath) && skippedByDate) {
-          settle(() => reject(new DateFilterSkipError(`Uploaded before the channel's date filter (${dateAfter}).`)));
+          settle(() => reject(new DateFilterSkipError(`Uploaded before the channel's ${byRetention ? 'retention limit' : 'date filter'} (${dateAfter}).`, byRetention)));
           return;
         }
         if (!videoFile || !videoUrlPath) {
@@ -1808,11 +1823,12 @@ export async function ingestUrl(
     const entries = data.entries.slice(0, MAX_PLAYLIST_IMPORT_SIZE);
 
     const upsertPlaylistVideo = db.prepare(`
-      INSERT INTO videos (id, title, description, channel_id, upload_date, duration, view_count, download_status, is_manually_queued, is_short, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 1, ?, ?)
+      INSERT INTO videos (id, title, description, channel_id, upload_date, duration, view_count, download_status, is_manually_queued, added_by_hand, is_short, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 1, 1, ?, ?)
       ON CONFLICT(id) DO UPDATE SET
         download_status = CASE WHEN download_status IN ('failed', 'pending') THEN 'pending' ELSE download_status END,
         is_manually_queued = CASE WHEN download_status != 'completed' THEN 1 ELSE is_manually_queued END,
+        added_by_hand = 1,
         is_short = excluded.is_short
     `);
     const checkVideoStatus = db.prepare('SELECT download_status FROM videos WHERE id = ?');
@@ -2018,8 +2034,21 @@ export async function ingestUrl(
     // adds it by hand (rule 4): a listing never re-queues it.
     const isPrunedVideo = db.prepare('SELECT 1 FROM pruned_videos WHERE video_id = ?');
 
+    // "Keep the last N": the tab lists the newest first, so whatever comes after
+    // the Nth entry is never queued (it would be downloaded, then deleted), and
+    // what an earlier listing queued beyond it leaves the queue. Each tab is
+    // listed on its own, so videos and shorts count apart here.
+    const keepLast = readRetentionSettings(db, channelId)?.keepLast ?? null;
+    const listedByType = new Map<string, number>();
+    const isDroppable = db.prepare(`
+      SELECT 1 FROM videos v
+      WHERE v.id = ? AND v.download_status IN ('pending', 'failed') AND NOT ${chosenByHandSql('v')}
+    `);
+    const deleteVideoRow = db.prepare('DELETE FROM videos WHERE id = ?');
+
     let skippedInvalid = 0;
     let skippedPruned = 0;
+    let skippedBeyondLimit = 0;
     // One transaction for the whole listing (thousands of rows): one commit, not one per row.
     db.transaction(() => {
     for (const entry of videoEntries) {
@@ -2040,10 +2069,24 @@ export async function ingestUrl(
         continue;
       }
 
+      const position = (listedByType.get(entry.contentType) ?? 0) + 1;
+      listedByType.set(entry.contentType, position);
+
       // Pruned by retention: skipped, never re-queued by a listing.
       if (isPrunedVideo.get(entry.id)) {
         skippedPruned++;
         continue;
+      }
+
+      if (keepLast !== null && position > keepLast) {
+        if (isDroppable.get(entry.id)) {
+          cleanupPartialFiles(entry.id, channelId); // needs the row to find them
+          deleteVideoRow.run(entry.id);
+        }
+        if (!checkExists.get(entry.id)) {
+          skippedBeyondLimit++;
+          continue;
+        }
       }
 
       const duration = entry.duration || null;
@@ -2073,6 +2116,7 @@ export async function ingestUrl(
     })();
 
     if (skippedInvalid > 0) addLog(`Channel "${channelTitle}": skipped ${skippedInvalid} listing entry(ies) without a valid video id.`);
+    if (skippedBeyondLimit > 0) addLog(`Channel "${channelTitle}": left out ${skippedBeyondLimit} video(s) older than the last ${keepLast} (retention).`);
     if (skippedPruned > 0) addLog(`Channel "${channelTitle}": kept ${skippedPruned} retention-pruned video(s) out of the queue.`);
 
     // Only trigger queue processing if the channel is already set to 'downloading'
@@ -2129,11 +2173,12 @@ export async function ingestUrl(
   unpruneManuallyAddedVideo(db, videoId);
 
   db.prepare(`
-    INSERT INTO videos (id, title, description, channel_id, upload_date, duration, view_count, download_status, is_manually_queued, is_short, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 1, ?, ?)
+    INSERT INTO videos (id, title, description, channel_id, upload_date, duration, view_count, download_status, is_manually_queued, added_by_hand, is_short, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 1, 1, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       download_status = CASE WHEN download_status IN ('failed', 'pending') THEN 'pending' ELSE download_status END,
       is_manually_queued = CASE WHEN download_status != 'completed' THEN 1 ELSE is_manually_queued END,
+      added_by_hand = 1,
       is_short = excluded.is_short
   `).run(
     videoId,

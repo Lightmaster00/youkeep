@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import Database from 'better-sqlite3';
-import { planChannelPrune, readRetentionSettings } from '../../server/utils/retention';
+import { planChannelPrune } from '../../server/utils/retention';
+import { readRetentionSettings } from '../../server/utils/retentionLimits';
 import { createTestDb, insertChannel, insertVideo, insertUser, insertPersonalPlaylist, insertUserHistory } from '../helpers/testDb';
 
 let db: Database.Database;
