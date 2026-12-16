@@ -126,7 +126,6 @@ export function createTestDb(): Database.Database {
       categories TEXT,
       tags TEXT,
       metadata_enriched_at INTEGER,
-      is_audio_only INTEGER DEFAULT 0,
       created_at INTEGER NOT NULL,
       FOREIGN KEY (channel_id) REFERENCES channels(id) ON DELETE CASCADE
     );

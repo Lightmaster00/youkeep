@@ -8,13 +8,14 @@ const CONTENT_TYPES: Record<string, string> = {
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.mkv': 'video/x-matroska',
+  '.m4a': 'audio/mp4', // audio-only downloads
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.vtt': 'text/vtt',
 };
-const VIDEO_EXTENSIONS = new Set(['.mp4', '.webm', '.mkv']);
+const VIDEO_EXTENSIONS = new Set(['.mp4', '.webm', '.mkv', '.m4a']);
 
 const notFound = () => createError({ statusCode: 404, statusMessage: 'File not found' });
 

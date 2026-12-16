@@ -751,14 +751,12 @@ async function runSingleDownload(videoId: string, videoTitle: string, channelId:
       addLog(`Skipped "${videoTitle}" (${videoId}): ${err.message}`);
       return;
     }
-    // Mark as completed. An audio-only channel produces a file with no video
-    // stream: players use the thumbnail instead (is_audio_only).
-    const audioOnlyDone = resolveDownloadQuality(db, channelId) === 'audio' && isFfmpegAvailable();
+    // Mark as completed
     db.prepare(`
       UPDATE videos
-      SET download_status = 'completed', download_progress = 100, download_speed = null, download_eta = null, is_manually_queued = 0, last_error = null, retry_count = 0, is_audio_only = ?
+      SET download_status = 'completed', download_progress = 100, download_speed = null, download_eta = null, is_manually_queued = 0, last_error = null, retry_count = 0
       WHERE id = ?
-    `).run(audioOnlyDone ? 1 : 0, videoId);
+    `).run(videoId);
     addLog(`Download SUCCEEDED: "${videoTitle}"`);
   } catch (err: any) {
     recordFailedAttempt(videoId, videoTitle, err.message || String(err));
@@ -1095,9 +1093,9 @@ export function downloadVideoFile(videoId: string, channelId: string): Promise<v
       addLog(`Channel ${channelId}: audio-only needs ffmpeg; downloading at the best available quality instead.`);
       quality = 'best';
     }
-    const { args: formatArgs, audioOnly } = buildFormatArgs(quality, ffmpegAvailable);
     const basePath = resolveChannelBaseDir(channel?.custom_save_path);
     const videoRow = db.prepare('SELECT is_short, title, is_manually_queued FROM videos WHERE id = ?').get(videoId) as { is_short: number; title: string; is_manually_queued: number | null } | undefined;
+    const { args: formatArgs, audioOnly } = buildFormatArgs(quality, ffmpegAvailable, videoRow?.is_short === 1);
     // One folder per video: <base>/<Channel>/<Title> [<id>]/<Title> [<id>].<ext>
     // An existing folder for this id is reused (resume after a title change).
     const paths = resolveVideoPaths({

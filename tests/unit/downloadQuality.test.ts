@@ -21,8 +21,13 @@ describe('buildFormatArgs', () => {
     expect(args[1]).toBe(`best[height<=${q}][ext=mp4]/best[height<=${q}]/best`);
   });
 
+  it('caps the width of a short: it is vertical, so 720p is 720 wide', () => {
+    expect(buildFormatArgs('720', true, true).args[1]).toBe('bestvideo[width<=720][ext=mp4]+bestaudio[ext=m4a]/best[width<=720][ext=mp4]/best[width<=720]/best');
+    expect(buildFormatArgs('720', false, true).args[1]).toBe('best[width<=720][ext=mp4]/best[width<=720]/best');
+  });
+
   it('builds the audio-only selector with the m4a conversion flags', () => {
-    expect(buildFormatArgs('audio', true)).toEqual({ args: ['-f', 'bestaudio[ext=m4a]/bestaudio', '-x', '--audio-format', 'm4a'], audioOnly: true });
+    expect(buildFormatArgs('audio', true)).toEqual({ args: ['-f', 'bestaudio[ext=m4a]/bestaudio/best', '-x', '--audio-format', 'm4a'], audioOnly: true });
   });
 
   it('refuses audio-only without ffmpeg (the caller falls back to the default)', () => {
