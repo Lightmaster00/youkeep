@@ -88,6 +88,17 @@ export function createTestDb(): Database.Database {
     );
     CREATE INDEX idx_security_events_created_at ON security_events(created_at);
 
+    -- Notification destinations (ntfy, Discord, generic webhook).
+    CREATE TABLE notification_targets (
+      id TEXT PRIMARY KEY,
+      type TEXT NOT NULL CHECK(type IN ('ntfy', 'discord', 'webhook')),
+      name TEXT NOT NULL,
+      config_json TEXT NOT NULL DEFAULT '{}',
+      events_json TEXT NOT NULL DEFAULT '[]',
+      enabled INTEGER NOT NULL DEFAULT 1,
+      created_at INTEGER NOT NULL
+    );
+
     CREATE TABLE user_preferences (
       user_id TEXT PRIMARY KEY,
       data TEXT NOT NULL,
@@ -111,7 +122,8 @@ export function createTestDb(): Database.Database {
       import_error TEXT,
       created_at INTEGER NOT NULL,
       categories TEXT,
-      categories_override TEXT
+      categories_override TEXT,
+      download_quality TEXT
     );
 
     CREATE TABLE videos (

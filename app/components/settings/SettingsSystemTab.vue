@@ -188,6 +188,8 @@
 
     <ServerResponsivenessPanel class="mt-3" />
 
+    <NotificationsPanel class="mt-3" />
+
   <div class="logs-container glass-panel">
     <div class="logs-header">
       <div class="flex-align-center gap-10">
@@ -305,6 +307,7 @@ import TidyLibraryPanel from '~/components/settings/TidyLibraryPanel.vue';
 import AlbumMatchPanel from '~/components/settings/AlbumMatchPanel.vue';
 import VideoCategoriesPanel from '~/components/settings/VideoCategoriesPanel.vue';
 import ServerResponsivenessPanel from '~/components/settings/ServerResponsivenessPanel.vue';
+import NotificationsPanel from '~/components/settings/NotificationsPanel.vue';
 import SecurityLogPanel from '~/components/settings/SecurityLogPanel.vue';
 import DownloadsBlockedBanner from '~/components/settings/DownloadsBlockedBanner.vue';
 

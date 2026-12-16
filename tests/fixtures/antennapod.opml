@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>AntennaPod subscriptions</title>
+  </head>
+  <body>
+    <outline text="Tech" title="Tech">
+      <outline text="Syntax" title="Syntax" type="rss" xmlUrl="https://syntax.fm/rss" htmlUrl="https://www.syntax.fm/"/>
+      <outline text="The Changelog" title="The Changelog" type="rss" xmlUrl="https://changelog.com/feed" htmlUrl="https://changelog.com"/>
+    </outline>
+    <outline text="News" title="News">
+      <outline text="Hacker News Podcast &amp; Co" title="Hacker News Podcast &amp; Co" type="rss" xmlUrl="https://feeds.example.com/hn-podcast?a=1&amp;b=2"/>
+    </outline>
+    <outline text="Empty folder without feeds"/>
+  </body>
+</opml>

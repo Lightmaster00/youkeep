@@ -490,6 +490,9 @@ export function openDatabase(dbPath: string): Database.Database {
   try { db.exec(`ALTER TABLE user_history ADD COLUMN position_seconds INTEGER NOT NULL DEFAULT 0;`); } catch (e) {}
   try { db.exec(`ALTER TABLE user_history ADD COLUMN duration_seconds INTEGER;`); } catch (e) {}
   try { db.exec(`ALTER TABLE user_history ADD COLUMN position_updated_at INTEGER;`); } catch (e) {}
+  // Per-channel download quality (server/utils/downloadQuality.ts): NULL = the
+  // global default_download_quality setting, which itself defaults to 'best'.
+  try { db.exec(`ALTER TABLE channels ADD COLUMN download_quality TEXT;`); } catch (e) {}
   db.exec(`
     CREATE TABLE IF NOT EXISTS user_seen_videos (
       user_id TEXT NOT NULL,
@@ -498,6 +501,20 @@ export function openDatabase(dbPath: string): Database.Database {
       PRIMARY KEY (user_id, video_id),
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
       FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
+    );
+  `);
+  // Notification destinations (server/utils/notifications.ts): ntfy, Discord
+  // or a generic webhook, each with its own events. config_json holds the
+  // secrets (token, webhook URL, signing secret): masked by the API, never logged.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS notification_targets (
+      id TEXT PRIMARY KEY,
+      type TEXT NOT NULL CHECK(type IN ('ntfy', 'discord', 'webhook')),
+      name TEXT NOT NULL,
+      config_json TEXT NOT NULL DEFAULT '{}',
+      events_json TEXT NOT NULL DEFAULT '[]',
+      enabled INTEGER NOT NULL DEFAULT 1,
+      created_at INTEGER NOT NULL
     );
   `);
   // Security log (server/utils/securityLog.ts): capped and purged after 90 days.
@@ -730,6 +747,9 @@ export function openDatabase(dbPath: string): Database.Database {
   }
 
   // Seed settings if missing
+  // Global download quality for channels without their own choice (downloadQuality.ts).
+  db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('default_download_quality', 'best')").run();
+
   const settingsCheck = db.prepare("SELECT COUNT(*) as count FROM settings WHERE key = 'downloader_paused'").get() as { count: number };
   if (settingsCheck.count === 0) {
     db.prepare("INSERT INTO settings (key, value) VALUES ('downloader_paused', '0')").run();

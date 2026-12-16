@@ -85,6 +85,7 @@
 </template>
 
 <script setup lang="ts">
+import { isAudioOnlyVideo } from '~/utils/audioOnly';
 import { setImageFallback } from '~/utils/imageFallback';
 import { videoThumbSrc, youtubeThumb } from '~/utils/thumb';
 import { computed, onUnmounted, ref, watch } from 'vue';
@@ -145,6 +146,8 @@ const previewShown = computed(() => isPreviewActive.value && previewPlaying.valu
 let hoverTimer: ReturnType<typeof setTimeout> | null = null;
 
 const handleCardMouseEnter = () => {
+  // Nothing to preview in an audio-only file.
+  if (isAudioOnlyVideo(props.video)) return;
   if (!props.video.local_video_path || !props.video.duration || previewFailed.value) return;
   hoverTimer = setTimeout(() => {
     activePreviewId.value = instanceId;
