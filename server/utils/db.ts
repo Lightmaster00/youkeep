@@ -471,6 +471,9 @@ export function openDatabase(dbPath: string): Database.Database {
   try { db.exec(`ALTER TABLE user_history ADD COLUMN position_seconds INTEGER NOT NULL DEFAULT 0;`); } catch (e) {}
   try { db.exec(`ALTER TABLE user_history ADD COLUMN duration_seconds INTEGER;`); } catch (e) {}
   try { db.exec(`ALTER TABLE user_history ADD COLUMN position_updated_at INTEGER;`); } catch (e) {}
+  // Per-channel download quality (server/utils/downloadQuality.ts): NULL = the
+  // global default_download_quality setting, which itself defaults to 'best'.
+  try { db.exec(`ALTER TABLE channels ADD COLUMN download_quality TEXT;`); } catch (e) {}
   db.exec(`
     CREATE TABLE IF NOT EXISTS user_seen_videos (
       user_id TEXT NOT NULL,
@@ -725,6 +728,9 @@ export function openDatabase(dbPath: string): Database.Database {
   }
 
   // Seed settings if missing
+  // Global download quality for channels without their own choice (downloadQuality.ts).
+  db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('default_download_quality', 'best')").run();
+
   const settingsCheck = db.prepare("SELECT COUNT(*) as count FROM settings WHERE key = 'downloader_paused'").get() as { count: number };
   if (settingsCheck.count === 0) {
     db.prepare("INSERT INTO settings (key, value) VALUES ('downloader_paused', '0')").run();

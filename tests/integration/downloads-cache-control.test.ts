@@ -64,6 +64,15 @@ describe('GET /downloads/[...path] — Cache-Control', () => {
     expect(event.node.res.headers['last-modified']).toBeUndefined();
   });
 
+  it('serves an audio-only download as audio, cached like a video', async () => {
+    insertVideo(db, { id: 'a1', channelId, downloadStatus: 'completed' });
+    writeFile('a1', 'm4a');
+    const event = eventFor('a1', 'm4a');
+    closeIfStream(await handler(event));
+    expect(event.node.res.headers['content-type']).toBe('audio/mp4');
+    expect(event.node.res.headers['cache-control']).toBe('private, max-age=31536000, immutable');
+  });
+
   it('sets a must-revalidate Cache-Control and Last-Modified on a thumbnail', async () => {
     insertVideo(db, { id: 'v2', channelId, downloadStatus: 'completed' });
     writeFile('v2', 'jpg');
