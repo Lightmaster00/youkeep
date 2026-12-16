@@ -8,8 +8,8 @@ import { readRetentionSettings, maxAgeCutoff } from './retentionLimits';
 import { type VideoInfoFields, extractInfoFields, saveDownloadedVideo } from './videoInfo';
 import { isValidMediaId, resolveVideoPaths, locateDownloadedFiles } from './videoPaths';
 import { startProgressWriter, finishProgressWriter } from './progressWriter';
-import { decodeChildOutput, trackChild, spawnInGroup, killProcessTree } from './processTree';
-import { getYtdlPath, isFfmpegAvailable, buildSpawnEnv } from './ytdlp';
+import { killProcessTree } from './processTree';
+import { getYtdlPath, isFfmpegAvailable, buildSpawnEnv, spawnYtdlp } from './ytdlp';
 import { addLog } from './downloadLog';
 import { resolveChannelBaseDir, sanitizeFolderName } from './downloadFolders';
 import { normalizeDateAfter } from './dateAfter';
@@ -128,7 +128,7 @@ export function downloadVideoFile(videoId: string, channelId: string): Promise<v
 
     addLog(`Starting download command (ffmpeg available: ${ffmpegAvailable}): ${ytdlPath} ${args.join(' ')}`);
     // Own process group: killing it also kills the ffmpeg yt-dlp started.
-    const child = decodeChildOutput(trackChild(spawnInGroup(ytdlPath, args, { env })));
+    const child = spawnYtdlp(ytdlPath, args, env);
     activeProcesses.set(videoId, child);
     keepFilesOnExit.delete(videoId); // a fresh attempt: no pause pending for it
     // Progress is persisted at most once per second (see progressWriter.ts).

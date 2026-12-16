@@ -1,7 +1,9 @@
 // The comment extraction that runs next to a video download.
 import crypto from 'crypto';
 import { getDb } from './db';
-import { killProcessTree, decodeChildOutput, trackChild, spawnInGroup } from './processTree';
+import { killProcessTree } from './processTree';
+import { spawnYtdlp } from './ytdlp';
+import { maxCommentsWithin } from './ytdlpOptions';
 import { activeCommentProcesses } from './downloadState';
 
 /** Hard limit of the parallel comment extraction of one video. */
@@ -29,14 +31,14 @@ export function extractCommentsParallel(videoId: string, targetVideoUrl: string,
       '--dump-json',
       '--get-comments',
       // yt-dlp has no --max-comments flag: the YouTube extractor takes the cap.
-      '--extractor-args', `youtube:max_comments=${COMMENTS_MAX_COUNT}`,
+      '--extractor-args', `youtube:max_comments=${maxCommentsWithin(COMMENTS_TIMEOUT_MS, COMMENTS_MAX_COUNT)}`,
       '--no-playlist',
       targetVideoUrl
     ];
 
     // Tracked with the download: a cancel, pause, timeout or shutdown kills it.
     stopCommentExtraction(videoId);
-    const child = decodeChildOutput(trackChild(spawnInGroup(ytdlPath, args, { env })));
+    const child = spawnYtdlp(ytdlPath, args, env);
     activeCommentProcesses.set(videoId, child);
     let stdoutData = '';
     let stdoutBytes = 0;
