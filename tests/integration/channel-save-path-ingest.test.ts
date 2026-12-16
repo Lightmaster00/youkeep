@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import Database from 'better-sqlite3';
 import optionsHandler from '../../server/api/admin/channels/[id]/options.put';
-import { upsertIngestedChannel } from '../../server/utils/downloader';
+import { upsertIngestedChannel } from '../../server/utils/channelIngest';
 import { createTestDb, insertChannel, mockEvent } from '../helpers/testDb';
 
 vi.mock('../../server/utils/db', () => ({ getDb: () => (globalThis as any).getDb() }));

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { runProcessAsync } from '../../server/utils/downloader';
+import { runProcessAsync } from '../../server/utils/ytdlp';
 
 describe('runProcessAsync time limit', () => {
   it('kills a process that runs past the limit and fails with a clear message', async () => {

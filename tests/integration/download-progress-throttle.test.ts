@@ -25,7 +25,8 @@ vi.mock('child_process', async (importOriginal) => {
   };
 });
 
-import { downloadVideoFile, cancelDownload } from '../../server/utils/downloader';
+import { downloadVideoFile } from '../../server/utils/videoDownload';
+import { cancelDownload } from '../../server/utils/downloadCancel';
 import { downloadMusicTrackFile, cancelMusicDownload } from '../../server/utils/musicDownloader';
 import { downloadEpisodeFile, cancelPodcastDownload } from '../../server/utils/podcastDownloader';
 import { getDataDir } from '../../server/utils/dataDir';

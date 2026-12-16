@@ -33,7 +33,9 @@ vi.mock('child_process', async (importOriginal) => {
   };
 });
 
-import { cleanupPartialFiles, syncChannelPlaylists, resolveChannelBaseDir, sanitizeFolderName } from '../../server/utils/downloader';
+import { cleanupPartialFiles } from '../../server/utils/downloadCancel';
+import { syncChannelPlaylists } from '../../server/utils/playlistSync';
+import { resolveChannelBaseDir, sanitizeFolderName } from '../../server/utils/downloadFolders';
 import { cleanupPartialMusicFiles, getMusicDownloadsDir } from '../../server/utils/musicDownloader';
 import { removeVideoLeftovers } from '../../server/utils/videoPaths';
 import { getDataDir } from '../../server/utils/dataDir';

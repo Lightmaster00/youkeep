@@ -1,5 +1,9 @@
 import { defineNitroPlugin } from 'nitropack/dist/runtime/plugin';
-import { initScheduler, resetStaleDownloads, startQueueWorker, updateYtdl, resumeInterruptedChannelImports, syncAllChannels, getDownloadsDirState } from '../utils/downloader';
+import { initScheduler, syncAllChannels } from '../utils/videoSync';
+import { resetStaleDownloads, startQueueWorker } from '../utils/queueWorker';
+import { updateYtdl } from '../utils/ytdlp';
+import { resumeInterruptedChannelImports } from '../utils/channelIngest';
+import { getDownloadsDirState } from '../utils/downloadFolders';
 import { backfillMissingVideoDurations, backfillMissingVideoSizes } from '../utils/videoDurations';
 import { getDb } from '../utils/db';
 import { resetStaleMusicDownloads, startMusicQueueWorker, initMusicScheduler, resumeInterruptedArtistImports, syncAllMusicArtists } from '../utils/musicDownloader';

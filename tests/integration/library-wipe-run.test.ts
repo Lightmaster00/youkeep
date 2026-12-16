@@ -6,7 +6,7 @@ import type Database from 'better-sqlite3';
 import * as auth from '../../server/utils/auth';
 import { createApiToken } from '../../server/utils/apiTokens';
 import { startLibraryWipe, isWipeInProgress, getWipeReport, getWipeProgress } from '../../server/utils/libraryWipe';
-import { getDownloadsDir, resolveChannelBaseDir, sanitizeFolderName } from '../../server/utils/downloader';
+import { getDownloadsDir, resolveChannelBaseDir, sanitizeFolderName } from '../../server/utils/downloadFolders';
 import { getMusicDownloadsDir } from '../../server/utils/musicDownloader';
 import { getPodcastDownloadsDir } from '../../server/utils/podcastDownloader';
 import { buildVideoPaths } from '../../server/utils/videoPaths';

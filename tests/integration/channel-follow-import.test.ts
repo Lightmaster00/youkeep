@@ -2,9 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Database from 'better-sqlite3';
 import ingestHandler from '../../server/api/admin/downloader/ingest.post';
 import reimportHandler from '../../server/api/admin/channels/[id]/reimport.post';
-import {
-  ingestUrl, videoImportDeps, resumeInterruptedChannelImports, CHANNEL_METADATA_TIMEOUT_MS,
-} from '../../server/utils/downloader';
+import { ingestUrl, videoImportDeps, resumeInterruptedChannelImports, CHANNEL_METADATA_TIMEOUT_MS } from '../../server/utils/channelIngest';
 import { backgroundImportsIdle } from '../../server/utils/backgroundImports';
 import { createTestDb, mockEvent } from '../helpers/testDb';
 

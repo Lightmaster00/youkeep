@@ -4,7 +4,7 @@ import os from 'os';
 import path from 'path';
 import Database from 'better-sqlite3';
 import downloadsRoute from '../../server/routes/downloads/[...path]';
-import { sanitizeFolderName } from '../../server/utils/downloader';
+import { sanitizeFolderName } from '../../server/utils/downloadFolders';
 import { canAccessVideo } from '../../server/utils/auth';
 import { removeVideoFiles, removeEntityFolder } from '../../server/utils/videoPaths';
 import { isTidyItemContained, type TidyPlanItem } from '../../server/utils/videoTidy';

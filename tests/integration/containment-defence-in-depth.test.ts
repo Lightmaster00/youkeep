@@ -29,7 +29,7 @@ vi.mock('../../server/utils/videoPaths', async (importOriginal) => {
 import { cleanupPartialMusicFiles, getMusicDownloadsDir } from '../../server/utils/musicDownloader';
 import { cleanupPartialPodcastFiles, getPodcastDownloadsDir } from '../../server/utils/podcastDownloader';
 import { planTidy } from '../../server/utils/videoTidy';
-import { sanitizeFolderName } from '../../server/utils/downloader';
+import { sanitizeFolderName } from '../../server/utils/downloadFolders';
 import { canAccessVideo, canAccessMusicTrack } from '../../server/utils/auth';
 import downloadsRoute from '../../server/routes/downloads/[...path]';
 import musicRoute from '../../server/routes/downloads-music/[...path]';

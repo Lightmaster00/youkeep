@@ -5,7 +5,8 @@ import path from 'path';
 import Database from 'better-sqlite3';
 import { runTidy, type RunnerFs } from '../../server/utils/videoTidy';
 import { buildVideoPaths, resolveVideoPaths } from '../../server/utils/videoPaths';
-import { cleanupPartialFiles, resolveChannelBaseDir } from '../../server/utils/downloader';
+import { cleanupPartialFiles } from '../../server/utils/downloadCancel';
+import { resolveChannelBaseDir } from '../../server/utils/downloadFolders';
 import { createTestDb, insertChannel, insertVideo } from '../helpers/testDb';
 
 // A doubled channel folder (<custom>/<Chan>/<Chan>/...) holding the partial

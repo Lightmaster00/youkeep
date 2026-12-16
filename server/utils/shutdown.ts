@@ -1,6 +1,8 @@
 import type Database from 'better-sqlite3';
 import { getDb } from './db';
-import { activeProcesses, activeCommentProcesses, stopScheduler, stopVideoWorkerNow } from './downloader';
+import { activeProcesses, activeCommentProcesses } from './downloadState';
+import { stopScheduler } from './videoSync';
+import { stopVideoWorkerNow } from './queueWorker';
 import { activeMusicProcesses, stopMusicScheduler, stopMusicWorkerNow } from './musicDownloader';
 import { abortAllPodcastDownloads, stopPodcastScheduler, stopPodcastWorkerNow } from './podcastDownloader';
 import { stopAllProgressWriters } from './progressWriter';

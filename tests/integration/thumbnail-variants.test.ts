@@ -6,7 +6,7 @@ import { getQuery } from 'h3';
 import videoRoute from '../../server/routes/downloads/[...path]';
 import musicRoute from '../../server/routes/downloads-music/[...path]';
 import podcastRoute from '../../server/routes/downloads-podcasts/[...path]';
-import { getDownloadsDir, sanitizeFolderName } from '../../server/utils/downloader';
+import { getDownloadsDir, sanitizeFolderName } from '../../server/utils/downloadFolders';
 import { getMusicDownloadsDir } from '../../server/utils/musicDownloader';
 import { getPodcastDownloadsDir } from '../../server/utils/podcastDownloader';
 import { canAccessVideo } from '../../server/utils/auth';

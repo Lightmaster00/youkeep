@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { getYtdlPath, ytdlInstallDeps, YTDL_SUMS_URL } from '../../server/utils/downloader';
+import { getYtdlPath, ytdlInstallDeps, YTDL_SUMS_URL } from '../../server/utils/ytdlp';
 import { getDataDir } from '../../server/utils/dataDir';
 import { assertInTmp } from '../helpers/testDb';
 

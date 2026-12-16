@@ -26,7 +26,7 @@ vi.mock('child_process', async (importOriginal) => {
 });
 
 import optionsHandler from '../../server/api/admin/channels/[id]/options.put';
-import { downloadVideoFile } from '../../server/utils/downloader';
+import { downloadVideoFile } from '../../server/utils/videoDownload';
 import { buildVideoPaths, locateDownloadedFiles } from '../../server/utils/videoPaths';
 import { getDataDir } from '../../server/utils/dataDir';
 import { assertInTmp, createTestDb, insertChannel, insertVideo, mockEvent } from '../helpers/testDb';

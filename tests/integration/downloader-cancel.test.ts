@@ -4,7 +4,9 @@ import os from 'os';
 import path from 'path';
 import Database from 'better-sqlite3';
 import cancelHandler from '../../server/api/admin/downloader/cancel.post';
-import { activeProcesses, cancelDownload, recordFailedAttempt } from '../../server/utils/downloader';
+import { activeProcesses } from '../../server/utils/downloadState';
+import { cancelDownload } from '../../server/utils/downloadCancel';
+import { recordFailedAttempt } from '../../server/utils/queueWorker';
 import { buildVideoPaths } from '../../server/utils/videoPaths';
 import { createTestDb, insertChannel, insertVideo, mockEvent } from '../helpers/testDb';
 

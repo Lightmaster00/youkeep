@@ -9,13 +9,21 @@ let releaseUpdate: () => void = () => {};
 
 vi.mock('nitropack/dist/runtime/plugin', () => ({ defineNitroPlugin: (fn: any) => fn }));
 vi.mock('../../server/utils/db', () => ({ getDb: () => ({}) }));
-vi.mock('../../server/utils/downloader', () => ({
+vi.mock('../../server/utils/videoSync', () => ({
   initScheduler: rec('initScheduler'),
+  syncAllChannels: rec('syncAllChannels'),
+}));
+vi.mock('../../server/utils/queueWorker', () => ({
   resetStaleDownloads: rec('resetStaleDownloads'),
   startQueueWorker: rec('startQueueWorker'),
+}));
+vi.mock('../../server/utils/ytdlp', () => ({
   updateYtdl: vi.fn(() => { calls.push('updateYtdl'); return new Promise<void>((r) => { releaseUpdate = r; }); }),
+}));
+vi.mock('../../server/utils/channelIngest', () => ({
   resumeInterruptedChannelImports: rec('resumeInterruptedChannelImports'),
-  syncAllChannels: rec('syncAllChannels'),
+}));
+vi.mock('../../server/utils/downloadFolders', () => ({
   getDownloadsDirState: () => ({ blockedReason: null }),
 }));
 vi.mock('../../server/utils/musicDownloader', () => ({

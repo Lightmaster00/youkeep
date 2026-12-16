@@ -1,7 +1,7 @@
 import { defineEventHandler } from 'h3';
 import { readJsonObject, optionalBoolean, optionalEnum, badRequest, SYNC_STATUSES, VISIBILITIES } from '../../../utils/validation';
 import { isValidDownloadQuality } from '../../../utils/downloadQuality';
-import { normalizeDateAfter } from '../../../utils/downloader';
+import { normalizeDateAfter } from '../../../utils/dateAfter';
 import { createImportBatch, type ImportBatchItem, type ImportBatchOptions } from '../../../utils/importBatch';
 import { enqueueSubscriptionImport } from '../../../utils/importTasks';
 

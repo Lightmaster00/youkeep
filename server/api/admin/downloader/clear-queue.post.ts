@@ -1,5 +1,6 @@
 import { defineEventHandler } from 'h3';
-import { activeProcesses, cancelDownload } from '../../../utils/downloader';
+import { activeProcesses } from '../../../utils/downloadState';
+import { cancelDownload } from '../../../utils/downloadCancel';
 
 export default defineEventHandler(async (event) => {
   await requireAdmin(event);

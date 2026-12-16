@@ -587,10 +587,10 @@ describe('doubled-looking folders that must not be repaired', () => {
     expect(fs.readFileSync(path.join(shared, 'Other', 'Oclip [o1]', 'Oclip [o1].mp4'), 'utf8')).toBe('o1');
 
     const { default: deleteChannel } = await import('../../server/api/admin/channels/[id].delete');
-    const downloader = await import('../../server/utils/downloader');
+    const folders = await import('../../server/utils/downloadFolders');
     Object.assign(globalThis as any, {
       getDb: () => db, requireAdmin: async () => ({}), cancelDownload: () => {}, getDownloadsDir: () => dir,
-      resolveChannelBaseDir: downloader.resolveChannelBaseDir, sanitizeFolderName: downloader.sanitizeFolderName,
+      resolveChannelBaseDir: folders.resolveChannelBaseDir, sanitizeFolderName: folders.sanitizeFolderName,
     });
     await deleteChannel(mockEvent('', { method: 'DELETE', params: { id: 'yt' } }));
     expect(fs.readdirSync(shared)).toEqual(['Other']);

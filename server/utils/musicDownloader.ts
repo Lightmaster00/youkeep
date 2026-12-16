@@ -4,7 +4,10 @@ import crypto from 'crypto';
 import { Cron } from 'croner';
 import { getDb } from './db';
 import { getDataDir } from './dataDir';
-import { getYtdlPath, buildSpawnEnv, runProcessAsync, addLog, isDirWritable, builtinDownloadsDirs, isFfmpegAvailable, usableChannelHints, CHANNEL_METADATA_TIMEOUT_MS, type ChannelFollowHints } from './downloader';
+import { getYtdlPath, buildSpawnEnv, runProcessAsync, isFfmpegAvailable } from './ytdlp';
+import { addLog } from './downloadLog';
+import { isDirWritable, builtinDownloadsDirs } from './downloadFolders';
+import { usableChannelHints, CHANNEL_METADATA_TIMEOUT_MS, type ChannelFollowHints } from './channelIngest';
 import { parseMusicMetadataFromInfoData } from './musicMetadata';
 import { parseMaxConcurrentDownloads, hasCapacityForMoreDownloads, hasEnoughDiskSpace, resetStaleDownloadsForTable, runSyncAllEntities, workerErrorBackoffMs } from './concurrency';
 import { isEffectivelyPaused, isModuleEnabled } from './modules';
@@ -23,7 +26,7 @@ import { SYNC_TYPE_CONFIG } from './autoSync';
 const MTIME_GRANULARITY_MS = 2000;
 
 // Define global-backed state to survive development HMR module hot reloads,
-// same pattern as downloader.ts's own worker state.
+// same pattern as downloadState.ts's own worker state.
 const _g = globalThis as any;
 const G_MUSIC_PROCESSING = Symbol.for('YouKeep.isMusicProcessing');
 const G_MUSIC_SHOULD_RUN = Symbol.for('YouKeep.musicWorkerShouldRun');
@@ -31,7 +34,7 @@ const G_MUSIC_ACTIVE_DOWNLOAD_COUNT = Symbol.for('YouKeep.activeMusicDownloadCou
 const G_MUSIC_PROCESSES = Symbol.for('YouKeep.activeMusicProcesses');
 const G_MUSIC_DOWNLOAD_START_TIMES = Symbol.for('YouKeep.activeMusicDownloadStartTimes');
 const G_MUSIC_CLIP_BACKFILLS_IN_FLIGHT = Symbol.for('YouKeep.musicClipBackfillsInFlight');
-// Deliberately a SEPARATE symbol from downloader.ts's G_CRON — the music and
+// Deliberately a SEPARATE symbol from downloadState.ts's G_CRON — the music and
 // video cron jobs must be independently startable/stoppable, never sharing
 // a handle (stopping one must never stop the other).
 const G_MUSIC_CRON = Symbol.for('YouKeep.activeMusicCronJob');
@@ -81,7 +84,7 @@ export function wakeMusicWorker() {
 }
 
 // Maximum time (ms) a single audio download is allowed to run before being killed.
-// Duplicated from downloader.ts's DOWNLOAD_TIMEOUT_MS (not exported there) rather
+// Duplicated from videoDownload.ts's DOWNLOAD_TIMEOUT_MS (not exported there) rather
 // than exporting it — this is a constant, not logic, so the duplication is cheap
 // and avoids coupling this file to an unrelated module's internals.
 const MUSIC_DOWNLOAD_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
@@ -549,7 +552,7 @@ export async function ingestMusicUrl(
 /**
  * Downloads a track's file using the spawned yt-dlp process. Depending on the
  * `wantClip` option, this either does audio-only extraction or downloads a
- * merged video+audio clip. Mirrors downloadVideoFile in downloader.ts.
+ * merged video+audio clip. Mirrors downloadVideoFile in videoDownload.ts.
  */
 /** Exported for tests only. */
 export function downloadMusicTrackFile(trackId: string, artistId: string, opts: { wantClip?: boolean } = {}): Promise<{ hasClip: boolean }> {
@@ -926,7 +929,7 @@ export async function startMusicQueueWorker() {
 
 /**
  * Records a track download attempt that ended in an error. Mirrors
- * recordFailedAttempt in downloader.ts: a pause (status set back to 'pending',
+ * recordFailedAttempt in queueWorker.ts: a pause (status set back to 'pending',
  * or the global music pause) keeps the track queued with its progress; an
  * admin cancel (status set to 'failed' by the cancel route) leaves it failed,
  * so the worker does not restart it until the admin retries it. Otherwise it
@@ -996,7 +999,7 @@ export function markMusicTrackCompleted(trackId: string, lastError: string | nul
 
 /**
  * Runs a single track download to completion and updates its DB status accordingly.
- * Not awaited by the orchestrator loop above — mirrors runSingleDownload in downloader.ts.
+ * Not awaited by the orchestrator loop above — mirrors runSingleDownload in queueWorker.ts.
  */
 async function runSingleMusicDownload(trackId: string, trackTitle: string, artistId: string): Promise<void> {
   const db = getDb();
@@ -1047,7 +1050,7 @@ async function runSingleMusicDownload(trackId: string, trackTitle: string, artis
 
 /**
  * Terminates an active music download process and deletes temporary files.
- * Mirrors cancelDownload in downloader.ts.
+ * Mirrors cancelDownload in downloadCancel.ts.
  */
 export function cancelMusicDownload(trackId: string, targetStatus: 'failed' | 'pending' = 'pending', keepProgressAndFiles = false): boolean {
   const child = activeMusicProcesses.get(trackId);
@@ -1090,7 +1093,7 @@ export function cancelMusicDownload(trackId: string, targetStatus: 'failed' | 'p
 
 /**
  * Resets any stale music downloads stuck in 'downloading' status back to 'pending'.
- * Mirrors resetStaleDownloads in downloader.ts.
+ * Mirrors resetStaleDownloads in queueWorker.ts.
  */
 export function resetStaleMusicDownloads() {
   resetStaleDownloadsForTable(getDb(), 'music_tracks', 'interrupted music downloads', 'music downloads', addLog);
@@ -1099,7 +1102,7 @@ export function resetStaleMusicDownloads() {
 /**
  * Re-fetches every followed music artist's channel feed to discover new
  * tracks, then starts the download queue for anything newly pending.
- * Mirrors syncAllChannels in downloader.ts.
+ * Mirrors syncAllChannels in videoSync.ts.
  */
 /**
  * Artists a sync-all re-checks: only the followed ones. An artist an admin
@@ -1158,7 +1161,7 @@ export function stopMusicWorkerNow(): void {
 
 /**
  * Registers (or re-registers, on settings change) the music resync cron
- * job. Mirrors initScheduler in downloader.ts, using a separate settings
+ * job. Mirrors initScheduler in videoSync.ts, using a separate settings
  * namespace and active-job handle so it never interacts with the video
  * cron.
  */

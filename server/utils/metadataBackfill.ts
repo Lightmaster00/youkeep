@@ -1,6 +1,8 @@
 import type Database from 'better-sqlite3';
 import { getDb } from './db';
-import { addLog, buildSpawnEnv, getDownloadsDirState, getYtdlPath, runProcessAsync } from './downloader';
+import { addLog } from './downloadLog';
+import { buildSpawnEnv, getYtdlPath, runProcessAsync } from './ytdlp';
+import { getDownloadsDirState } from './downloadFolders';
 import { isShuttingDown } from './processTree';
 import { isEffectivelyPaused } from './modules';
 import { sanitizeCategories, sanitizeTags } from './videoInfo';

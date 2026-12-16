@@ -13,7 +13,7 @@ import videoSchedule from '../../server/api/admin/downloader/schedule.post';
 import musicSchedule from '../../server/api/admin/music/schedule.post';
 import podcastSchedule from '../../server/api/admin/podcasts/schedule.post';
 import retryFailed from '../../server/api/admin/downloader/retry-failed.post';
-import * as downloader from '../../server/utils/downloader';
+import * as channelIngest from '../../server/utils/channelIngest';
 import * as podcastDownloader from '../../server/utils/podcastDownloader';
 
 const { openDatabase } = await vi.importActual<typeof import('../../server/utils/db')>('../../server/utils/db');
@@ -78,7 +78,7 @@ describe('ingest routes validate sync_status and visibility', () => {
   });
 
   it('an upstream failure is a 502 with a generic message', async () => {
-    const ingest = vi.spyOn(downloader, 'ingestUrl').mockResolvedValue({ success: false, message: 'yt-dlp metadata fetch failed: ERROR /srv/secret', count: 0 } as any);
+    const ingest = vi.spyOn(channelIngest, 'ingestUrl').mockResolvedValue({ success: false, message: 'yt-dlp metadata fetch failed: ERROR /srv/secret', count: 0 } as any);
     await expect(post(videoIngest, { url: 'https://www.youtube.com/@x' })).rejects.toMatchObject({
       statusCode: 502, statusMessage: expect.not.stringContaining('/srv'),
     });

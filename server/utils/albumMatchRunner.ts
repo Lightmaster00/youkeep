@@ -1,6 +1,6 @@
 import type Database from 'better-sqlite3';
 import { getDb } from './db';
-import { addLog } from './downloader';
+import { addLog } from './downloadLog';
 import { applyAlbumMatch, backoffDelayMs, defaultItunesClient, isTransientMatchError, RequestThrottle, searchItunesSong, throttledItunesClient, type ApplyOutcome, type ItunesClient, type ItunesMatch } from './albumMatch';
 
 /**

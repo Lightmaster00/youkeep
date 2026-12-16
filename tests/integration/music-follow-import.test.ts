@@ -5,7 +5,7 @@ import reimportHandler from '../../server/api/admin/music/artists/[id]/reimport.
 import {
   ingestMusicUrl, musicImportDeps, resumeInterruptedArtistImports,
 } from '../../server/utils/musicDownloader';
-import { CHANNEL_METADATA_TIMEOUT_MS } from '../../server/utils/downloader';
+import { CHANNEL_METADATA_TIMEOUT_MS } from '../../server/utils/channelIngest';
 import { backgroundImportsIdle, runningImportCount, MAX_CONCURRENT_IMPORTS } from '../../server/utils/backgroundImports';
 import { createTestDb, mockEvent } from '../helpers/testDb';
 

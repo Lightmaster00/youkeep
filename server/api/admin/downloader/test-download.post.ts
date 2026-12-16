@@ -1,6 +1,6 @@
 import { defineEventHandler, createError } from 'h3';
 import { readJsonObject, upstreamFailure } from '../../../utils/validation';
-import { getYtdlPath, runProcessAsync, buildSpawnEnv, YTDL_METADATA_TIMEOUT_MS } from '../../../utils/downloader';
+import { getYtdlPath, runProcessAsync, buildSpawnEnv, YTDL_METADATA_TIMEOUT_MS } from '../../../utils/ytdlp';
 import { isValidMediaId } from '../../../utils/videoPaths';
 
 export default defineEventHandler(async (event) => {

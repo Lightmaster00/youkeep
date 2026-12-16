@@ -6,7 +6,7 @@ import http from 'http';
 import Database from 'better-sqlite3';
 import { createApp, defineEventHandler, toNodeListener } from 'h3';
 import handler from '../../server/routes/downloads/[...path]';
-import { sanitizeFolderName } from '../../server/utils/downloader';
+import { sanitizeFolderName } from '../../server/utils/downloadFolders';
 import { canAccessVideo } from '../../server/utils/auth';
 import { buildVideoPaths } from '../../server/utils/videoPaths';
 import { parseByteRange, sendMediaFile, statRegularFile } from '../../server/utils/mediaResponse';

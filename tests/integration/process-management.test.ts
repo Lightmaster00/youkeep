@@ -25,10 +25,12 @@ vi.mock('child_process', async (importOriginal) => {
   };
 });
 
-import {
-  activeProcesses, activeCommentProcesses, cancelDownload, extractCommentsParallel, ingestUrl, videoImportDeps,
-  startQueueWorker, stopVideoWorkerNow, COMMENTS_MAX_STDOUT_BYTES, COMMENTS_TIMEOUT_MS, downloadVideoFile,
-} from '../../server/utils/downloader';
+import { activeProcesses, activeCommentProcesses } from '../../server/utils/downloadState';
+import { cancelDownload } from '../../server/utils/downloadCancel';
+import { extractCommentsParallel, COMMENTS_MAX_STDOUT_BYTES, COMMENTS_TIMEOUT_MS } from '../../server/utils/videoCommentFetch';
+import { ingestUrl, videoImportDeps } from '../../server/utils/channelIngest';
+import { startQueueWorker, stopVideoWorkerNow } from '../../server/utils/queueWorker';
+import { downloadVideoFile } from '../../server/utils/videoDownload';
 import { gracefulShutdown } from '../../server/utils/shutdown';
 import { markShuttingDown } from '../../server/utils/processTree';
 import { startProgressWriter } from '../../server/utils/progressWriter';

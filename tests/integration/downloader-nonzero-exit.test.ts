@@ -3,7 +3,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import Database from 'better-sqlite3';
-import { keepFinishedOutputAfterError } from '../../server/utils/downloader';
+import { keepFinishedOutputAfterError } from '../../server/utils/downloadCancel';
 import { buildVideoPaths } from '../../server/utils/videoPaths';
 import { createTestDb, insertChannel, insertVideo } from '../helpers/testDb';
 

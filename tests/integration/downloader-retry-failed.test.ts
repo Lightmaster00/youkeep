@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import Database from 'better-sqlite3';
 import retryFailedHandler from '../../server/api/admin/downloader/retry-failed.post';
-import * as downloader from '../../server/utils/downloader';
+import * as queueWorker from '../../server/utils/queueWorker';
 import { requireAdmin } from '../../server/utils/auth';
 import {
   createTestDb,
@@ -19,7 +19,7 @@ beforeEach(() => {
   db = createTestDb();
   (globalThis as any).getDb = () => db;
   (globalThis as any).requireAdmin = requireAdmin;
-  (globalThis as any).startQueueWorker = downloader.startQueueWorker;
+  (globalThis as any).startQueueWorker = queueWorker.startQueueWorker;
   vi.restoreAllMocks();
 });
 
@@ -38,7 +38,7 @@ describe('POST /api/admin/downloader/retry-failed', () => {
   });
 
   it('resets a single failed video to pending with retry_count/last_error cleared, and leaves a non-failed video alone', async () => {
-    vi.spyOn(downloader, 'startQueueWorker').mockImplementation(async () => {});
+    vi.spyOn(queueWorker, 'startQueueWorker').mockImplementation(async () => {});
     insertChannel(db, { id: 'c1' });
     insertVideo(db, { id: 'v1', channelId: 'c1', downloadStatus: 'failed' });
     insertVideo(db, { id: 'v2', channelId: 'c1', downloadStatus: 'completed' });
@@ -54,7 +54,7 @@ describe('POST /api/admin/downloader/retry-failed', () => {
   });
 
   it('resets all failed videos to pending with retry_count reset to 0 when no videoId is given', async () => {
-    vi.spyOn(downloader, 'startQueueWorker').mockImplementation(async () => {});
+    vi.spyOn(queueWorker, 'startQueueWorker').mockImplementation(async () => {});
     insertChannel(db, { id: 'c1' });
     insertVideo(db, { id: 'v1', channelId: 'c1', downloadStatus: 'failed' });
     insertVideo(db, { id: 'v2', channelId: 'c1', downloadStatus: 'failed' });

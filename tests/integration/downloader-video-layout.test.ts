@@ -6,7 +6,8 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import Database from 'better-sqlite3';
-import { cleanupPartialFiles, cancelDownload, cleanupAfterFailedExit, activeProcesses } from '../../server/utils/downloader';
+import { cleanupPartialFiles, cancelDownload, cleanupAfterFailedExit } from '../../server/utils/downloadCancel';
+import { activeProcesses } from '../../server/utils/downloadState';
 import { buildVideoPaths, locateDownloadedFiles, resolveVideoPaths } from '../../server/utils/videoPaths';
 import { createTestDb, insertChannel, insertVideo } from '../helpers/testDb';
 

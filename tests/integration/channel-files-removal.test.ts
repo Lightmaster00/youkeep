@@ -5,7 +5,7 @@ import path from 'path';
 import Database from 'better-sqlite3';
 import deleteChannel from '../../server/api/admin/channels/[id].delete';
 import deleteVideo from '../../server/api/admin/videos/[id].delete';
-import { getDownloadsDir as realGetDownloadsDir, resolveChannelBaseDir, sanitizeFolderName } from '../../server/utils/downloader';
+import { getDownloadsDir as realGetDownloadsDir, resolveChannelBaseDir, sanitizeFolderName } from '../../server/utils/downloadFolders';
 import { getWipeReport, isWipeInProgress, startLibraryWipe } from '../../server/utils/libraryWipe';
 import { prepareChannelFilesRemoval } from '../../server/utils/videoPaths';
 import { assertInTmp, createTestDb, insertChannel, insertVideo, mockEvent } from '../helpers/testDb';

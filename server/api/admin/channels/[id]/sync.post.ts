@@ -1,5 +1,6 @@
 import { defineEventHandler, createError } from 'h3';
-import { startChannelImport, startQueueWorker } from '../../../../utils/downloader';
+import { startChannelImport } from '../../../../utils/channelIngest';
+import { startQueueWorker } from '../../../../utils/queueWorker';
 import { runInBackground } from '../../../../utils/background';
 
 export default defineEventHandler(async (event) => {

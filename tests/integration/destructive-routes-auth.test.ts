@@ -6,7 +6,7 @@ import type Database from 'better-sqlite3';
 import * as auth from '../../server/utils/auth';
 import { createApiToken } from '../../server/utils/apiTokens';
 import { startLibraryWipe, isWipeInProgress } from '../../server/utils/libraryWipe';
-import { getDownloadsDir } from '../../server/utils/downloader';
+import { getDownloadsDir } from '../../server/utils/downloadFolders';
 import { getMusicDownloadsDir } from '../../server/utils/musicDownloader';
 import { getPodcastDownloadsDir } from '../../server/utils/podcastDownloader';
 import { assertInTmp, mockEvent, sessionCookie } from '../helpers/testDb';

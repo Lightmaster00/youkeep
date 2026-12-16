@@ -24,8 +24,8 @@ vi.mock('child_process', async (importOriginal) => {
     },
   };
 });
-vi.mock('../../server/utils/downloader', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../server/utils/downloader')>();
+vi.mock('../../server/utils/ytdlp', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../server/utils/ytdlp')>();
   return { ...actual, getYtdlPath: async () => '/nonexistent/yt-dlp', isFfmpegAvailable: () => true };
 });
 const enqueued = vi.hoisted(() => [] as string[]);

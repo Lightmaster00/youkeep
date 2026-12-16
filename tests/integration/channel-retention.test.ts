@@ -7,7 +7,7 @@ import Database from 'better-sqlite3';
 import optionsHandler from '../../server/api/admin/channels/[id]/options.put';
 import previewHandler from '../../server/api/admin/channels/[id]/retention-preview.get';
 import queueHandler from '../../server/api/admin/downloader/queue-videos.post';
-import { ingestUrl, videoImportDeps } from '../../server/utils/downloader';
+import { ingestUrl, videoImportDeps } from '../../server/utils/channelIngest';
 import { runRetentionPassForChannel } from '../../server/utils/retention';
 import { backgroundImportsIdle } from '../../server/utils/backgroundImports';
 import { createTestDb, insertChannel, insertVideo, mockEvent } from '../helpers/testDb';

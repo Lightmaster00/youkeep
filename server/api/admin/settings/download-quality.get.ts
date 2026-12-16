@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3';
 import { requireAdmin } from '../../../utils/auth';
-import { isFfmpegAvailable } from '../../../utils/downloader';
+import { isFfmpegAvailable } from '../../../utils/ytdlp';
 import { DOWNLOAD_QUALITIES, FALLBACK_DOWNLOAD_QUALITY, isValidDownloadQuality } from '../../../utils/downloadQuality';
 
 /** The global default download quality for channels without their own choice. */

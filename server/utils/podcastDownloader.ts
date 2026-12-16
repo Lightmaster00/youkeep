@@ -8,7 +8,8 @@ import { Cron } from 'croner';
 import { getDb } from './db';
 import { parsePubTs } from './podcastPubDate';
 import { getDataDir } from './dataDir';
-import { addLog, builtinDownloadsDirs, isDirWritable } from './downloader';
+import { addLog } from './downloadLog';
+import { builtinDownloadsDirs, isDirWritable } from './downloadFolders';
 import { parseMaxConcurrentDownloads, hasCapacityForMoreDownloads, hasEnoughDiskSpace, resetStaleDownloadsForTable, runSyncAllEntities, workerErrorBackoffMs } from './concurrency';
 import { isShuttingDown } from './processTree';
 import { notifyNewVideoCompleted, notifyDownloadFailed } from './notifications';
@@ -26,7 +27,7 @@ import { SYNC_TYPE_CONFIG } from './autoSync';
 const MTIME_GRANULARITY_MS = 2000;
 
 // Define global-backed state to survive development HMR module hot reloads,
-// same pattern as downloader.ts's and musicDownloader.ts's own worker state.
+// same pattern as downloadState.ts's and musicDownloader.ts's own worker state.
 const _g = globalThis as any;
 const G_PODCAST_PROCESSING = Symbol.for('YouKeep.isPodcastProcessing');
 const G_PODCAST_SHOULD_RUN = Symbol.for('YouKeep.podcastWorkerShouldRun');
@@ -36,7 +37,7 @@ const G_PODCAST_ACTIVE_DOWNLOAD_COUNT = Symbol.for('YouKeep.activePodcastDownloa
 // instead of child.kill(), so this tracks controllers instead.
 const G_PODCAST_ABORT_CONTROLLERS = Symbol.for('YouKeep.activePodcastAbortControllers');
 const G_PODCAST_DOWNLOAD_START_TIMES = Symbol.for('YouKeep.activePodcastDownloadStartTimes');
-// Deliberately a SEPARATE symbol from downloader.ts's G_CRON and
+// Deliberately a SEPARATE symbol from downloadState.ts's G_CRON and
 // musicDownloader.ts's G_MUSIC_CRON — the video, music, and podcast cron
 // jobs must be independently startable/stoppable, never sharing a handle.
 const G_PODCAST_CRON = Symbol.for('YouKeep.activePodcastCronJob');
@@ -85,7 +86,7 @@ export function wakePodcastWorker() {
 }
 
 // Maximum time (ms) a single episode download is allowed to run before being
-// aborted. Duplicated from downloader.ts's/musicDownloader.ts's own constant
+// aborted. Duplicated from videoDownload.ts's/musicDownloader.ts's own constant
 // of the same value (not exported by either) rather than importing it — this
 // is a constant, not logic, so the duplication is cheap and avoids coupling
 // this file to an unrelated module's internals.
@@ -543,11 +544,9 @@ export function extensionFromUrl(url: string): string | null {
   }
 }
 
-// Local duplicates of downloader.ts's private formatBytesToSpeed/
-// formatSecondsToETA (neither is exported there) — same cheap-duplication
-// reasoning as PODCAST_DOWNLOAD_TIMEOUT_MS above, adapted to the
-// byte-count-based progress this pipeline computes (yt-dlp's stdout already
-// gives a formatted speed/ETA string; a raw fetch() stream does not).
+// Like formatBytesToSpeed/formatSecondsToETA in downloadProgress.ts, but also
+// covering the zero and unknown values of the byte-count-based progress this
+// pipeline computes (a raw fetch() stream gives no formatted speed or ETA).
 function formatBytesPerSec(bytesPerSec: number): string {
   if (!Number.isFinite(bytesPerSec) || bytesPerSec <= 0) return '0KB/s';
   if (bytesPerSec >= 1024 * 1024 * 1024) return (bytesPerSec / (1024 * 1024 * 1024)).toFixed(1) + ' GB/s';
