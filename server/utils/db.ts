@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import bcrypt from 'bcryptjs';
 import { getDataDir } from './dataDir';
+import { applyPendingRestore } from './dbRestore';
 import { ensurePodcastPubTs } from './podcastPubDate';
 import { ensureChannelCategories } from './channelCategories';
 import { applyAutoSyncDefaults, SYNC_TYPE_CONFIG } from './autoSync';
@@ -25,6 +26,13 @@ export function reopenDb(): Database.Database {
   const dataDir = getDataDir();
   if (!fs.existsSync(dataDir)) {
     fs.mkdirSync(dataDir, { recursive: true });
+  }
+
+  // A backup an admin chose to restore replaces the database before it opens.
+  try {
+    applyPendingRestore(dataDir);
+  } catch (err) {
+    console.error('[backup] The prepared restore could not be applied:', err);
   }
 
   dbInstance = openDatabase(path.join(dataDir, 'youkeep.db'));

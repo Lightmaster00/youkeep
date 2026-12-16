@@ -13,6 +13,7 @@ YouKeep is a sleek, self-hosted YouTube downloader and archiver built with Nuxt 
 - **Custom Saved Paths**: Map downloaded channels directly to organized directories on disk.
 - **Per-Channel Retention**: Each channel can keep only its N last videos or the videos less than X days old (both at once). Older videos are not downloaded in the first place, pruned ones are never re-downloaded by a sync, and videos in personal playlists, added by hand, or being watched are always protected.
 - **DeArrow**: Optional community titles and thumbnails in place of clickbait ones. Off by default; only a partial hash of the video id is sent, and thumbnails are frames of your own files. Uses [DeArrow](https://dearrow.ajay.app/) data, licensed under CC BY-NC-SA 4.0.
+- **Database Backups**: A checked copy of the database every night, kept in number, with one-click restore.
 - **Notifications**: ntfy, Discord or a generic webhook (HMAC-signed) when videos arrive, downloads fail for good, the download disk runs low or yt-dlp breaks — batched, rate-limited and secret-safe.
 - **YouTube Access Options**: When YouTube asks the server to prove it is not a bot, add your cookies in Settings → Downloads → Advanced. The same place sets a proxy, a speed limit and pauses between requests. They apply to every yt-dlp run.
 - **Per-Channel Download Quality**: Each channel picks a maximum resolution (up to 2160p) or audio-only; a global default covers the rest. The choice applies to future downloads only.
@@ -87,7 +88,13 @@ When the proxy runs on the same host, publish the port on loopback only (`"127.0
 
 ### Backups
 
-Everything that is not media lives in the app data folder (`/app/data`, e.g. `./data` or `/mnt/user/appdata/youkeep`): the SQLite database (`youkeep.db`, plus its `-wal`/`-shm` files while running), users, settings, history and the yt-dlp binary. Back it up regularly. For a consistent copy, stop the container first (it checkpoints and closes the database on shutdown), or copy with `sqlite3 youkeep.db ".backup backup.db"` while it runs. Media folders can be re-downloaded but are usually worth backing up too.
+YouKeep saves its database every night at 2:10 (or shortly after a start when the last copy is over a day old) and keeps the last 7 copies in `/app/data/backups`. Settings → System → Database backups turns this off, changes how many are kept, saves one now and downloads one. It holds users, settings, history, playlists and the list of your media, not the media files.
+
+Point the backup folder at another disk (mount one in the container, for example `/backups`): copies on the same disk as the database do not survive that disk.
+
+**Restoring.** Pick a copy in Settings → System → Database backups, then restart the container. The current database is kept as `youkeep-before-restore-<date>.db`, and everyone signs in again. If YouKeep no longer starts, stop the container, copy a backup over `/app/data/youkeep.db`, delete `youkeep.db-wal` and `youkeep.db-shm`, and start it.
+
+Media folders can be re-downloaded but are usually worth backing up too.
 
 ### API tokens
 

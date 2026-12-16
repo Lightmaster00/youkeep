@@ -2,7 +2,7 @@
   <details class="glass-panel notifications-panel" data-testid="notifications-panel">
     <summary class="notifications-summary">
       <span class="notifications-title">Notifications</span>
-      <span class="section-desc">ntfy, Discord or a generic webhook when videos arrive, downloads fail, the disk fills up or yt-dlp breaks.</span>
+      <span class="section-desc">ntfy, Discord or a generic webhook when videos arrive, downloads fail, the disk fills up, yt-dlp breaks or a backup fails.</span>
     </summary>
 
     <div class="notifications-body">
@@ -112,6 +112,7 @@ const EVENTS = [
   { key: 'download_failed', label: 'Download failed for good' },
   { key: 'disk_low', label: 'Disk almost full' },
   { key: 'ytdlp_broken', label: 'yt-dlp not working' },
+  { key: 'backup_failed', label: 'Database backup failed' },
 ];
 
 const toast = useToast();
