@@ -1,7 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { mountSuspended } from '@nuxt/test-utils/runtime';
+import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { defineComponent, h } from 'vue';
 import { useAuth } from '../../app/composables/useAuth';
+
+// Logging out goes to /login. Left to run, that navigation outlives its test:
+// on a slow machine the file could end while the page still loads, and the run
+// failed at teardown with every test green.
+const { navigateToMock } = vi.hoisted(() => ({ navigateToMock: vi.fn() }));
+mockNuxtImport('navigateTo', () => navigateToMock);
 
 // Hard-coded on purpose: seeding from USER_LOCAL_STORAGE_KEYS itself would let
 // a key dropped from that constant go unnoticed (it would never be seeded).
@@ -59,6 +65,7 @@ beforeEach(() => {
   }));
 });
 afterEach(() => {
+  navigateToMock.mockClear();
   window.localStorage.clear();
   window.sessionStorage.clear();
   vi.unstubAllGlobals();
@@ -68,6 +75,7 @@ describe('logout', () => {
   it('clears every per-user storage key but keeps the sidebar choice', async () => {
     const auth = await setupAuth();
     await auth.logout();
+    expect(navigateToMock).toHaveBeenCalledWith('/login');
     for (const key of PER_USER_LOCAL_KEYS) expect(window.localStorage.getItem(key)).toBeNull();
     expect(window.localStorage.getItem('podcast_player_state')).toBeNull();
     expect(window.localStorage.getItem('music_player_state')).toBeNull();
