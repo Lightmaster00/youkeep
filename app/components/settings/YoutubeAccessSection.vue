@@ -73,7 +73,7 @@ const cookiesLabel = computed(() => {
   const { configured, savedAt } = settings.value.cookies;
   if (!loaded.value) return '';
   if (!configured) return 'No cookies: YouTube sees an anonymous visitor.';
-  return `Cookies added${savedAt ? ` on ${new Date(savedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}` : ''}.`;
+  return `Cookies added${savedAt ? ` on ${new Date(savedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}` : ''}.`;
 });
 
 function fillForm() {

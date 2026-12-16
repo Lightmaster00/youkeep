@@ -68,7 +68,8 @@ describe('child output decoding (M2)', () => {
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.ts'))) {
       const src = fs.readFileSync(path.join(dir, f), 'utf8');
       const readers = (src.match(/\b(?:child|proc)\.std(?:out|err)\??\.on\('data'/g) ?? []).length;
-      const decoded = (src.match(/decodeChildOutput\(/g) ?? []).length;
+      // spawnYtdlp (ytdlp.ts) hands back a child that is already decoded.
+      const decoded = (src.match(/(?:decodeChildOutput|spawnYtdlp)\(/g) ?? []).length;
       if (readers > 0 && decoded === 0) missing.push(f);
     }
     expect(missing).toEqual([]);
