@@ -39,7 +39,26 @@
           />
         </div>
 
-        <div v-if="!setupRequired" class="remember-row">
+        <!-- Two-factor step: the password was right, the code is next. -->
+        <template v-if="totpChallenge">
+          <div class="form-group">
+            <label class="form-label" for="totp_code">{{ t('login.totpCodeLabel') }}</label>
+            <input
+              type="text"
+              id="totp_code"
+              v-model="totpCode"
+              class="form-input"
+              maxlength="16"
+              autocomplete="one-time-code"
+              placeholder="123456"
+              required
+              :disabled="loadingSubmit"
+              data-testid="login-totp-code"
+            />
+          </div>
+        </template>
+
+        <div v-if="!setupRequired && !totpChallenge" class="remember-row">
           <input type="checkbox" id="remember_me" v-model="rememberMe" :disabled="loadingSubmit" />
           <label for="remember_me">{{ t('login.keepSignedIn') }}</label>
         </div>
@@ -98,6 +117,9 @@ const confirmPassword = ref('');
 const errorMessage = ref('');
 const loadingSubmit = ref(false);
 const setupRequired = ref(false);
+// Set when the password was right but the account has two-factor on.
+const totpChallenge = ref('');
+const totpCode = ref('');
 
 const checkSetupStatus = async () => {
   try {
@@ -152,11 +174,35 @@ const handleLogin = async () => {
   errorMessage.value = '';
   loadingSubmit.value = true;
 
-  const res = await login(username.value, password.value, rememberMe.value);
+  // The code step posts straight to the TOTP endpoint with its challenge.
+  if (totpChallenge.value) {
+    try {
+      await $fetch('/api/auth/login/totp', {
+        method: 'POST',
+        body: { challenge: totpChallenge.value, code: totpCode.value.trim(), remember: rememberMe.value },
+      });
+      const { fetchUser } = useAuth();
+      await fetchUser();
+      navigateTo(afterLogin());
+    } catch (err: any) {
+      errorMessage.value = apiErrorMessage(err, t, 'login.incorrect');
+      // Expired (or the address changed): back to the password.
+      if (err?.data?.data?.restartLogin) totpChallenge.value = '';
+      totpCode.value = '';
+    } finally {
+      loadingSubmit.value = false;
+    }
+    return;
+  }
+
+  const res = await login(username.value, password.value, rememberMe.value) as any;
   loadingSubmit.value = false;
 
   if (res.success) {
     navigateTo(afterLogin());
+  } else if (res.totpRequired) {
+    totpChallenge.value = res.challenge || '';
+    totpCode.value = '';
   } else {
     errorMessage.value = res.message || t('login.incorrect');
   }

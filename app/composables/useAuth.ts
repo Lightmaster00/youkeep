@@ -12,6 +12,10 @@ export interface UserSession {
   uiLanguage?: LanguageCode | null;
   /** Language of video titles/descriptions; 'original' = as uploaded. */
   contentLanguage?: LanguageCode | 'original';
+  /** Two-factor authentication is on for this account. */
+  totpEnabled?: boolean;
+  /** An admin forces two-factor and this account has not set it up yet. */
+  totpSetupRequired?: boolean;
 }
 
 export const useAuth = () => {
@@ -39,10 +43,16 @@ export const useAuth = () => {
   // ends after 24 h of inactivity).
   const login = async (username: string, password: string, remember = false) => {
     try {
-      const response = await $fetch<{ success: boolean; user: UserSession }>('/api/auth/login', {
+      const response = await $fetch<{ success: boolean; totpRequired?: boolean; challenge?: string; user: UserSession }>('/api/auth/login', {
         method: 'POST',
         body: { username, password, remember }
       });
+
+      // Two-factor on: the login page takes over with the code step (the same
+      // "remember me" choice carries over); no session exists until then.
+      if (response.totpRequired) {
+        return { success: false, totpRequired: true, challenge: response.challenge ?? '', remember };
+      }
 
       if (response.success) {
         // Another user's leftovers (their session ended without a logout

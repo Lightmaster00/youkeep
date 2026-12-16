@@ -1,11 +1,14 @@
-import { defineEventHandler, createError } from 'h3';
-import { requireSessionUser } from '../../../utils/auth';
+import { defineEventHandler, createError, getCookie } from 'h3';
+import { requireSessionUser, SESSION_COOKIE_NAME } from '../../../utils/auth';
 import { createApiToken, type ApiTokenScope } from '../../../utils/apiTokens';
 import { readJsonObject } from '../../../utils/validation';
 import { recordSecurityEvent } from '../../../utils/securityLog';
+import { getDb } from '../../../utils/db';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_EXPIRY_DAYS = 90;
+/** A session must have proved a TOTP code within this long to create a token. */
+const TOTP_FRESH_WINDOW_MS = 10 * 60 * 1000;
 
 // Body: { name (or legacy label), scope?: 'read' | 'full' (default 'read'),
 // expiresInDays?: 1..365 | null (default 90; null = never expires) }.
@@ -36,6 +39,19 @@ export default defineEventHandler(async (event) => {
       expiresAt = Date.now() + days * DAY_MS;
     } else {
       throw createError({ statusCode: 400, statusMessage: 'expiresInDays must be a whole number from 1 to 365, or null.' });
+    }
+  }
+
+  // Two-factor on: a token may only be created from a session that proved a
+  // code less than ten minutes ago (login/totp or the setup itself).
+  if (userSession.via === 'session') {
+    const gate = getDb().prepare(`
+      SELECT u.totp_enabled, s.totp_verified_at
+      FROM sessions s JOIN users u ON u.id = s.user_id
+      WHERE s.id = ?
+    `).get(getCookie(event, SESSION_COOKIE_NAME)) as { totp_enabled?: number; totp_verified_at?: number | null } | undefined;
+    if (gate?.totp_enabled === 1 && (!gate.totp_verified_at || Date.now() - gate.totp_verified_at > TOTP_FRESH_WINDOW_MS)) {
+      throw createError({ statusCode: 403, statusMessage: 'Two-factor is on: log in again with your code to create an API token.' });
     }
   }
 
