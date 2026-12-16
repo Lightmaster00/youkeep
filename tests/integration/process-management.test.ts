@@ -156,14 +156,14 @@ describe('queue worker system errors', () => {
     });
     let finished = false;
     const worker = startQueueWorker().then(() => { finished = true; });
-    // Real I/O (the free-space check) happens between fake timer steps: step until done.
+    // Real I/O (the free-space check) happens between fake timer steps, and may take
+    // any number of them: step until done, the test's own timeout being the limit.
     const step = async () => { await vi.advanceTimersByTimeAsync(60_000); await new Promise((r) => setImmediate(r)); };
-    for (let i = 0; i < 200 && failures > 0; i++) await step();
-    expect(failures).toBe(0);
+    while (failures > 0) await step();
     for (let i = 0; i < 5; i++) await step();
     expect(finished).toBe(false); // still polling after 7 errors in a row
     stopVideoWorkerNow();
-    for (let i = 0; i < 200 && !finished; i++) await step();
+    while (!finished) await step();
     await worker;
     const logs = (console.log as any).mock.calls.map((c: any[]) => String(c[0]));
     expect(logs.some((l: string) => l.includes('7 in a row'))).toBe(true);
