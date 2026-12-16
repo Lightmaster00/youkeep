@@ -566,7 +566,7 @@ const handleVideoEnded = () => {
   // out. Same toast + delay as the playlist flow, and the same navigation as
   // clicking that suggestion.
   const next = filteredRelatedVideos.value[0];
-  if (displayPrefs.autoplaySuggestions && next) {
+  if (displayPrefs.value.autoplaySuggestions && next) {
     toast.info(t('watch.playingNext', { title: next.title }));
     autoNextTimer = setTimeout(() => {
       autoNextTimer = null;
