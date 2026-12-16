@@ -32,12 +32,14 @@ describe('Dockerfile and compose', () => {
 
 describe('CI workflow', () => {
   const wf = () => read('.github/workflows/docker.yml');
-  it('tests before publishing', () => {
+  it('tests, and starts the image, before publishing', () => {
     expect(wf()).toMatch(/\n  test:\n/);
     expect(wf()).toMatch(/node-version: ['"]?24/);
     expect(wf()).toContain('npm ci');
     expect(wf()).toContain('npx vitest run');
-    expect(wf()).toMatch(/\n  publish:\n(?:.*\n)*?\s+needs: test/);
+    // Publishing waits for the tests and for the built image to start.
+    expect(wf()).toMatch(/\n  publish:\n(?:.*\n)*?\s+needs: \[test, image\]/);
+    expect(wf()).toMatch(/\n  image:\n(?:.*\n)*?\s+run: sh scripts\/check-image\.sh/);
   });
   it('keeps latest and sha tags, adds semver tags on v* tags, and recommends SHA pinning', () => {
     expect(wf()).toMatch(/tags: \[ ?['"]?v\*/);
