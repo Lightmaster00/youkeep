@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import type Database from 'better-sqlite3';
-import { getDownloadsDir } from './downloader';
+import { getDownloadsDir } from './downloadFolders';
 import { getCachedBrandings } from './dearrow';
 import { getThumbCacheDir, thumbnailDeps, withFfmpegSlot, THUMB_FFMPEG_TIMEOUT_MS } from './thumbnails';
 import { ffprobeDuration } from './videoDurations';

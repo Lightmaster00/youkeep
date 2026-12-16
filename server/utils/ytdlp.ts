@@ -192,9 +192,6 @@ export async function updateYtdl(): Promise<string> {
 }
 
 /**
- * Downloads a video using the spawned yt-dlp process
- */
-/**
  * Checks if ffmpeg is available in the current PATH.
  */
 export function isFfmpegAvailable(): boolean {

@@ -60,10 +60,6 @@ function ensureChannelExists(db: any, channelId: string, channelTitle: string): 
 // playlist can't stall the request indefinitely.
 const MAX_PLAYLIST_IMPORT_SIZE = 500;
 
-/**
- * Metadata Ingestion
- * Fetches playlist/video/channel JSON from yt-dlp and writes it to DB.
- */
 /** Hard limit for the quick "who is this channel" lookup (one-entry listing). */
 export const CHANNEL_METADATA_TIMEOUT_MS = 20_000;
 
@@ -85,7 +81,7 @@ export const videoImportDeps = {
  * A channel that never streamed has no such tab and yt-dlp then fails, so a
  * failure is logged and never fails the rest. Returns how many were added.
  */
-async function ingestLivesTab(baseUrl: string, options: Parameters<typeof ingestUrl>[1], label: string): Promise<number> {
+async function ingestLivesTab(baseUrl: string, options: IngestOptions, label: string): Promise<number> {
   try {
     const res = await ingestUrl(`${baseUrl}/streams`, options);
     if (res.success) return res.count;
@@ -233,507 +229,480 @@ function unpruneManuallyAddedVideo(db: ReturnType<typeof getDb>, videoId: string
   db.prepare('DELETE FROM pruned_videos WHERE video_id = ?').run(videoId);
 }
 
-export async function ingestUrl(
-  url: string,
-  options: {
-    channelMetadataOnly?: boolean;
-    download_videos?: number;
-    download_shorts?: number;
-    download_lives?: number;
-    date_after?: string | null;
-    sync_status?: string;
-    visibility?: string;
-    custom_save_path?: string | null;
-    /** Follow from the admin screen: answer at once and list the tabs in the background. */
-    background?: boolean;
-    /** Optional search-result hints (channel id, name, avatar): skip even the quick lookup. */
-    hints?: ChannelFollowHints;
-  } = {}
-): Promise<{ success: boolean; message: string; count: number; savePathKept?: boolean; importing?: boolean; channelId?: string }> {
-  const db = getDb();
+/** A channel's base address, without a tab. */
+const CHANNEL_URL_RE = /youtube\.com\/(channel\/[a-zA-Z0-9_-]+|@[a-zA-Z0-9._-]+|c\/[a-zA-Z0-9_-]+|user\/[a-zA-Z0-9_-]+)\/?$/;
+
+export interface IngestOptions {
+  channelMetadataOnly?: boolean;
+  download_videos?: number;
+  download_shorts?: number;
+  download_lives?: number;
+  date_after?: string | null;
+  sync_status?: string;
+  visibility?: string;
+  custom_save_path?: string | null;
+  /** Follow from the admin screen: answer at once and list the tabs in the background. */
+  background?: boolean;
+  /** Optional search-result hints (channel id, name, avatar): skip even the quick lookup. */
+  hints?: ChannelFollowHints;
+}
+
+export interface IngestResult {
+  success: boolean;
+  message: string;
+  count: number;
+  savePathKept?: boolean;
+  importing?: boolean;
+  channelId?: string;
+}
+
+/** Follows a channel: registers it at once and lists its tabs in the background. */
+async function followChannelInBackground(db: ReturnType<typeof getDb>, baseUrl: string, options: IngestOptions): Promise<IngestResult> {
+  const { background, hints: rawHints, ...rest } = options;
+  const hints = usableChannelHints(rawHints);
+  let channelId: string;
+  let channelTitle: string;
+  let savePathKept = false;
+  if (hints) {
+    const existing = db.prepare('SELECT description FROM channels WHERE id = ?').get(hints.channelId) as { description: string | null } | undefined;
+    ({ savePathKept } = upsertIngestedChannel(db, {
+      id: hints.channelId, title: hints.name, description: existing?.description ?? '', avatarUrl: hints.avatarUrl, bannerUrl: null,
+      syncStatus: rest.sync_status || 'paused', visibility: rest.visibility || 'public',
+      downloadVideos: rest.download_videos !== undefined ? rest.download_videos : 1,
+      downloadShorts: rest.download_shorts !== undefined ? rest.download_shorts : 0,
+      downloadLives: rest.download_lives !== undefined ? rest.download_lives : 0,
+      dateAfter: rest.date_after !== undefined ? normalizeDateAfter(rest.date_after) : null,
+      customSavePath: rest.custom_save_path !== undefined ? rest.custom_save_path : null,
+    }, rest));
+    channelId = hints.channelId;
+    channelTitle = hints.name;
+  } else {
+    const metadata = await ingestUrl(baseUrl, { ...rest, channelMetadataOnly: true });
+    if (!metadata.success) return metadata;
+    if (!metadata.channelId || metadata.channelId === 'unknown-channel') {
+      return { success: false, message: 'Could not find the channel behind this address.', count: 0 };
+    }
+    channelId = metadata.channelId;
+    channelTitle = (db.prepare('SELECT title FROM channels WHERE id = ?').get(channelId) as { title: string } | undefined)?.title || channelId;
+    savePathKept = !!metadata.savePathKept;
+  }
+  startChannelImport(channelId);
+  return {
+    success: true,
+    message: `Now following "${channelTitle}". Its videos are being imported in the background.`,
+    count: 0,
+    importing: true,
+    channelId,
+    ...(savePathKept ? { savePathKept: true } : {}),
+  };
+}
+
+/** Lists a channel's tabs one after the other, as chosen in the options. */
+async function ingestChannelTabs(db: ReturnType<typeof getDb>, baseUrl: string, options: IngestOptions): Promise<IngestResult> {
+  console.log(`Base channel URL detected: ${baseUrl}. Ingesting requested tabs...`);
   
-  // If this is a base channel URL, split it into one call per tab to ensure we retrieve everything.
-  const channelPattern = /youtube\.com\/(channel\/[a-zA-Z0-9_-]+|@[a-zA-Z0-9._-]+|c\/[a-zA-Z0-9_-]+|user\/[a-zA-Z0-9_-]+)\/?$/;
-  if (channelPattern.test(url.trim()) && !options.channelMetadataOnly) {
-    const baseUrl = url.trim().replace(/\/$/, '');
+  // First ingest metadata to register/update the channel
+  const metadata = await ingestUrl(baseUrl, { ...options, channelMetadataOnly: true });
 
-    if (options.background) {
-      const { background, hints: rawHints, ...rest } = options;
-      const hints = usableChannelHints(rawHints);
-      let channelId: string;
-      let channelTitle: string;
-      let savePathKept = false;
-      if (hints) {
-        const existing = db.prepare('SELECT description FROM channels WHERE id = ?').get(hints.channelId) as { description: string | null } | undefined;
-        ({ savePathKept } = upsertIngestedChannel(db, {
-          id: hints.channelId, title: hints.name, description: existing?.description ?? '', avatarUrl: hints.avatarUrl, bannerUrl: null,
-          syncStatus: rest.sync_status || 'paused', visibility: rest.visibility || 'public',
-          downloadVideos: rest.download_videos !== undefined ? rest.download_videos : 1,
-          downloadShorts: rest.download_shorts !== undefined ? rest.download_shorts : 0,
-          downloadLives: rest.download_lives !== undefined ? rest.download_lives : 0,
-          dateAfter: rest.date_after !== undefined ? normalizeDateAfter(rest.date_after) : null,
-          customSavePath: rest.custom_save_path !== undefined ? rest.custom_save_path : null,
-        }, rest));
-        channelId = hints.channelId;
-        channelTitle = hints.name;
-      } else {
-        const metadata = await ingestUrl(baseUrl, { ...rest, channelMetadataOnly: true });
-        if (!metadata.success) return metadata;
-        if (!metadata.channelId || metadata.channelId === 'unknown-channel') {
-          return { success: false, message: 'Could not find the channel behind this address.', count: 0 };
-        }
-        channelId = metadata.channelId;
-        channelTitle = (db.prepare('SELECT title FROM channels WHERE id = ?').get(channelId) as { title: string } | undefined)?.title || channelId;
-        savePathKept = !!metadata.savePathKept;
-      }
-      startChannelImport(channelId);
-      return {
-        success: true,
-        message: `Now following "${channelTitle}". Its videos are being imported in the background.`,
-        count: 0,
-        importing: true,
-        channelId,
-        ...(savePathKept ? { savePathKept: true } : {}),
-      };
-    }
+  let videosCount = 0;
+  let shortsCount = 0;
 
-    console.log(`Base channel URL detected: ${baseUrl}. Ingesting requested tabs...`);
-    
-    // First ingest metadata to register/update the channel
-    const metadata = await ingestUrl(baseUrl, { ...options, channelMetadataOnly: true });
-
-    let videosCount = 0;
-    let shortsCount = 0;
-
-    // Only ingest videos tab if download_videos is not 0
-    if (options.download_videos !== 0) {
-      const videosRes = await ingestUrl(`${baseUrl}/videos`, options);
-      videosCount = videosRes.count;
-    }
-    
-    // Only ingest shorts tab if download_shorts is not 0
-    if (options.download_shorts !== 0) {
-      try {
-        const shortsRes = await ingestUrl(`${baseUrl}/shorts`, options);
-        shortsCount = shortsRes.count;
-      } catch (e: any) {
-        const msg = e?.message || String(e);
-        console.warn(`Could not ingest shorts for channel ${baseUrl}:`, e);
-        addLog(`Shorts ingestion failed for channel ${baseUrl}: ${msg}`);
-      }
-    }
-    
-    // Live recordings only when asked for: here, else in the channel's saved options.
-    const savedLives = metadata.channelId
-      ? (db.prepare('SELECT download_lives FROM channels WHERE id = ?').get(metadata.channelId) as { download_lives: number | null } | undefined)?.download_lives
-      : 0;
-    const withLives = (options.download_lives ?? savedLives) === 1;
-    const livesCount = withLives ? await ingestLivesTab(baseUrl, options, metadata.channelId ?? baseUrl) : 0;
-
-    const synced = [
-      ...(options.download_videos !== 0 ? ['Videos'] : []),
-      ...(options.download_shorts !== 0 ? ['Shorts'] : []),
-      ...(withLives ? ['Live recordings'] : []),
-    ];
-    const msg = synced.length > 0
-      ? `Channel synchronized (${synced.join(', ')}).`
-      : 'Channel registered (no content selected for sync).';
-
-    return {
-      success: true,
-      message: msg,
-      count: videosCount + shortsCount + livesCount,
-      ...(metadata.savePathKept ? { savePathKept: true } : {}),
-    };
+  // Only ingest videos tab if download_videos is not 0
+  if (options.download_videos !== 0) {
+    const videosRes = await ingestUrl(`${baseUrl}/videos`, options);
+    videosCount = videosRes.count;
   }
-
-  console.log(`Ingesting URL: ${url}`);
-
-  // Run with dump-json to inspect what we are dealing with.
-  // We use --flat-playlist to get entries quickly.
-  const args = ['--dump-single-json', '--flat-playlist'];
-  if (options.channelMetadataOnly) {
-    args.push('--playlist-end', '1');
-  }
-  // '--' ends option parsing: the URL can never be read as a yt-dlp option.
-  args.push('--', url);
   
-  let stdout = '';
-  let stderr = '';
-  let status: number | null = null;
-  try {
-    const child = await videoImportDeps.runYtdl(args, options.channelMetadataOnly ? CHANNEL_METADATA_TIMEOUT_MS : undefined);
-    stdout = child.stdout;
-    stderr = child.stderr;
-    status = child.status;
-  } catch (err: any) {
-    return { success: false, message: `yt-dlp execution error: ${err.message || err}`, count: 0 };
-  }
-
-  if (status !== 0) {
-    const error = stderr || 'Unknown error';
-    return { success: false, message: `yt-dlp metadata fetch failed: ${error}`, count: 0 };
-  }
-
-  let data: any;
-  try {
-    data = JSON.parse(stdout);
-  } catch (err) {
-    return { success: false, message: 'Failed to parse JSON output from yt-dlp', count: 0 };
-  }
-
-  let videosAdded = 0;
-
-  // Playlist detection — must run BEFORE Case A below, which would otherwise
-  // wrongly treat a genuine playlist's yt-dlp response (also shaped as
-  // {_type: 'playlist', entries: [...]}) as if it were a channel, attributing
-  // every video in it to a fake "channel" keyed by the playlist's own id.
-  // Each flat-playlist entry already carries its own real channel_id/channel
-  // (the video's true uploader), independent of who created the playlist —
-  // confirmed against real YouTube playlist responses — so no extra per-video
-  // yt-dlp call is needed for correct attribution.
-  const playlistPattern = /[?&]list=/;
-  if (playlistPattern.test(url) && Array.isArray(data.entries) && !channelPattern.test(url.trim())) {
-    const playlistTitle = data.title || 'Untitled Playlist';
-    const totalEntries = data.entries.length;
-    const entries = data.entries.slice(0, MAX_PLAYLIST_IMPORT_SIZE);
-
-    const upsertPlaylistVideo = db.prepare(`
-      INSERT INTO videos (id, title, description, channel_id, upload_date, duration, view_count, download_status, is_manually_queued, added_by_hand, is_short, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 1, 1, ?, ?)
-      ON CONFLICT(id) DO UPDATE SET
-        download_status = CASE WHEN download_status IN ('failed', 'pending') THEN 'pending' ELSE download_status END,
-        is_manually_queued = CASE WHEN download_status != 'completed' THEN 1 ELSE is_manually_queued END,
-        added_by_hand = 1,
-        is_short = excluded.is_short
-    `);
-    const checkVideoStatus = db.prepare('SELECT download_status FROM videos WHERE id = ?');
-
-    let videosQueued = 0;
-    let skippedInvalid = 0;
-    db.transaction(() => {
-    for (const entry of entries) {
-      if (!entry || !isValidMediaId(entry.id)) {
-        skippedInvalid++;
-        continue;
-      }
-
-      const entryChannelId = validChannelId(entry.channel_id) ?? validChannelId(entry.uploader_id) ?? 'unknown-channel';
-      const entryChannelTitle = entry.channel || entry.uploader || 'Unknown Channel';
-      ensureChannelExists(db, entryChannelId, entryChannelTitle);
-
-      const entryUrl = entry.webpage_url || entry.url || '';
-      const isShortFlag = (entryUrl.includes('/shorts/') || (typeof entry.duration === 'number' && entry.duration > 0 && entry.duration <= 60)) ? 1 : 0;
-      // Flat-playlist entries carry `timestamp` (unix epoch seconds) rather than
-      // the `upload_date` (YYYYMMDD string) field full single-video/channel dumps
-      // have — convert when present so this stays comparable with every other
-      // upload_date value already stored (e.g. the channel date_after filter
-      // elsewhere in this file does a plain string comparison against this
-      // format). In practice flat-playlist entries typically don't carry
-      // `timestamp` either, so this commonly yields null — best-effort only.
-      const uploadDate = entry.timestamp
-        ? new Date(entry.timestamp * 1000).toISOString().slice(0, 10).replace(/-/g, '')
-        : null;
-
-      // A manual import re-queues a video a retention pass pruned (rule 5).
-      unpruneManuallyAddedVideo(db, entry.id);
-
-      const priorStatus = checkVideoStatus.get(entry.id) as { download_status: string } | undefined;
-
-      upsertPlaylistVideo.run(
-        entry.id,
-        entry.title || `Video ${entry.id}`,
-        entry.description || '',
-        entryChannelId,
-        uploadDate,
-        entry.duration || null,
-        entry.view_count || null,
-        isShortFlag,
-        Date.now()
-      );
-
-      if (!priorStatus || priorStatus.download_status !== 'completed') videosQueued++;
+  // Only ingest shorts tab if download_shorts is not 0
+  if (options.download_shorts !== 0) {
+    try {
+      const shortsRes = await ingestUrl(`${baseUrl}/shorts`, options);
+      shortsCount = shortsRes.count;
+    } catch (e: any) {
+      const msg = e?.message || String(e);
+      console.warn(`Could not ingest shorts for channel ${baseUrl}:`, e);
+      addLog(`Shorts ingestion failed for channel ${baseUrl}: ${msg}`);
     }
-    })();
-
-    if (skippedInvalid > 0) addLog(`Playlist "${playlistTitle}": skipped ${skippedInvalid} entry(ies) without a valid video id.`);
-
-    // Trigger queue processing unconditionally, same as single-video ingestion —
-    // this is a deliberate, manual, one-time import, not a passive subscription.
-    videoImportDeps.startWorker();
-
-    const truncationNote = totalEntries > MAX_PLAYLIST_IMPORT_SIZE
-      ? ` Playlist has ${totalEntries} entries — only the first ${MAX_PLAYLIST_IMPORT_SIZE} were processed.`
-      : '';
-
-    return {
-      success: true,
-      message: `Playlist "${playlistTitle}" imported. ${videosQueued} video(s) added to the download queue.${truncationNote}`,
-      count: videosQueued
-    };
   }
+  
+  // Live recordings only when asked for: here, else in the channel's saved options.
+  const savedLives = metadata.channelId
+    ? (db.prepare('SELECT download_lives FROM channels WHERE id = ?').get(metadata.channelId) as { download_lives: number | null } | undefined)?.download_lives
+    : 0;
+  const withLives = (options.download_lives ?? savedLives) === 1;
+  const livesCount = withLives ? await ingestLivesTab(baseUrl, options, metadata.channelId ?? baseUrl) : 0;
 
-  // Case A: It's a playlist or channel (contains _type: "playlist" or entries array)
-  if (data._type === 'playlist' || Array.isArray(data.entries)) {
-    const channelId = validChannelId(data.channel_id) ?? validChannelId(data.id) ?? 'unknown-channel';
-    const channelTitle = data.channel || data.title || 'Unknown Channel';
-    const channelDesc = data.description || '';
+  const synced = [
+    ...(options.download_videos !== 0 ? ['Videos'] : []),
+    ...(options.download_shorts !== 0 ? ['Shorts'] : []),
+    ...(withLives ? ['Live recordings'] : []),
+  ];
+  const msg = synced.length > 0
+    ? `Channel synchronized (${synced.join(', ')}).`
+    : 'Channel registered (no content selected for sync).';
+
+  return {
+    success: true,
+    message: msg,
+    count: videosCount + shortsCount + livesCount,
+    ...(metadata.savePathKept ? { savePathKept: true } : {}),
+  };
+}
+
+/** Queues the videos of an ordinary playlist, each under its own channel. */
+function ingestPlaylist(db: ReturnType<typeof getDb>, data: any): IngestResult {
+  const playlistTitle = data.title || 'Untitled Playlist';
+  const totalEntries = data.entries.length;
+  const entries = data.entries.slice(0, MAX_PLAYLIST_IMPORT_SIZE);
+
+  const upsertPlaylistVideo = db.prepare(`
+    INSERT INTO videos (id, title, description, channel_id, upload_date, duration, view_count, download_status, is_manually_queued, added_by_hand, is_short, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', 1, 1, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      download_status = CASE WHEN download_status IN ('failed', 'pending') THEN 'pending' ELSE download_status END,
+      is_manually_queued = CASE WHEN download_status != 'completed' THEN 1 ELSE is_manually_queued END,
+      added_by_hand = 1,
+      is_short = excluded.is_short
+  `);
+  const checkVideoStatus = db.prepare('SELECT download_status FROM videos WHERE id = ?');
+
+  let videosQueued = 0;
+  let skippedInvalid = 0;
+  db.transaction(() => {
+  for (const entry of entries) {
+    if (!entry || !isValidMediaId(entry.id)) {
+      skippedInvalid++;
+      continue;
+    }
+
+    const entryChannelId = validChannelId(entry.channel_id) ?? validChannelId(entry.uploader_id) ?? 'unknown-channel';
+    const entryChannelTitle = entry.channel || entry.uploader || 'Unknown Channel';
+    ensureChannelExists(db, entryChannelId, entryChannelTitle);
+
+    const entryUrl = entry.webpage_url || entry.url || '';
+    const isShortFlag = (entryUrl.includes('/shorts/') || (typeof entry.duration === 'number' && entry.duration > 0 && entry.duration <= 60)) ? 1 : 0;
+    // Flat-playlist entries carry `timestamp` (unix epoch seconds) rather than
+    // the `upload_date` (YYYYMMDD string) field full single-video/channel dumps
+    // have — convert when present so this stays comparable with every other
+    // upload_date value already stored (e.g. the channel date_after filter
+    // elsewhere in this file does a plain string comparison against this
+    // format). In practice flat-playlist entries typically don't carry
+    // `timestamp` either, so this commonly yields null — best-effort only.
+    const uploadDate = entry.timestamp
+      ? new Date(entry.timestamp * 1000).toISOString().slice(0, 10).replace(/-/g, '')
+      : null;
+
+    // A manual import re-queues a video a retention pass pruned (rule 5).
+    unpruneManuallyAddedVideo(db, entry.id);
+
+    const priorStatus = checkVideoStatus.get(entry.id) as { download_status: string } | undefined;
+
+    upsertPlaylistVideo.run(
+      entry.id,
+      entry.title || `Video ${entry.id}`,
+      entry.description || '',
+      entryChannelId,
+      uploadDate,
+      entry.duration || null,
+      entry.view_count || null,
+      isShortFlag,
+      Date.now()
+    );
+
+    if (!priorStatus || priorStatus.download_status !== 'completed') videosQueued++;
+  }
+  })();
+
+  if (skippedInvalid > 0) addLog(`Playlist "${playlistTitle}": skipped ${skippedInvalid} entry(ies) without a valid video id.`);
+
+  // Trigger queue processing unconditionally, same as single-video ingestion —
+  // this is a deliberate, manual, one-time import, not a passive subscription.
+  videoImportDeps.startWorker();
+
+  const truncationNote = totalEntries > MAX_PLAYLIST_IMPORT_SIZE
+    ? ` Playlist has ${totalEntries} entries — only the first ${MAX_PLAYLIST_IMPORT_SIZE} were processed.`
+    : '';
+
+  return {
+    success: true,
+    message: `Playlist "${playlistTitle}" imported. ${videosQueued} video(s) added to the download queue.${truncationNote}`,
+    count: videosQueued
+  };
+}
+
+/** The avatar and banner among a channel listing's thumbnails. */
+function channelImages(data: any): { avatarUrl: string | null; bannerUrl: string | null } {
+  let avatarUrl: string | null = null;
+  let bannerUrl: string | null = null;
+
+  if (data.thumbnails && Array.isArray(data.thumbnails)) {
+    const avatarObj = data.thumbnails.find((t: any) => t.id === 'avatar_uncropped' || (t.id && String(t.id).includes('avatar')));
+    const bannerObj = data.thumbnails.find((t: any) => t.id === 'banner_uncropped' || (t.id && String(t.id).includes('banner')));
     
-    let avatarUrl = null;
-    let bannerUrl = null;
-
-    if (data.thumbnails && Array.isArray(data.thumbnails)) {
-      const avatarObj = data.thumbnails.find((t: any) => t.id === 'avatar_uncropped' || (t.id && String(t.id).includes('avatar')));
-      const bannerObj = data.thumbnails.find((t: any) => t.id === 'banner_uncropped' || (t.id && String(t.id).includes('banner')));
-      
-      if (avatarObj) {
-        avatarUrl = avatarObj.url;
-      }
-      if (bannerObj) {
-        bannerUrl = bannerObj.url;
-      }
-
-      if (!avatarUrl) {
-        const squareThumb = data.thumbnails.find((t: any) => t.width && t.height && t.width === t.height);
-        if (squareThumb) {
-          avatarUrl = squareThumb.url;
-        }
-      }
-
-      if (!avatarUrl && data.thumbnails.length > 0) {
-        const nonBannerThumbs = data.thumbnails.filter((t: any) => !(t.id && String(t.id).includes('banner')) && !(t.width && t.width > 500 && t.height && t.height < 300));
-        if (nonBannerThumbs.length > 0) {
-          avatarUrl = nonBannerThumbs[nonBannerThumbs.length - 1].url;
-        } else {
-          avatarUrl = data.thumbnails[data.thumbnails.length - 1].url;
-        }
-      }
+    if (avatarObj) {
+      avatarUrl = avatarObj.url;
+    }
+    if (bannerObj) {
+      bannerUrl = bannerObj.url;
     }
 
     if (!avatarUrl) {
-      avatarUrl = data.thumbnail || null;
-    }
-
-    // Check if channel already exists
-    const existingChannel = db.prepare('SELECT download_videos, download_shorts, download_lives, date_after, custom_save_path FROM channels WHERE id = ?').get(channelId) as {
-      download_videos: number;
-      download_shorts: number;
-      download_lives: number;
-      date_after: string | null;
-      custom_save_path: string | null;
-    } | undefined;
-
-    const initialSyncStatus = options.sync_status || 'paused';
-    const initialVisibility = options.visibility || 'public';
-    const dlVideos = options.download_videos !== undefined ? options.download_videos : 1;
-    const dlShorts = options.download_shorts !== undefined ? options.download_shorts : 0;
-    const dlLives = options.download_lives !== undefined ? options.download_lives : 0;
-    const dateAfter = options.date_after !== undefined ? normalizeDateAfter(options.date_after) : null;
-    const customSavePath = options.custom_save_path !== undefined ? options.custom_save_path : null;
-
-    const { savePathKept } = upsertIngestedChannel(db, {
-      id: channelId, title: channelTitle, description: channelDesc, avatarUrl, bannerUrl,
-      syncStatus: initialSyncStatus, visibility: initialVisibility, downloadVideos: dlVideos, downloadShorts: dlShorts,
-      downloadLives: dlLives, dateAfter, customSavePath,
-    }, options);
-
-    if (options.channelMetadataOnly) {
-      return { 
-        success: true, 
-        message: `Channel metadata for "${channelTitle}" has been updated.`, 
-        count: 0,
-        channelId,
-        ...(savePathKept ? { savePathKept: true } : {}),
-      };
-    }
-
-    // Resolve channel preferences
-    const channelPref = existingChannel || {
-      download_videos: dlVideos,
-      download_shorts: dlShorts,
-      download_lives: dlLives,
-      date_after: dateAfter
-    };
-
-    // Collect all nested leaf video entries recursively and tag their type
-    const videoEntries: any[] = [];
-    const seenIds = new Set<string>();
-    function collectEntries(item: any, currentType: 'video' | 'short' | 'live' = 'video') {
-      if (!item) return;
-      let nextType = currentType;
-
-      // Only a tab's own title names its type ("Channel - Live"): a video may
-      // well be called "Concert - Live".
-      const tabTitle = Array.isArray(item.entries) && typeof item.title === 'string' ? item.title.toLowerCase() : '';
-      if (tabTitle.endsWith('- live') || item.webpage_url?.includes('/streams')) {
-        nextType = 'live';
-      } else if (tabTitle.endsWith('- shorts') || item.webpage_url?.includes('/shorts')) {
-        nextType = 'short';
-      } else if (tabTitle.endsWith('- videos') || item.webpage_url?.includes('/videos')) {
-        nextType = 'video';
-      }
-
-      if (item._type === 'playlist' || Array.isArray(item.entries)) {
-        for (const entry of item.entries) {
-          collectEntries(entry, nextType);
-        }
-      } else if (item.id && (item._type === 'url' || item._type === 'url_transparent' || !item._type)) {
-        if (!seenIds.has(item.id)) {
-          seenIds.add(item.id);
-          item.contentType = nextType;
-          videoEntries.push(item);
-        }
+      const squareThumb = data.thumbnails.find((t: any) => t.width && t.height && t.width === t.height);
+      if (squareThumb) {
+        avatarUrl = squareThumb.url;
       }
     }
-    collectEntries(data);
 
-    // Insert new entries and update metadata for existing ones
-    // A listing never erases what is known (flat entries have no description,
-    // often no title, views or date), and an unchanged row is not written at all
-    // (no FTS trigger churn on every re-sync). @listedTitle is the listed
-    // title itself (null when the listing has none).
-    const upsertVideo = db.prepare(`
-      INSERT INTO videos (id, title, description, channel_id, upload_date, duration, view_count, download_status, is_short, was_live, created_at)
-      VALUES (@id, @title, @description, @channelId, @uploadDate, @duration, @viewCount, 'pending', @isShort, @wasLive, @createdAt)
-      ON CONFLICT(id) DO UPDATE SET
-        title = COALESCE(@listedTitle, title),
-        description = COALESCE(NULLIF(excluded.description, ''), description),
-        view_count = COALESCE(excluded.view_count, view_count),
-        duration = COALESCE(excluded.duration, duration),
-        upload_date = COALESCE(excluded.upload_date, upload_date)
-      WHERE COALESCE(@listedTitle, videos.title) IS NOT videos.title
-        OR COALESCE(NULLIF(excluded.description, ''), videos.description) IS NOT videos.description
-        OR COALESCE(excluded.view_count, videos.view_count) IS NOT videos.view_count
-        OR COALESCE(excluded.duration, videos.duration) IS NOT videos.duration
-        OR COALESCE(excluded.upload_date, videos.upload_date) IS NOT videos.upload_date
-    `);
-
-    const checkExists = db.prepare('SELECT 1 FROM videos WHERE id = ?');
-    // A video a retention pass removed stays out of the archive until an admin
-    // adds it by hand (rule 4): a listing never re-queues it.
-    const isPrunedVideo = db.prepare('SELECT 1 FROM pruned_videos WHERE video_id = ?');
-
-    // "Keep the last N": the tab lists the newest first, so whatever comes after
-    // the Nth entry is never queued (it would be downloaded, then deleted), and
-    // what an earlier listing queued beyond it leaves the queue. Each tab is
-    // listed on its own, so videos, shorts and live recordings count apart here.
-    const keepLast = readRetentionSettings(db, channelId)?.keepLast ?? null;
-    const listedByType = new Map<string, number>();
-    const isDroppable = db.prepare(`
-      SELECT 1 FROM videos v
-      WHERE v.id = ? AND v.download_status IN ('pending', 'failed') AND NOT ${chosenByHandSql('v')}
-    `);
-    const deleteVideoRow = db.prepare('DELETE FROM videos WHERE id = ?');
-
-    let skippedInvalid = 0;
-    let skippedPruned = 0;
-    let skippedBeyondLimit = 0;
-    // One transaction for the whole listing (thousands of rows): one commit, not one per row.
-    db.transaction(() => {
-    for (const entry of videoEntries) {
-      if (entry.id === channelId) continue;
-      if (!isValidMediaId(entry.id)) {
-        skippedInvalid++;
-        continue;
-      }
-
-      // Filter by content type
-      if (entry.contentType === 'live' && channelPref.download_lives !== 1) continue;
-      if (entry.contentType === 'short' && channelPref.download_shorts === 0) continue;
-      if (entry.contentType === 'video' && channelPref.download_videos === 0) continue;
-
-      // On air or announced (a stream, a premiere): nothing complete to download
-      // yet. A later sync lists it again once it is over.
-      if (entry.live_status === 'is_live' || entry.live_status === 'is_upcoming') continue;
-
-      // Filter by upload date
-      const uploadDate = entry.upload_date || null;
-      if (channelPref.date_after && uploadDate && uploadDate < channelPref.date_after) {
-        continue;
-      }
-
-      const position = (listedByType.get(entry.contentType) ?? 0) + 1;
-      listedByType.set(entry.contentType, position);
-
-      // Pruned by retention: skipped, never re-queued by a listing.
-      if (isPrunedVideo.get(entry.id)) {
-        skippedPruned++;
-        continue;
-      }
-
-      if (keepLast !== null && position > keepLast) {
-        if (isDroppable.get(entry.id)) {
-          cleanupPartialFiles(entry.id, channelId); // needs the row to find them
-          deleteVideoRow.run(entry.id);
-        }
-        if (!checkExists.get(entry.id)) {
-          skippedBeyondLimit++;
-          continue;
-        }
-      }
-
-      const duration = entry.duration || null;
-      const viewCount = entry.view_count || null;
-      const isShortFlag = entry.contentType === 'short' ? 1 : 0;
-      
-      // Check if this is a genuinely new video before upserting
-      const exists = checkExists.get(entry.id);
-      
-      upsertVideo.run({
-        id: entry.id,
-        title: entry.title || `Video ${entry.id}`,
-        description: typeof entry.description === 'string' ? entry.description : null,
-        channelId,
-        uploadDate,
-        duration,
-        viewCount,
-        isShort: isShortFlag,
-        wasLive: entry.contentType === 'live' ? 1 : 0,
-        createdAt: Date.now(),
-        listedTitle: typeof entry.title === 'string' && entry.title ? entry.title : null,
-      });
-
-      if (!exists) {
-        videosAdded++;
+    if (!avatarUrl && data.thumbnails.length > 0) {
+      const nonBannerThumbs = data.thumbnails.filter((t: any) => !(t.id && String(t.id).includes('banner')) && !(t.width && t.width > 500 && t.height && t.height < 300));
+      if (nonBannerThumbs.length > 0) {
+        avatarUrl = nonBannerThumbs[nonBannerThumbs.length - 1].url;
+      } else {
+        avatarUrl = data.thumbnails[data.thumbnails.length - 1].url;
       }
     }
-    })();
+  }
 
-    if (skippedInvalid > 0) addLog(`Channel "${channelTitle}": skipped ${skippedInvalid} listing entry(ies) without a valid video id.`);
-    if (skippedBeyondLimit > 0) addLog(`Channel "${channelTitle}": left out ${skippedBeyondLimit} video(s) older than the last ${keepLast} (retention).`);
-    if (skippedPruned > 0) addLog(`Channel "${channelTitle}": kept ${skippedPruned} retention-pruned video(s) out of the queue.`);
+  if (!avatarUrl) {
+    avatarUrl = data.thumbnail || null;
+  }
+  return { avatarUrl, bannerUrl };
+}
 
-    // Only trigger queue processing if the channel is already set to 'downloading'
-    const channelState = db.prepare('SELECT sync_status FROM channels WHERE id = ?').get(channelId) as { sync_status: string } | undefined;
-    if (channelState?.sync_status === 'downloading') {
-      videoImportDeps.startWorker();
+/** The videos of a channel listing (nested tabs included), each tagged with its `contentType`. */
+function collectVideoEntries(data: any): any[] {
+  const videoEntries: any[] = [];
+  const seenIds = new Set<string>();
+  function collectEntries(item: any, currentType: 'video' | 'short' | 'live' = 'video') {
+    if (!item) return;
+    let nextType = currentType;
+
+    // Only a tab's own title names its type ("Channel - Live"): a video may
+    // well be called "Concert - Live".
+    const tabTitle = Array.isArray(item.entries) && typeof item.title === 'string' ? item.title.toLowerCase() : '';
+    if (tabTitle.endsWith('- live') || item.webpage_url?.includes('/streams')) {
+      nextType = 'live';
+    } else if (tabTitle.endsWith('- shorts') || item.webpage_url?.includes('/shorts')) {
+      nextType = 'short';
+    } else if (tabTitle.endsWith('- videos') || item.webpage_url?.includes('/videos')) {
+      nextType = 'video';
     }
 
-    // A retention pass right after this channel's listing. It checks its own
-    // limits and never runs during a library tidy. Dynamic import: retention
-    // imports this module, so a static one would be a cycle.
-    import('./retention')
-      .then((m) => m.runRetentionPassForChannel(channelId))
-      .catch((err) => console.error(`Retention pass failed for channel ${channelId}:`, err));
+    if (item._type === 'playlist' || Array.isArray(item.entries)) {
+      for (const entry of item.entries) {
+        collectEntries(entry, nextType);
+      }
+    } else if (item.id && (item._type === 'url' || item._type === 'url_transparent' || !item._type)) {
+      if (!seenIds.has(item.id)) {
+        seenIds.add(item.id);
+        item.contentType = nextType;
+        videoEntries.push(item);
+      }
+    }
+  }
+  collectEntries(data);
+  return videoEntries;
+}
 
-    // Automatically synchronize playlists for this channel in the background
-    videoImportDeps.syncPlaylists(channelId).catch(err => {
-      console.error(`Error during automatic playlists sync for channel ${channelId}:`, err);
-    });
+/** Registers or updates a channel from a listing, and queues its new videos. */
+function ingestChannelListing(db: ReturnType<typeof getDb>, data: any, options: IngestOptions): IngestResult {
+  const channelId = validChannelId(data.channel_id) ?? validChannelId(data.id) ?? 'unknown-channel';
+  const channelTitle = data.channel || data.title || 'Unknown Channel';
+  const channelDesc = data.description || '';
+  
+  const { avatarUrl, bannerUrl } = channelImages(data);
 
-    const syncNote = channelState?.sync_status === 'downloading' 
-      ? `${videosAdded} new videos added to the download queue.`
-      : `${videosAdded} new videos cataloged. Enable channel synchronization to start downloading.`;
+  // Check if channel already exists
+  const existingChannel = db.prepare('SELECT download_videos, download_shorts, download_lives, date_after, custom_save_path FROM channels WHERE id = ?').get(channelId) as {
+    download_videos: number;
+    download_shorts: number;
+    download_lives: number;
+    date_after: string | null;
+    custom_save_path: string | null;
+  } | undefined;
 
+  const initialSyncStatus = options.sync_status || 'paused';
+  const initialVisibility = options.visibility || 'public';
+  const dlVideos = options.download_videos !== undefined ? options.download_videos : 1;
+  const dlShorts = options.download_shorts !== undefined ? options.download_shorts : 0;
+  const dlLives = options.download_lives !== undefined ? options.download_lives : 0;
+  const dateAfter = options.date_after !== undefined ? normalizeDateAfter(options.date_after) : null;
+  const customSavePath = options.custom_save_path !== undefined ? options.custom_save_path : null;
+
+  const { savePathKept } = upsertIngestedChannel(db, {
+    id: channelId, title: channelTitle, description: channelDesc, avatarUrl, bannerUrl,
+    syncStatus: initialSyncStatus, visibility: initialVisibility, downloadVideos: dlVideos, downloadShorts: dlShorts,
+    downloadLives: dlLives, dateAfter, customSavePath,
+  }, options);
+
+  if (options.channelMetadataOnly) {
     return { 
       success: true, 
-      message: `Channel/playlist "${channelTitle}" has been imported. ${syncNote}`, 
-      count: videosAdded,
+      message: `Channel metadata for "${channelTitle}" has been updated.`, 
+      count: 0,
+      channelId,
       ...(savePathKept ? { savePathKept: true } : {}),
     };
-  } 
-  
-  // Case B: It's a single video
+  }
+
+  // Resolve channel preferences
+  const channelPref = existingChannel || {
+    download_videos: dlVideos,
+    download_shorts: dlShorts,
+    download_lives: dlLives,
+    date_after: dateAfter
+  };
+
+  const videoEntries = collectVideoEntries(data);
+  let videosAdded = 0;
+
+  // Insert new entries and update metadata for existing ones
+  // A listing never erases what is known (flat entries have no description,
+  // often no title, views or date), and an unchanged row is not written at all
+  // (no FTS trigger churn on every re-sync). @listedTitle is the listed
+  // title itself (null when the listing has none).
+  const upsertVideo = db.prepare(`
+    INSERT INTO videos (id, title, description, channel_id, upload_date, duration, view_count, download_status, is_short, was_live, created_at)
+    VALUES (@id, @title, @description, @channelId, @uploadDate, @duration, @viewCount, 'pending', @isShort, @wasLive, @createdAt)
+    ON CONFLICT(id) DO UPDATE SET
+      title = COALESCE(@listedTitle, title),
+      description = COALESCE(NULLIF(excluded.description, ''), description),
+      view_count = COALESCE(excluded.view_count, view_count),
+      duration = COALESCE(excluded.duration, duration),
+      upload_date = COALESCE(excluded.upload_date, upload_date)
+    WHERE COALESCE(@listedTitle, videos.title) IS NOT videos.title
+      OR COALESCE(NULLIF(excluded.description, ''), videos.description) IS NOT videos.description
+      OR COALESCE(excluded.view_count, videos.view_count) IS NOT videos.view_count
+      OR COALESCE(excluded.duration, videos.duration) IS NOT videos.duration
+      OR COALESCE(excluded.upload_date, videos.upload_date) IS NOT videos.upload_date
+  `);
+
+  const checkExists = db.prepare('SELECT 1 FROM videos WHERE id = ?');
+  // A video a retention pass removed stays out of the archive until an admin
+  // adds it by hand (rule 4): a listing never re-queues it.
+  const isPrunedVideo = db.prepare('SELECT 1 FROM pruned_videos WHERE video_id = ?');
+
+  // "Keep the last N": the tab lists the newest first, so whatever comes after
+  // the Nth entry is never queued (it would be downloaded, then deleted), and
+  // what an earlier listing queued beyond it leaves the queue. Each tab is
+  // listed on its own, so videos, shorts and live recordings count apart here.
+  const keepLast = readRetentionSettings(db, channelId)?.keepLast ?? null;
+  const listedByType = new Map<string, number>();
+  const isDroppable = db.prepare(`
+    SELECT 1 FROM videos v
+    WHERE v.id = ? AND v.download_status IN ('pending', 'failed') AND NOT ${chosenByHandSql('v')}
+  `);
+  const deleteVideoRow = db.prepare('DELETE FROM videos WHERE id = ?');
+
+  let skippedInvalid = 0;
+  let skippedPruned = 0;
+  let skippedBeyondLimit = 0;
+  // One transaction for the whole listing (thousands of rows): one commit, not one per row.
+  db.transaction(() => {
+  for (const entry of videoEntries) {
+    if (entry.id === channelId) continue;
+    if (!isValidMediaId(entry.id)) {
+      skippedInvalid++;
+      continue;
+    }
+
+    // Filter by content type
+    if (entry.contentType === 'live' && channelPref.download_lives !== 1) continue;
+    if (entry.contentType === 'short' && channelPref.download_shorts === 0) continue;
+    if (entry.contentType === 'video' && channelPref.download_videos === 0) continue;
+
+    // On air or announced (a stream, a premiere): nothing complete to download
+    // yet. A later sync lists it again once it is over.
+    if (entry.live_status === 'is_live' || entry.live_status === 'is_upcoming') continue;
+
+    // Filter by upload date
+    const uploadDate = entry.upload_date || null;
+    if (channelPref.date_after && uploadDate && uploadDate < channelPref.date_after) {
+      continue;
+    }
+
+    const position = (listedByType.get(entry.contentType) ?? 0) + 1;
+    listedByType.set(entry.contentType, position);
+
+    // Pruned by retention: skipped, never re-queued by a listing.
+    if (isPrunedVideo.get(entry.id)) {
+      skippedPruned++;
+      continue;
+    }
+
+    if (keepLast !== null && position > keepLast) {
+      if (isDroppable.get(entry.id)) {
+        cleanupPartialFiles(entry.id, channelId); // needs the row to find them
+        deleteVideoRow.run(entry.id);
+      }
+      if (!checkExists.get(entry.id)) {
+        skippedBeyondLimit++;
+        continue;
+      }
+    }
+
+    const duration = entry.duration || null;
+    const viewCount = entry.view_count || null;
+    const isShortFlag = entry.contentType === 'short' ? 1 : 0;
+    
+    // Check if this is a genuinely new video before upserting
+    const exists = checkExists.get(entry.id);
+    
+    upsertVideo.run({
+      id: entry.id,
+      title: entry.title || `Video ${entry.id}`,
+      description: typeof entry.description === 'string' ? entry.description : null,
+      channelId,
+      uploadDate,
+      duration,
+      viewCount,
+      isShort: isShortFlag,
+      wasLive: entry.contentType === 'live' ? 1 : 0,
+      createdAt: Date.now(),
+      listedTitle: typeof entry.title === 'string' && entry.title ? entry.title : null,
+    });
+
+    if (!exists) {
+      videosAdded++;
+    }
+  }
+  })();
+
+  if (skippedInvalid > 0) addLog(`Channel "${channelTitle}": skipped ${skippedInvalid} listing entry(ies) without a valid video id.`);
+  if (skippedBeyondLimit > 0) addLog(`Channel "${channelTitle}": left out ${skippedBeyondLimit} video(s) older than the last ${keepLast} (retention).`);
+  if (skippedPruned > 0) addLog(`Channel "${channelTitle}": kept ${skippedPruned} retention-pruned video(s) out of the queue.`);
+
+  // Only trigger queue processing if the channel is already set to 'downloading'
+  const channelState = db.prepare('SELECT sync_status FROM channels WHERE id = ?').get(channelId) as { sync_status: string } | undefined;
+  if (channelState?.sync_status === 'downloading') {
+    videoImportDeps.startWorker();
+  }
+
+  // A retention pass right after this channel's listing. It checks its own
+  // limits and never runs during a library tidy.
+  import('./retention')
+    .then((m) => m.runRetentionPassForChannel(channelId))
+    .catch((err) => console.error(`Retention pass failed for channel ${channelId}:`, err));
+
+  // Automatically synchronize playlists for this channel in the background
+  videoImportDeps.syncPlaylists(channelId).catch(err => {
+    console.error(`Error during automatic playlists sync for channel ${channelId}:`, err);
+  });
+
+  const syncNote = channelState?.sync_status === 'downloading' 
+    ? `${videosAdded} new videos added to the download queue.`
+    : `${videosAdded} new videos cataloged. Enable channel synchronization to start downloading.`;
+
+  return { 
+    success: true, 
+    message: `Channel/playlist "${channelTitle}" has been imported. ${syncNote}`, 
+    count: videosAdded,
+    ...(savePathKept ? { savePathKept: true } : {}),
+  };
+}
+
+/** Queues one video. */
+function ingestSingleVideo(db: ReturnType<typeof getDb>, url: string, data: any): IngestResult {
   const videoId = data.id;
   if (!isValidMediaId(videoId)) {
     addLog(`Ingest of ${url} skipped: yt-dlp returned no valid video id.`);
@@ -786,4 +755,71 @@ export async function ingestUrl(
   } else {
     return { success: true, message: `Video "${data.title}" has been re-added to the download queue.`, count: 1 };
   }
+}
+
+/**
+ * Asks yt-dlp what is behind an address (a channel, one of its tabs, a
+ * playlist or a video) and adds it to the database.
+ */
+export async function ingestUrl(url: string, options: IngestOptions = {}): Promise<IngestResult> {
+  const db = getDb();
+  const isChannelUrl = CHANNEL_URL_RE.test(url.trim());
+
+  // A base channel URL is split into one call per tab, to retrieve everything.
+  if (isChannelUrl && !options.channelMetadataOnly) {
+    const baseUrl = url.trim().replace(/\/$/, '');
+    return options.background
+      ? followChannelInBackground(db, baseUrl, options)
+      : ingestChannelTabs(db, baseUrl, options);
+  }
+
+  console.log(`Ingesting URL: ${url}`);
+
+  // Run with dump-json to inspect what we are dealing with.
+  // We use --flat-playlist to get entries quickly.
+  const args = ['--dump-single-json', '--flat-playlist'];
+  if (options.channelMetadataOnly) {
+    args.push('--playlist-end', '1');
+  }
+  // '--' ends option parsing: the URL can never be read as a yt-dlp option.
+  args.push('--', url);
+  
+  let stdout = '';
+  let stderr = '';
+  let status: number | null = null;
+  try {
+    const child = await videoImportDeps.runYtdl(args, options.channelMetadataOnly ? CHANNEL_METADATA_TIMEOUT_MS : undefined);
+    stdout = child.stdout;
+    stderr = child.stderr;
+    status = child.status;
+  } catch (err: any) {
+    return { success: false, message: `yt-dlp execution error: ${err.message || err}`, count: 0 };
+  }
+
+  if (status !== 0) {
+    const error = stderr || 'Unknown error';
+    return { success: false, message: `yt-dlp metadata fetch failed: ${error}`, count: 0 };
+  }
+
+  let data: any;
+  try {
+    data = JSON.parse(stdout);
+  } catch (err) {
+    return { success: false, message: 'Failed to parse JSON output from yt-dlp', count: 0 };
+  }
+
+  // Playlist detection — must run BEFORE the channel case below, which would otherwise
+  // wrongly treat a genuine playlist's yt-dlp response (also shaped as
+  // {_type: 'playlist', entries: [...]}) as if it were a channel, attributing
+  // every video in it to a fake "channel" keyed by the playlist's own id.
+  // Each flat-playlist entry already carries its own real channel_id/channel
+  // (the video's true uploader), independent of who created the playlist —
+  // confirmed against real YouTube playlist responses — so no extra per-video
+  // yt-dlp call is needed for correct attribution.
+  if (/[?&]list=/.test(url) && Array.isArray(data.entries) && !isChannelUrl) return ingestPlaylist(db, data);
+
+  // A channel or one of its tabs.
+  if (data._type === 'playlist' || Array.isArray(data.entries)) return ingestChannelListing(db, data, options);
+
+  return ingestSingleVideo(db, url, data);
 }

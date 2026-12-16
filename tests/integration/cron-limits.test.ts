@@ -4,7 +4,8 @@ import { cronScheduleProblem, MIN_CRON_INTERVAL_MS } from '../../server/utils/va
 import musicPost from '../../server/api/admin/music/schedule.post';
 import videoPost from '../../server/api/admin/downloader/schedule.post';
 import podcastPost from '../../server/api/admin/podcasts/schedule.post';
-import * as downloader from '../../server/utils/downloader';
+import { initScheduler, stopScheduler } from '../../server/utils/videoSync';
+import { getActiveCronJob } from '../../server/utils/downloadState';
 import * as musicDownloader from '../../server/utils/musicDownloader';
 import * as podcastDownloader from '../../server/utils/podcastDownloader';
 import { createTestDb, insertSetting, insertUser, insertSession, mockEvent, sessionCookie } from '../helpers/testDb';
@@ -19,7 +20,7 @@ beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
 });
 afterEach(() => {
-  downloader.stopScheduler();
+  stopScheduler();
   musicDownloader.stopMusicScheduler();
   podcastDownloader.stopPodcastScheduler();
   vi.restoreAllMocks();
@@ -58,7 +59,7 @@ describe('the schedule routes use the rule', () => {
 
 describe('stored schedules at startup', () => {
   it.each([
-    ['video', 'sync_cron_enabled', 'sync_cron_schedule', () => downloader.initScheduler(), () => downloader.getActiveCronJob()],
+    ['video', 'sync_cron_enabled', 'sync_cron_schedule', () => initScheduler(), () => getActiveCronJob()],
     ['music', 'music_sync_cron_enabled', 'music_sync_cron_schedule', () => musicDownloader.initMusicScheduler(), () => musicDownloader.getActiveMusicCronJob()],
     ['podcasts', 'podcast_sync_cron_enabled', 'podcast_sync_cron_schedule', () => podcastDownloader.initPodcastScheduler(), () => podcastDownloader.getActivePodcastCronJob()],
   ])('%s: a too-frequent stored schedule is disabled with a log line', (_n, enabledKey, scheduleKey, init: any, active: any) => {
@@ -72,7 +73,7 @@ describe('stored schedules at startup', () => {
   });
 
   it.each([
-    ['video', 'sync_cron_enabled', 'sync_cron_schedule', () => downloader.initScheduler(), () => downloader.getActiveCronJob()],
+    ['video', 'sync_cron_enabled', 'sync_cron_schedule', () => initScheduler(), () => getActiveCronJob()],
     ['music', 'music_sync_cron_enabled', 'music_sync_cron_schedule', () => musicDownloader.initMusicScheduler(), () => musicDownloader.getActiveMusicCronJob()],
     ['podcasts', 'podcast_sync_cron_enabled', 'podcast_sync_cron_schedule', () => podcastDownloader.initPodcastScheduler(), () => podcastDownloader.getActivePodcastCronJob()],
   ])('%s: a valid schedule runs with overrun protection', (_n, enabledKey, scheduleKey, init: any, active: any) => {

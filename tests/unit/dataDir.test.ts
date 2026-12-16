@@ -7,7 +7,8 @@ describe('test runs never touch the real ./data folder', () => {
   it('importing the downloaders creates no data/bin folder in the working directory', async () => {
     const realBin = path.resolve(process.cwd(), 'data', 'bin');
     const before = fs.existsSync(realBin) ? fs.statSync(realBin).mtimeMs : null;
-    await import('../../server/utils/downloader');
+    await import('../../server/utils/ytdlp');
+    await import('../../server/utils/videoSync');
     // The data folder the code uses in tests is a temporary one, and the
     // yt-dlp folder is only created when yt-dlp is actually needed.
     const { getDataDir } = await import('../../server/utils/dataDir');

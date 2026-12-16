@@ -1,5 +1,5 @@
 import { defineEventHandler } from 'h3';
-import { syncChannelPlaylists } from '../../../../utils/downloader';
+import { syncChannelPlaylists } from '../../../../utils/playlistSync';
 
 export default defineEventHandler(async (event) => {
   await requireAdmin(event);

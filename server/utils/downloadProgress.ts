@@ -10,18 +10,6 @@ export function parseSizeStringToBytes(sizeVal: string, sizeUnit: string): numbe
   return val;
 }
 
-function parseETAToSeconds(etaStr: string): number | null {
-  const parts = etaStr.split(':').map(p => parseInt(p, 10));
-  if (parts.some(isNaN)) return null;
-  if (parts.length === 3) {
-    return parts[0]! * 3600 + parts[1]! * 60 + parts[2]!;
-  }
-  if (parts.length === 2) {
-    return parts[0]! * 60 + parts[1]!;
-  }
-  return null;
-}
-
 export function parseSpeedStringToBytes(speedStr: string): number | null {
   const match = speedStr.match(/^\s*([0-9.]+)\s*([a-zA-Z/]+)/);
   if (!match) return null;

@@ -1,5 +1,8 @@
 import { defineEventHandler, createError } from 'h3';
-import { ingestUrl, normalizeCustomSavePath, normalizeDateAfter, syncAllChannels } from '../../../utils/downloader';
+import { ingestUrl } from '../../../utils/channelIngest';
+import { normalizeCustomSavePath } from '../../../utils/downloadFolders';
+import { normalizeDateAfter } from '../../../utils/dateAfter';
+import { syncAllChannels } from '../../../utils/videoSync';
 import { runInBackground } from '../../../utils/background';
 import {
   readJsonObject, requiredUrl, optionalBoolean, optionalEnum, optionalString, badRequest,

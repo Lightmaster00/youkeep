@@ -1,7 +1,8 @@
 import fs from 'fs';
 import type Database from 'better-sqlite3';
 import { spawn } from 'child_process';
-import { buildSpawnEnv, getDownloadsDir } from './downloader';
+import { buildSpawnEnv } from './ytdlp';
+import { getDownloadsDir } from './downloadFolders';
 import { isContained, resolveStoredPath } from './videoPaths';
 import { isWipeInProgress } from './libraryWipe';
 import { isModuleEnabled } from './modules';

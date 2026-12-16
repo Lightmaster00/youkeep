@@ -1,5 +1,5 @@
 import { defineEventHandler } from 'h3';
-import { getDownloadsDirState } from '../../../utils/downloader';
+import { getDownloadsDirState } from '../../../utils/downloadFolders';
 
 type Counts = { downloading: number; pending: number; pausedPending: number };
 type Kind = 'video' | 'music' | 'podcasts';

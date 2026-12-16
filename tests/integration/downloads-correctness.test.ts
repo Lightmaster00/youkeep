@@ -24,9 +24,12 @@ vi.mock('child_process', async (importOriginal) => {
   };
 });
 
-import {
-  ingestUrl, videoImportDeps, recordFailedAttempt, resolveChannelBaseDir, downloadVideoFile, DateFilterSkipError, normalizeDateAfter, activeProcesses,
-} from '../../server/utils/downloader';
+import { ingestUrl, videoImportDeps } from '../../server/utils/channelIngest';
+import { recordFailedAttempt } from '../../server/utils/queueWorker';
+import { resolveChannelBaseDir } from '../../server/utils/downloadFolders';
+import { downloadVideoFile, DateFilterSkipError } from '../../server/utils/videoDownload';
+import { normalizeDateAfter } from '../../server/utils/dateAfter';
+import { activeProcesses } from '../../server/utils/downloadState';
 import { importArtistTracks, musicImportDeps, recordFailedMusicAttempt, downloadMusicTrackFile, cancelMusicDownload, getMusicDownloadsDir } from '../../server/utils/musicDownloader';
 import { resetSyncAllFlags } from '../../server/utils/concurrency';
 import { backfillMissingVideoSizes } from '../../server/utils/videoDurations';

@@ -1,6 +1,7 @@
 import { isTidyRunning } from './videoTidy';
 import { prepareChannelFilesRemoval } from './videoPaths';
-import { stopActiveDownloadsOfChannel, resolveChannelBaseDir, getDownloadsDir } from './downloader';
+import { stopActiveDownloadsOfChannel } from './downloadCancel';
+import { resolveChannelBaseDir, getDownloadsDir } from './downloadFolders';
 import { deleteMusicArtist } from './musicDownloader';
 import { deletePodcastShow } from './podcastDownloader';
 

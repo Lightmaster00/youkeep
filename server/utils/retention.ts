@@ -1,7 +1,9 @@
 import { Cron } from 'croner';
 import type Database from 'better-sqlite3';
 import { getDb } from './db';
-import { addLog, cancelDownload, getDownloadsDir, sanitizeFolderName } from './downloader';
+import { addLog } from './downloadLog';
+import { cancelDownload } from './downloadCancel';
+import { getDownloadsDir, sanitizeFolderName } from './downloadFolders';
 import { deleteVideoCompletely } from './videoDeletion';
 import { isTidyRunning } from './videoTidy';
 import { inProgressSql } from './watchProgress';

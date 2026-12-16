@@ -1,5 +1,5 @@
 import { defineEventHandler, createError } from 'h3';
-import { startChannelImport } from '../../../../utils/downloader';
+import { startChannelImport } from '../../../../utils/channelIngest';
 
 /** Runs a channel's video listing again in the background (Retry after a failed import). */
 export default defineEventHandler(async (event) => {

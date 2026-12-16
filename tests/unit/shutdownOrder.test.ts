@@ -16,12 +16,12 @@ const record = (name: string, result?: unknown) => () => {
 let shuttingDown = false;
 
 vi.mock('../../server/utils/db', () => ({ getDb: () => { throw new Error('the real database must not be used'); } }));
-vi.mock('../../server/utils/downloader', () => ({
+vi.mock('../../server/utils/downloadState', () => ({
   activeProcesses: new Map([['v1', { name: 'video-child' }]]),
   activeCommentProcesses: new Map(),
-  stopScheduler: record('stopScheduler'),
-  stopVideoWorkerNow: record('stopVideoWorkerNow'),
 }));
+vi.mock('../../server/utils/videoSync', () => ({ stopScheduler: record('stopScheduler') }));
+vi.mock('../../server/utils/queueWorker', () => ({ stopVideoWorkerNow: record('stopVideoWorkerNow') }));
 vi.mock('../../server/utils/musicDownloader', () => ({
   activeMusicProcesses: new Map(),
   stopMusicScheduler: record('stopMusicScheduler'),
@@ -42,7 +42,7 @@ vi.mock('../../server/utils/processTree', () => ({
 }));
 
 const { gracefulShutdown } = await import('../../server/utils/shutdown');
-const { activeProcesses } = await import('../../server/utils/downloader') as any;
+const { activeProcesses } = await import('../../server/utils/downloadState') as any;
 
 function fakeDb() {
   return {

@@ -3,7 +3,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import type Database from 'better-sqlite3';
-import { resetStaleDownloads } from '../../server/utils/downloader';
+import { resetStaleDownloads } from '../../server/utils/queueWorker';
 import { resetStaleMusicDownloads } from '../../server/utils/musicDownloader';
 import { resetStalePodcastDownloads } from '../../server/utils/podcastDownloader';
 import { assertInTmp, insertChannel, insertVideo, insertMusicArtist, insertMusicTrack, insertPodcastShow, insertPodcastEpisode } from '../helpers/testDb';

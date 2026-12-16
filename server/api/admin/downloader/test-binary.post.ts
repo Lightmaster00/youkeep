@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3';
 import { upstreamFailure } from '../../../utils/validation';
-import { getYtdlPath, isFfmpegAvailable, runProcessAsync, buildSpawnEnv } from '../../../utils/downloader';
+import { getYtdlPath, isFfmpegAvailable, runProcessAsync, buildSpawnEnv } from '../../../utils/ytdlp';
 import { notifyYtdlpBroken } from '../../../utils/notifications';
 
 export default defineEventHandler(async (event) => {

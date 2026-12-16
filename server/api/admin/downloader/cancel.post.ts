@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3';
 import { readJsonObject, requiredString } from '../../../utils/validation';
-import { CANCELLED_BY_ADMIN_MESSAGE } from '../../../utils/downloader';
+import { CANCELLED_BY_ADMIN_MESSAGE } from '../../../utils/downloadCancel';
 
 /**
  * Cancels a queued or running video download. The video is marked failed

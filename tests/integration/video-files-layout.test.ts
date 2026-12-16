@@ -5,7 +5,7 @@ import path from 'path';
 import Database from 'better-sqlite3';
 import deleteHandler from '../../server/api/admin/videos/[id].delete';
 import { requireAdmin } from '../../server/utils/auth';
-import { sanitizeFolderName } from '../../server/utils/downloader';
+import { sanitizeFolderName } from '../../server/utils/downloadFolders';
 import { buildVideoPaths, listSubtitleFiles, resolveStoredPath } from '../../server/utils/videoPaths';
 import { createTestDb, insertChannel, insertSession, insertUser, insertVideo, mockEvent, sessionCookie } from '../helpers/testDb';
 

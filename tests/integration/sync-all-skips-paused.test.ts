@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import Database from 'better-sqlite3';
-import { listChannelsToSync } from '../../server/utils/downloader';
+import { listChannelsToSync } from '../../server/utils/videoSync';
 import { listMusicArtistsToSync } from '../../server/utils/musicDownloader';
 import { listPodcastShowsToSync } from '../../server/utils/podcastDownloader';
 import { createTestDb, insertChannel, insertMusicArtist, insertPodcastShow } from '../helpers/testDb';

@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 // their outcome, which is what the tracking screen shows.
 const ingestCalls: { url: string; options: any }[] = [];
 let feedResults: Record<string, { success: boolean; message: string }> = {};
-vi.mock('../../server/utils/downloader', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../server/utils/downloader')>();
+vi.mock('../../server/utils/channelIngest', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../server/utils/channelIngest')>();
   return {
     ...actual,
     ingestUrl: vi.fn(async (url: string, options: any = {}) => {

@@ -5,7 +5,7 @@ import path from 'path';
 import Database from 'better-sqlite3';
 import handler from '../../server/routes/downloads/[...path]';
 import { createTestDb, insertChannel, insertVideo, mockEvent } from '../helpers/testDb';
-import { sanitizeFolderName } from '../../server/utils/downloader';
+import { sanitizeFolderName } from '../../server/utils/downloadFolders';
 import { canAccessVideo } from '../../server/utils/auth';
 import { buildVideoPaths } from '../../server/utils/videoPaths';
 

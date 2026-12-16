@@ -1,6 +1,6 @@
 import { defineEventHandler, createError } from 'h3';
 import { cancelMusicDownload } from '../../../../../utils/musicDownloader';
-import { CANCELLED_BY_ADMIN_MESSAGE } from '../../../../../utils/downloader';
+import { CANCELLED_BY_ADMIN_MESSAGE } from '../../../../../utils/downloadCancel';
 
 /**
  * Cancels a queued or running track download. Same semantics as the video

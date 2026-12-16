@@ -3,7 +3,7 @@ import net from 'net';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { runProcessAsync, DEFAULT_PROCESS_TIMEOUT_MS } from '../../server/utils/downloader';
+import { runProcessAsync, DEFAULT_PROCESS_TIMEOUT_MS } from '../../server/utils/ytdlp';
 import { killProcessTree, spawnInGroup, trackChild, killAllTrackedChildren, trackedChildCount } from '../../server/utils/processTree';
 import { startAfterUpdate } from '../../server/utils/startup';
 import { isFatalListenError, installFatalListenErrorHandler } from '../../server/utils/shutdown';

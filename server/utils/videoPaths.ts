@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import type Database from 'better-sqlite3';
-import { getDownloadsDir, sanitizeFolderName } from './downloader';
+import { getDownloadsDir, sanitizeFolderName } from './downloadFolders';
 import { getDataDir } from './dataDir';
 
 // One folder per video: <base>/<Channel>/<Title> [<id>]/<Title> [<id>].<ext>

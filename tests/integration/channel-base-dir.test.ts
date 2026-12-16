@@ -6,7 +6,7 @@ import Database from 'better-sqlite3';
 import fileRoute from '../../server/routes/downloads/[...path]';
 import deleteChannel from '../../server/api/admin/channels/[id].delete';
 import deleteVideo from '../../server/api/admin/videos/[id].delete';
-import { resolveChannelBaseDir, sanitizeFolderName } from '../../server/utils/downloader';
+import { resolveChannelBaseDir, sanitizeFolderName } from '../../server/utils/downloadFolders';
 import { canAccessVideo } from '../../server/utils/auth';
 import { buildVideoPaths, channelBaseDirs, channelWriteBaseDir, listSubtitleFiles, resolveStoredPath } from '../../server/utils/videoPaths';
 import { planTidy } from '../../server/utils/videoTidy';

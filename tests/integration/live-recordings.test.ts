@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Database from 'better-sqlite3';
 import optionsHandler from '../../server/api/admin/channels/[id]/options.put';
-import { ingestUrl, videoImportDeps } from '../../server/utils/downloader';
+import { ingestUrl, videoImportDeps } from '../../server/utils/channelIngest';
 import { planChannelPrune } from '../../server/utils/retention';
 import { backgroundImportsIdle } from '../../server/utils/backgroundImports';
 import { createTestDb, insertChannel, insertVideo, mockEvent } from '../helpers/testDb';

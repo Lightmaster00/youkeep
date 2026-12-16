@@ -1,4 +1,6 @@
-import { latestLogs, activeProcesses, getDownloadsDirState } from '../../../utils/downloader';
+import { latestLogs } from '../../../utils/downloadLog';
+import { activeProcesses } from '../../../utils/downloadState';
+import { getDownloadsDirState } from '../../../utils/downloadFolders';
 
 export default defineEventHandler(async (event) => {
   await requireAdmin(event);

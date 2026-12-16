@@ -7,7 +7,8 @@
  */
 
 import { getDb } from './db';
-import { ingestUrl, normalizeDateAfter } from './downloader';
+import { ingestUrl } from './channelIngest';
+import { normalizeDateAfter } from './dateAfter';
 import { ingestPodcastFeed } from './podcastDownloader';
 import { enqueueBackgroundImport } from './backgroundImports';
 import { markImportItem, type ImportBatchItem, type ImportBatchOptions } from './importBatch';

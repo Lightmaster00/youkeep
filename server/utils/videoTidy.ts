@@ -2,7 +2,9 @@ import fs from 'fs';
 import path from 'path';
 import type Database from 'better-sqlite3';
 import { buildVideoPaths, candidateVideoDirs, channelBaseDirs, channelReadBaseDir, channelWriteBaseDir, folderIdOf, idFromVideoFolder, isContained, isValidMediaId, isNewLayoutUrl, isPartialDownloadName, storedUrlSegments } from './videoPaths';
-import { activeProcesses, addLog, sanitizeFolderName } from './downloader';
+import { activeProcesses } from './downloadState';
+import { addLog } from './downloadLog';
+import { sanitizeFolderName } from './downloadFolders';
 import { isWipeInProgress } from './libraryWipe';
 
 // "Tidy library files": moves legacy video files (flat <channel>/<id>.*) into

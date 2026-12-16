@@ -24,7 +24,9 @@ vi.mock('child_process', async (importOriginal) => {
   };
 });
 
-import { ingestUrl, videoImportDeps, cleanupPartialFiles, downloadVideoFile } from '../../server/utils/downloader';
+import { ingestUrl, videoImportDeps } from '../../server/utils/channelIngest';
+import { cleanupPartialFiles } from '../../server/utils/downloadCancel';
+import { downloadVideoFile } from '../../server/utils/videoDownload';
 import { ingestMusicUrl, musicImportDeps, cleanupPartialMusicFiles, downloadMusicTrackFile } from '../../server/utils/musicDownloader';
 import { getDataDir } from '../../server/utils/dataDir';
 import { isValidMediaId } from '../../server/utils/videoPaths';

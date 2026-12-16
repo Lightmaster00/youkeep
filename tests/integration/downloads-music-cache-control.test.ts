@@ -5,7 +5,7 @@ import Database from 'better-sqlite3';
 import handler from '../../server/routes/downloads-music/[...path]';
 import { createTestDb, insertMusicArtist, insertMusicTrack, mockEvent } from '../helpers/testDb';
 import { getMusicDownloadsDir } from '../../server/utils/musicDownloader';
-import { sanitizeFolderName } from '../../server/utils/downloader';
+import { sanitizeFolderName } from '../../server/utils/downloadFolders';
 import { canAccessMusicTrack } from '../../server/utils/auth';
 
 let db: Database.Database;

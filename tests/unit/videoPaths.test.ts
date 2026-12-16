@@ -3,7 +3,7 @@ import path from 'path';
 import {
   videoBaseName, buildVideoPaths, isContained, idFromVideoFolder, isNewLayoutUrl, decodeUrlSegments, candidateVideoDirs, VIDEO_BASENAME_MAX_BYTES, entityFolderName,
 } from '../../server/utils/videoPaths';
-import { sanitizeFolderName } from '../../server/utils/downloader';
+import { sanitizeFolderName } from '../../server/utils/downloadFolders';
 
 const bytes = (s: string) => Buffer.byteLength(s, 'utf8');
 

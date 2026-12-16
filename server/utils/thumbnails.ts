@@ -4,7 +4,7 @@ import path from 'path';
 import { getQuery, type H3Event } from 'h3';
 import { getDataDir } from './dataDir';
 import { hasEnoughDiskSpace } from './concurrency';
-import { buildSpawnEnv } from './downloader';
+import { buildSpawnEnv } from './ytdlp';
 import { streamForResponse } from './mediaResponse';
 import { killProcessTree, spawnInGroup, trackChild } from './processTree';
 

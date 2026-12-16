@@ -38,7 +38,7 @@ vi.mock('child_process', async (importOriginal) => {
   return { ...actual, spawn: () => fakeChild() };
 });
 
-const { runProcessAsync } = await import('../../server/utils/downloader');
+const { runProcessAsync } = await import('../../server/utils/ytdlp');
 const { runFfprobe } = await import('../../server/utils/videoDurations');
 const { decodeChildOutput } = await import('../../server/utils/processTree');
 

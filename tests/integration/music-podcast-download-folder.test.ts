@@ -21,15 +21,15 @@ vi.mock('child_process', async (importOriginal) => {
     },
   };
 });
-vi.mock('../../server/utils/downloader', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../server/utils/downloader')>();
+vi.mock('../../server/utils/ytdlp', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../server/utils/ytdlp')>();
   return { ...actual, getYtdlPath: async () => '/nonexistent/yt-dlp', isFfmpegAvailable: () => true };
 });
 
 import { cleanupPartialMusicFiles, deleteMusicArtist, downloadTrackClip, getMusicDownloadsDir } from '../../server/utils/musicDownloader';
 import { cleanupPartialPodcastFiles, deletePodcastShow, downloadEpisodeFile, getPodcastDownloadsDir } from '../../server/utils/podcastDownloader';
 import { isContained, entityFolderName, videoChannelFolder, buildVideoPaths } from '../../server/utils/videoPaths';
-import { sanitizeFolderName } from '../../server/utils/downloader';
+import { sanitizeFolderName } from '../../server/utils/downloadFolders';
 import musicFileRoute from '../../server/routes/downloads-music/[...path]';
 import podcastFileRoute from '../../server/routes/downloads-podcasts/[...path]';
 import { assertInTmp, createTestDb, insertMusicArtist, insertMusicTrack, insertPodcastEpisode, insertPodcastShow, mockEvent } from '../helpers/testDb';

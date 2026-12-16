@@ -1,7 +1,7 @@
 import { defineEventHandler, createError } from 'h3';
 import { prepareChannelFilesRemoval } from '../../../utils/videoPaths';
 import { isTidyRunning } from '../../../utils/videoTidy';
-import { stopActiveDownloadsOfChannel } from '../../../utils/downloader';
+import { stopActiveDownloadsOfChannel } from '../../../utils/downloadCancel';
 
 export default defineEventHandler(async (event) => {
   await requireAdmin(event);

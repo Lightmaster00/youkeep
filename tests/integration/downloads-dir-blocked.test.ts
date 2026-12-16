@@ -23,10 +23,9 @@ vi.mock('child_process', async (importOriginal) => {
   };
 });
 
-import {
-  isDirWritable, getDownloadsDir, getDownloadsDirState, startQueueWorker, stopVideoWorkerNow, latestLogs,
-  resolveChannelBaseDir, builtinDownloadsDirs,
-} from '../../server/utils/downloader';
+import { isDirWritable, getDownloadsDir, getDownloadsDirState, resolveChannelBaseDir, builtinDownloadsDirs } from '../../server/utils/downloadFolders';
+import { startQueueWorker, stopVideoWorkerNow } from '../../server/utils/queueWorker';
+import { latestLogs } from '../../server/utils/downloadLog';
 import defaultDirPost from '../../server/api/admin/downloader/default-dir.post';
 import { getDataDir } from '../../server/utils/dataDir';
 import { requireAdmin } from '../../server/utils/auth';
