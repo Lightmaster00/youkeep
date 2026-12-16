@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="1.0">
+<head><title>Pocket Casts Subscriptions</title></head>
+<body>
+  <outline title="Comedy" description="A folder, no feed here"/>
+  <outline xmlUrl='https://feeds.example.com/comedy-hour' title="The Comedy Hour" type="rss"/>
+  <outline xmlUrl="https://notacommonpodcast.example.com/feed.xml"/>
+</opml>
