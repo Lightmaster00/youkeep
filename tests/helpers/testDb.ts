@@ -97,7 +97,8 @@ export function createTestDb(): Database.Database {
       import_error TEXT,
       created_at INTEGER NOT NULL,
       categories TEXT,
-      categories_override TEXT
+      categories_override TEXT,
+      download_quality TEXT
     );
 
     CREATE TABLE videos (

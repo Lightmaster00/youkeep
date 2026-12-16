@@ -21,6 +21,8 @@ export function isValidMediaId(id: unknown): id is string {
   return typeof id === 'string' && MEDIA_ID_RE.test(id);
 }
 export const VIDEO_EXTENSIONS = ['mp4', 'webm', 'mkv', '3gp', 'flv'];
+/** What an audio-only download leaves in place of a video file (see downloadQuality.ts). */
+export const AUDIO_ONLY_EXTENSION = 'm4a';
 export const THUMB_EXTENSIONS = ['jpg', 'jpeg', 'webp', 'png'];
 
 // Path-forbidden characters on common filesystems (incl. SMB shares) and control characters.
@@ -247,7 +249,8 @@ export function isContained(parent: string, child: string): boolean {
 export function locateDownloadedFiles(p: VideoPaths): { videoFile: string | null; videoUrl: string | null; thumbnailUrl: string | null; infoJsonFile: string } {
   let videoFile: string | null = null;
   let videoUrl: string | null = null;
-  for (const ext of VIDEO_EXTENSIONS) {
+  // The audio-only file comes last: next to a video file it can only be a leftover.
+  for (const ext of [...VIDEO_EXTENSIONS, AUDIO_ONLY_EXTENSION]) {
     const candidate = path.join(p.dir, `${p.baseName}.${ext}`);
     if (fs.existsSync(candidate)) {
       videoFile = candidate;
@@ -280,7 +283,7 @@ export interface StoredVideoLocation {
 }
 
 // Extra containers yt-dlp may write per format before merging (audio streams).
-const FRAGMENT_EXTENSIONS = [...VIDEO_EXTENSIONS, 'm4a', 'opus', 'mka', 'mp3', 'aac', 'ogg'];
+const FRAGMENT_EXTENSIONS = [...VIDEO_EXTENSIONS, AUDIO_ONLY_EXTENSION, 'opus', 'mka', 'mp3', 'aac', 'ogg'];
 const MEDIA_RE = new RegExp(`^(?:(?:f[A-Za-z0-9_-]+|temp)\\.)?(?:${FRAGMENT_EXTENSIONS.join('|')})$`, 'i');
 const THUMB_RE = new RegExp(`^(?:${THUMB_EXTENSIONS.join('|')})$`, 'i');
 const SUBTITLE_RE = /^[A-Za-z0-9_-]+\.vtt$/i;

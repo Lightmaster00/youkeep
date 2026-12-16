@@ -10,6 +10,14 @@
     tabindex="0"
     @keydown="handleKeydown"
   >
+    <!-- Audio only: the thumbnail stays behind the player (subtitles still draw over it). -->
+    <img
+      v-if="isAudioOnlyVideo(video)"
+      class="audio-only-cover"
+      :src="video.local_thumbnail_path || youtubeThumb(video.id, video.is_short ? 'short' : 'video')"
+      alt=""
+      data-testid="audio-only-cover"
+    />
     <video
       ref="videoPlayer"
       class="video-player"
@@ -213,6 +221,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { youtubeThumb } from '~/utils/thumb';
+import { isAudioOnlyVideo } from '~/utils/audioOnly';
 
 const { t } = useI18n();
 
@@ -767,6 +776,15 @@ defineExpose({ videoEl: videoPlayer });
 }
 
 .video-player {
+  position: relative; /* above .audio-only-cover */
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.audio-only-cover {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;

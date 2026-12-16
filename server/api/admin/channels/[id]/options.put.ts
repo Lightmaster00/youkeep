@@ -1,6 +1,7 @@
 import { defineEventHandler, createError } from 'h3';
 import { cancelDownload, normalizeCustomSavePath, normalizeDateAfter } from '../../../../utils/downloader';
 import { readJsonObject, optionalBoolean, badRequest } from '../../../../utils/validation';
+import { DOWNLOAD_QUALITIES, isValidDownloadQuality } from '../../../../utils/downloadQuality';
 
 export default defineEventHandler(async (event) => {
   await requireAdmin(event);
@@ -15,9 +16,21 @@ export default defineEventHandler(async (event) => {
   const downloadVideos = optionalBoolean(body, 'downloadVideos');
   const downloadShorts = optionalBoolean(body, 'downloadShorts');
   const downloadLives = optionalBoolean(body, 'downloadLives');
-  const { dateAfter, customSavePath } = body;
+  const { dateAfter, customSavePath, downloadQuality } = body;
   if (customSavePath !== undefined && customSavePath !== null && typeof customSavePath !== 'string') {
     badRequest('customSavePath must be a string.');
+  }
+  // downloadQuality: not sent keeps it, null or '' clears it (back to the
+  // global default), otherwise one of the known qualities.
+  let qualityValue: string | null | undefined;
+  if (downloadQuality === undefined) {
+    qualityValue = undefined;
+  } else if (downloadQuality === null || downloadQuality === '') {
+    qualityValue = null;
+  } else if (isValidDownloadQuality(downloadQuality)) {
+    qualityValue = downloadQuality;
+  } else {
+    badRequest(`downloadQuality must be one of: ${DOWNLOAD_QUALITIES.join(', ')}, or null.`);
   }
   // dateAfter: not sent keeps it, null or '' clears it, otherwise a valid date.
   let dateAfterValue: string | null | undefined;
@@ -42,8 +55,8 @@ export default defineEventHandler(async (event) => {
   const db = getDb();
 
   // Retrieve existing channel settings to preserve fields if not sent
-  const channel = db.prepare('SELECT download_videos, download_shorts, download_lives, date_after, custom_save_path FROM channels WHERE id = ?').get(channelId) as
-    { download_videos: number; download_shorts: number; download_lives: number; date_after: string | null; custom_save_path: string | null } | undefined;
+  const channel = db.prepare('SELECT download_videos, download_shorts, download_lives, date_after, custom_save_path, download_quality FROM channels WHERE id = ?').get(channelId) as
+    { download_videos: number; download_shorts: number; download_lives: number; date_after: string | null; custom_save_path: string | null; download_quality: string | null } | undefined;
   if (!channel) {
     throw createError({ statusCode: 404, statusMessage: 'Channel not found.' });
   }
@@ -75,7 +88,8 @@ export default defineEventHandler(async (event) => {
       download_shorts = ?, 
       download_lives = ?, 
       date_after = ?,
-      custom_save_path = ?
+      custom_save_path = ?,
+      download_quality = ?
     WHERE id = ?
   `).run(
     videosVal,
@@ -84,6 +98,8 @@ export default defineEventHandler(async (event) => {
     formattedDate,
     // Not sent: the save folder stays as it is.
     customSavePath === undefined ? channel.custom_save_path : savePath,
+    // Not sent: the quality choice stays as it is.
+    qualityValue === undefined ? channel.download_quality : qualityValue,
     channelId
   );
 

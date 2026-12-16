@@ -17,6 +17,17 @@
       </div>
 
       <div class="form-group">
+        <label class="form-label" for="channel-opt-quality">Download quality</label>
+        <select id="channel-opt-quality" v-model="form.downloadQuality" class="form-select" data-testid="opt-quality">
+          <option value="">Channel default ({{ globalQualityLabel }})</option>
+          <option v-for="q in QUALITIES" :key="q" :value="q" :disabled="q === 'audio' && !ffmpegAvailable" :title="q === 'audio' && !ffmpegAvailable ? 'Audio-only needs ffmpeg on the server.' : undefined">
+            {{ q === 'best' ? 'Best available' : q === 'audio' ? 'Audio only' : `${q}p max` }}{{ q === 'audio' && !ffmpegAvailable ? ' (needs ffmpeg)' : '' }}
+          </option>
+        </select>
+        <p class="section-desc">Applies to future downloads only; existing files are never re-downloaded.</p>
+      </div>
+
+      <div class="form-group">
         <label class="form-label" for="channel-opt-folder">Save folder (leave empty for the default)</label>
         <input id="channel-opt-folder" v-model="form.customSavePath" type="text" class="form-input" data-testid="opt-folder" />
         <p class="section-desc">YouKeep adds a folder per channel and per video inside this folder.</p>
@@ -42,7 +53,21 @@ const toast = useToast();
 const loading = ref(false);
 const loadError = ref(false);
 const saving = ref(false);
-const form = reactive({ downloadVideos: true, downloadShorts: false, downloadLives: false, dateAfter: '', customSavePath: '' });
+const form = reactive({ downloadVideos: true, downloadShorts: false, downloadLives: false, dateAfter: '', customSavePath: '', downloadQuality: '' });
+
+const QUALITIES = ['best', '2160', '1440', '1080', '720', '480', '360', 'audio'] as const;
+const ffmpegAvailable = ref(true);
+const globalQualityLabel = ref('best');
+
+async function loadQualityDefaults() {
+  try {
+    const data = await $fetch<{ quality: string; ffmpegAvailable: boolean }>('/api/admin/settings/download-quality');
+    globalQualityLabel.value = data?.quality || 'best';
+    ffmpegAvailable.value = !!data?.ffmpegAvailable;
+  } catch {
+    // Keep the defaults: audio stays selectable, the server falls back safely.
+  }
+}
 
 function toInputDate(value: unknown): string {
   return typeof value === 'string' && /^\d{8}$/.test(value)
@@ -61,6 +86,7 @@ async function load(id: string) {
     form.downloadLives = Number(c.download_lives) === 1;
     form.dateAfter = toInputDate(c.date_after);
     form.customSavePath = c.custom_save_path || '';
+    form.downloadQuality = typeof c.download_quality === 'string' ? c.download_quality : '';
   } catch {
     loadError.value = true;
   } finally {
@@ -68,7 +94,7 @@ async function load(id: string) {
   }
 }
 
-watch(() => props.channelId, (id) => { if (id) load(id); }, { immediate: true });
+watch(() => props.channelId, (id) => { if (id) { load(id); loadQualityDefaults(); } }, { immediate: true });
 
 async function save() {
   const id = props.channelId;
@@ -83,6 +109,7 @@ async function save() {
         downloadLives: form.downloadLives,
         dateAfter: form.dateAfter || null,
         customSavePath: form.customSavePath.trim() || null,
+        downloadQuality: form.downloadQuality || null,
       },
     });
     toast.success('Channel options saved.');
