@@ -24,13 +24,15 @@ export function isValidDownloadQuality(value: unknown): value is DownloadQuality
  * - 'best' keeps the historical selector, unchanged.
  * - A height cap ends with an uncapped `/best`: a video that has no format
  *   under the cap still downloads instead of failing (rule 2 of the spec).
+ * - A short is vertical: "720p" is its width, so that is the side capped.
+ * - Audio-only takes the sound of a muxed format when there is no audio stream.
  * - Audio-only needs ffmpeg to mux/convert; without it this throws and the
  *   caller falls back to the default quality.
  */
-export function buildFormatArgs(quality: string, ffmpegAvailable: boolean): { args: string[]; audioOnly: boolean } {
+export function buildFormatArgs(quality: string, ffmpegAvailable: boolean, isShort = false): { args: string[]; audioOnly: boolean } {
   if (quality === 'audio') {
     if (!ffmpegAvailable) throw new Error('Audio-only downloads require ffmpeg.');
-    return { args: ['-f', 'bestaudio[ext=m4a]/bestaudio', '-x', '--audio-format', 'm4a'], audioOnly: true };
+    return { args: ['-f', 'bestaudio[ext=m4a]/bestaudio/best', '-x', '--audio-format', 'm4a'], audioOnly: true };
   }
   if (quality === 'best') {
     return ffmpegAvailable
@@ -41,11 +43,12 @@ export function buildFormatArgs(quality: string, ffmpegAvailable: boolean): { ar
   if (!isValidDownloadQuality(quality) || !Number.isInteger(height) || height <= 0) {
     throw new Error(`Unknown download quality: ${JSON.stringify(String(quality)).slice(0, 40)}`);
   }
+  const cap = `[${isShort ? 'width' : 'height'}<=${height}]`;
   // With ffmpeg the video+audio streams are merged; without it only a
   // progressive (muxed) format under the cap can be picked.
   return ffmpegAvailable
-    ? { args: ['-f', `bestvideo[height<=${height}][ext=mp4]+bestaudio[ext=m4a]/best[height<=${height}][ext=mp4]/best[height<=${height}]/best`], audioOnly: false }
-    : { args: ['-f', `best[height<=${height}][ext=mp4]/best[height<=${height}]/best`], audioOnly: false };
+    ? { args: ['-f', `bestvideo${cap}[ext=mp4]+bestaudio[ext=m4a]/best${cap}[ext=mp4]/best${cap}/best`], audioOnly: false }
+    : { args: ['-f', `best${cap}[ext=mp4]/best${cap}/best`], audioOnly: false };
 }
 
 /**

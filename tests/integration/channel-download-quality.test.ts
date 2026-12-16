@@ -27,6 +27,7 @@ vi.mock('child_process', async (importOriginal) => {
 
 import optionsHandler from '../../server/api/admin/channels/[id]/options.put';
 import { downloadVideoFile } from '../../server/utils/downloader';
+import { buildVideoPaths, locateDownloadedFiles } from '../../server/utils/videoPaths';
 import { getDataDir } from '../../server/utils/dataDir';
 import { assertInTmp, createTestDb, insertChannel, insertVideo, mockEvent } from '../helpers/testDb';
 
@@ -121,4 +122,46 @@ describe('a channel capped at 720 hands height<=720 to yt-dlp', () => {
     const fIndex = main.args.indexOf('-f');
     expect(main.args[fIndex + 1]).toContain('height<=360');
   });
+});
+
+describe('an audio-only channel', () => {
+  const start = async (id: string) => {
+    const done = downloadVideoFile(id, 'c1');
+    for (let i = 0; i < 50 && !children.some((c) => c.args.includes('--no-playlist')); i++) await tick();
+    return { done, main: children.find((c) => c.args.includes('--no-playlist'))! };
+  };
+
+  it('finds and stores the .m4a yt-dlp leaves', async () => {
+    insertChannel(db, { id: 'c1', title: 'Chan', customSavePath: dir });
+    db.prepare("UPDATE channels SET download_quality = 'audio' WHERE id = 'c1'").run();
+    insertVideo(db, { id: 'a1', channelId: 'c1', title: 'Talk', downloadStatus: 'downloading' });
+    for (const col of ['size_bytes INTEGER', 'description TEXT', 'like_count INTEGER', 'was_live INTEGER DEFAULT 0', 'metadata_enriched_at INTEGER', 'categories TEXT', 'tags TEXT']) {
+      try { db.exec(`ALTER TABLE videos ADD COLUMN ${col}`); } catch { /* already in the shared schema */ }
+    }
+    const { done, main } = await start('a1');
+    expect(main.args).toContain('-x');
+    const paths = buildVideoPaths({ baseDir: dir, channelFolder: 'Chan', title: 'Talk', id: 'a1' });
+    fs.mkdirSync(paths.dir, { recursive: true });
+    fs.writeFileSync(path.join(paths.dir, `${paths.baseName}.m4a`), 'audio');
+    main.child.emit('close', 0);
+    await done;
+    expect(db.prepare('SELECT local_video_path, size_bytes FROM videos WHERE id = ?').get('a1')).toEqual({ local_video_path: paths.videoUrlFor('m4a'), size_bytes: 5 });
+  });
+
+  it('a short is capped on its width', async () => {
+    insertChannel(db, { id: 'c1', title: 'Chan', customSavePath: dir });
+    db.prepare("UPDATE channels SET download_quality = '720' WHERE id = 'c1'").run();
+    insertVideo(db, { id: 's1', channelId: 'c1', downloadStatus: 'downloading' });
+    db.prepare("UPDATE videos SET is_short = 1 WHERE id = 's1'").run();
+    const { done, main } = await start('s1');
+    void done.catch(() => {});
+    expect(main.args[main.args.indexOf('-f') + 1]).toContain('width<=720');
+  });
+});
+
+it('a video file wins over a leftover .m4a', () => {
+  const paths = buildVideoPaths({ baseDir: dir, channelFolder: 'Chan', title: 'T', id: 'v9' });
+  fs.mkdirSync(paths.dir, { recursive: true });
+  for (const ext of ['m4a', 'mp4']) fs.writeFileSync(path.join(paths.dir, `${paths.baseName}.${ext}`), 'x');
+  expect(locateDownloadedFiles(paths).videoUrl).toBe(paths.videoUrlFor('mp4'));
 });

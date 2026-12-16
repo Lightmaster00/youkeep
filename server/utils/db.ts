@@ -473,9 +473,7 @@ export function openDatabase(dbPath: string): Database.Database {
   try { db.exec(`ALTER TABLE user_history ADD COLUMN position_updated_at INTEGER;`); } catch (e) {}
   // Per-channel download quality (server/utils/downloadQuality.ts): NULL = the
   // global default_download_quality setting, which itself defaults to 'best'.
-  // is_audio_only marks a downloaded audio-only file so players show its thumbnail.
   try { db.exec(`ALTER TABLE channels ADD COLUMN download_quality TEXT;`); } catch (e) {}
-  try { db.exec(`ALTER TABLE videos ADD COLUMN is_audio_only INTEGER DEFAULT 0;`); } catch (e) {}
   db.exec(`
     CREATE TABLE IF NOT EXISTS user_seen_videos (
       user_id TEXT NOT NULL,
