@@ -201,6 +201,7 @@
     "totpDisableTitle": "二要素認証を無効にする",
     "totpDisabledMsg": "二要素認証は無効です。",
     "totpPasswordWrong": "パスワードが正しくありません。",
+    "totpProofRequired": "先に下のパスワードとコードを入力してください。",
     "totpSetupRequired": "管理者が二要素認証を要求しています。続行するには設定してください。"
   },
   "video": {
@@ -879,6 +880,7 @@
   "errors": {
     "generic": "問題が発生しました。もう一度お試しください。",
     "sessionExpired": "セッションの有効期限が切れました。もう一度ログインしてください。",
+    "loginAttemptExpired": "このログイン操作は期限切れです。最初からやり直してください。",
     "invalidCredentials": "ユーザー名またはパスワードが正しくありません。",
     "credentialsRequired": "ユーザー名とパスワードを入力してください。",
     "credentialsTooLong": "ユーザー名またはパスワードが長すぎます。",

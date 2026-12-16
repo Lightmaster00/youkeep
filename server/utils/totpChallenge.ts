@@ -6,30 +6,18 @@
  */
 
 import crypto from 'crypto';
-import { getDb } from './db';
+import { getCsrfSecret, resetCsrfSecretCacheForTests } from './auth';
 
 export const TOTP_CHALLENGE_TTL_MS = 5 * 60 * 1000;
 
-// The CSRF secret is read once per process and cached (auth.ts and totp.ts do
-// the same): a fresh random key on every call would invalidate every challenge.
-let cachedKeyMaterial: Buffer | null = null;
-
+// The label keeps this key distinct from the CSRF and secret-encryption keys.
 function challengeKey(): Buffer {
-  if (cachedKeyMaterial) return cachedKeyMaterial;
-  let material: Buffer | null = null;
-  try {
-    const row = getDb().prepare("SELECT value FROM settings WHERE key = 'csrf_secret'").get() as { value?: string } | undefined;
-    if (row && /^[0-9a-f]{64}$/.test(row.value)) material = Buffer.from(row.value, 'hex');
-  } catch {
-    // No settings table (some tests): an in-memory key, like auth.ts does.
-  }
-  cachedKeyMaterial = crypto.createHash('sha256').update(material ?? crypto.randomBytes(32)).digest();
-  return cachedKeyMaterial;
+  return crypto.createHmac('sha256', getCsrfSecret()).update('youkeep:totp-challenge').digest();
 }
 
-/** Forgets the cached key material, as a restart would (tests only). */
+/** Forgets the cached server secret, as a restart would (tests only). */
 export function resetTotpChallengeCacheForTests(): void {
-  cachedKeyMaterial = null;
+  resetCsrfSecretCacheForTests();
 }
 
 export function createTotpChallenge(userId: string, ip: string | null): string {

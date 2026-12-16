@@ -2,13 +2,15 @@
  * Time-based one-time passwords (RFC 6238), with nothing but node:crypto:
  * SHA-1, six digits, a 30 s step and a ±1 step tolerance. The secret is a
  * 160-bit random value in base32; it is stored encrypted (AES-256-GCM) with a
- * key derived from the server's csrf_secret, so a database leak alone does not
- * expose any account's second factor.
+ * key derived from the server's csrf_secret. That secret lives in the same
+ * database: the encryption covers a leaked users table or log line, not a copy
+ * of the whole database file.
  */
 
 import crypto from 'crypto';
-import { getDb } from './db';
-import { hashPassword } from './auth';
+import type Database from 'better-sqlite3';
+import { getCsrfSecret, hashPassword, resetCsrfSecretCacheForTests } from './auth';
+import { bcryptCompare } from './passwordWorker';
 
 export const TOTP_DIGITS = 6;
 export const TOTP_PERIOD_SECONDS = 30;
@@ -101,33 +103,14 @@ export function otpauthUrl(username: string, secretBase32: string, issuer = 'You
 // The secret at rest: AES-256-GCM, key derived from the server's csrf_secret
 // ---------------------------------------------------------------------------
 
-// The CSRF secret is read once per process and cached (auth.ts does the same):
-// a fresh random key on every call would make stored secrets undecryptable.
-let cachedKeyMaterial: Buffer | null = null;
-
-/** The same stored server secret the CSRF tokens are signed with. */
-function serverKeyMaterial(): Buffer {
-  if (cachedKeyMaterial) return cachedKeyMaterial;
-  try {
-    const row = getDb().prepare("SELECT value FROM settings WHERE key = 'csrf_secret'").get() as { value?: string } | undefined;
-    if (row && /^[0-9a-f]{64}$/.test(row.value)) {
-      cachedKeyMaterial = Buffer.from(row.value, 'hex');
-      return cachedKeyMaterial;
-    }
-  } catch {
-    // No settings table (some tests): fall through to an in-memory key.
-  }
-  cachedKeyMaterial = crypto.randomBytes(32);
-  return cachedKeyMaterial;
-}
-
-/** Forgets the cached key material, as a restart would (tests only). */
+/** Forgets the cached server secret, as a restart would (tests only). */
 export function resetTotpKeyCacheForTests(): void {
-  cachedKeyMaterial = null;
+  resetCsrfSecretCacheForTests();
 }
 
+// The label keeps this key distinct from the CSRF and login-challenge keys.
 function encryptionKey(): Buffer {
-  return crypto.createHash('sha256').update(serverKeyMaterial()).digest(); // 32 bytes = AES-256
+  return crypto.createHmac('sha256', getCsrfSecret()).update('youkeep:totp-secret').digest(); // 32 bytes = AES-256
 }
 
 /** "v1:" + base64(iv + tag + ciphertext), the stored form of a secret. */
@@ -178,4 +161,38 @@ export async function hashRecoveryCode(code: string): Promise<string> {
 /** Codes are matched ignoring case and the dash separator. */
 export function normalizeRecoveryCode(code: string): string {
   return code.replace(/-/g, '').toUpperCase();
+}
+
+/** Replaces every recovery code of an account; returns the plaintext, shown once. */
+export async function replaceRecoveryCodes(db: Database.Database, userId: string): Promise<string[]> {
+  const codes = generateRecoveryCodes();
+  const hashes = await Promise.all(codes.map((code) => hashRecoveryCode(code)));
+  db.transaction(() => {
+    db.prepare('DELETE FROM user_recovery_codes WHERE user_id = ?').run(userId);
+    const insert = db.prepare('INSERT INTO user_recovery_codes (id, user_id, code_hash) VALUES (?, ?, ?)');
+    for (const hash of hashes) insert.run(crypto.randomUUID(), userId, hash);
+  })();
+  return codes;
+}
+
+/** Marks one unused recovery code as used; false when nothing matched. */
+export async function useRecoveryCode(db: Database.Database, userId: string, submitted: string): Promise<boolean> {
+  const normalized = normalizeRecoveryCode(submitted.trim());
+  if (!/^[A-Z2-7]{10}$/.test(normalized)) return false;
+  const rows = db.prepare('SELECT id, code_hash FROM user_recovery_codes WHERE user_id = ? AND used_at IS NULL').all(userId) as { id: string; code_hash: string }[];
+  for (const row of rows) {
+    if (await bcryptCompare(normalized, row.code_hash)) {
+      // Two requests may compare the same code at once: only one can claim it.
+      return db.prepare('UPDATE user_recovery_codes SET used_at = ? WHERE id = ? AND used_at IS NULL').run(Date.now(), row.id).changes === 1;
+    }
+  }
+  return false;
+}
+
+/** True when an admin forces two-factor and this account has not set it up. */
+export function isTotpSetupRequired(db: Database.Database, userId: string): boolean {
+  const forced = db.prepare("SELECT value FROM settings WHERE key = 'force_totp'").get() as { value?: string } | undefined;
+  if (forced?.value !== '1') return false;
+  const row = db.prepare('SELECT totp_enabled FROM users WHERE id = ?').get(userId) as { totp_enabled?: number } | undefined;
+  return !!row && row.totp_enabled !== 1;
 }

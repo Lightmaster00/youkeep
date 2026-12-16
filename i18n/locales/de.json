@@ -201,6 +201,7 @@
     "totpDisableTitle": "Zwei-Faktor deaktivieren",
     "totpDisabledMsg": "Zwei-Faktor-Authentifizierung ist deaktiviert.",
     "totpPasswordWrong": "Das Passwort ist nicht korrekt.",
+    "totpProofRequired": "Geben Sie unten zuerst Ihr Passwort und einen Code ein.",
     "totpSetupRequired": "Ihr Administrator verlangt Zwei-Faktor-Authentifizierung. Bitte richten Sie sie ein, um fortzufahren."
   },
   "video": {
@@ -879,6 +880,7 @@
   "errors": {
     "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
     "sessionExpired": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
+    "loginAttemptExpired": "Dieser Anmeldeversuch ist abgelaufen. Bitte neu beginnen.",
     "invalidCredentials": "Ungültiger Benutzername oder ungültiges Passwort.",
     "credentialsRequired": "Benutzername und Passwort sind erforderlich.",
     "credentialsTooLong": "Benutzername oder Passwort ist zu lang.",

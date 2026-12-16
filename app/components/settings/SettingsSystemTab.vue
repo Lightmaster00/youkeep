@@ -585,7 +585,6 @@ const onModuleChange = async (id: ModuleKey, event: Event) => {
   }
 };
 
-// The security log is read only once its section is opened.
 // "Force two-factor authentication": accounts without TOTP set it up at once.
 const forceTotp = ref(false);
 const savingForceTotp = ref(false);
@@ -604,6 +603,7 @@ async function onForceTotpChange(event: Event) {
     await $fetch('/api/admin/settings/force-totp', { method: 'POST', body: { enabled: desired } });
     forceTotp.value = desired;
   } catch (err: any) {
+    toast.error(err?.data?.statusMessage || 'Could not save the two-factor setting.');
     // One-way binding: make the box match the saved value.
     (event.target as HTMLInputElement).checked = forceTotp.value;
   } finally {
@@ -611,6 +611,7 @@ async function onForceTotpChange(event: Event) {
   }
 }
 
+// The security log is read only once its section is opened.
 const securityOpen = ref(false);
 function onSecurityToggle(event: Event) {
   if ((event.target as HTMLDetailsElement).open) securityOpen.value = true;

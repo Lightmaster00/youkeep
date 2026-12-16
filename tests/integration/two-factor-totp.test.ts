@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import Database from 'better-sqlite3';
 import crypto from 'crypto';
 
@@ -7,9 +7,14 @@ import totpLoginHandler from '../../server/api/auth/login/totp.post';
 import startHandler from '../../server/api/account/totp/start.post';
 import enableHandler from '../../server/api/account/totp/enable.post';
 import disableHandler from '../../server/api/account/totp/disable.post';
+import usersHandler from '../../server/api/admin/users/index.get';
+import meHandler from '../../server/api/auth/me.get';
+import forceTotpMiddleware from '../../server/middleware/forceTotpSetup';
+import { MAX_TOTP_ATTEMPTS, recordFailedTotpAttempt, resetAllRateLimits, totpLockStatus } from '../../server/utils/rateLimit';
+import { createApiToken } from '../../server/utils/apiTokens';
 import resetTotpHandler from '../../server/api/admin/users/[id]/reset-totp.post';
 import tokensHandler from '../../server/api/account/tokens/index.post';
-import { requireAdmin, requireSessionUser } from '../../server/utils/auth';
+import { getUserFromSession, requireAdmin, requireSessionUser } from '../../server/utils/auth';
 import { createTestDb, insertUser, insertSession, insertSetting, mockEvent, sessionCookie } from '../helpers/testDb';
 import { hashPassword } from '../../server/utils/auth';
 import { decryptTotpSecret, totpAt, resetTotpKeyCacheForTests } from '../../server/utils/totp';
@@ -28,8 +33,11 @@ function asAdmin(handler: any, params?: Record<string, string>) {
   return handler(mockEvent(sessionCookie('sess-a1'), { method: 'POST', params }));
 }
 
+const passwordStep = () => loginHandler(mockEvent('', { method: 'POST', body: { username: 'alice', password: PASSWORD } })) as Promise<any>;
+const codeStep = (challenge: string, code: string) => totpLoginHandler(mockEvent('', { method: 'POST', body: { challenge, code } })) as Promise<any>;
+
 /** Sets two-factor up for u1 and returns the secret and the recovery codes. */
-async function enableTotpForUser(): Promise<{ secret: string; codes: string[] }> {
+async function enableTotpForUser(): Promise<{ secret: string; recoveryCodes: string[] }> {
   const started = await asUser(startHandler, { password: PASSWORD }) as any;
   await asUser(enableHandler, { code: totpAt(started.secret, Date.now()) });
   return started;
@@ -40,7 +48,7 @@ async function enableTotpForUser(): Promise<{ secret: string; codes: string[] }>
  * login right after uses the next step's code — exactly what an authenticator
  * app shows thirty seconds later.
  */
-async function enableTotpForUserFreshLogin(): Promise<{ secret: string; codes: string[]; loginCode: string }> {
+async function enableTotpForUserFreshLogin(): Promise<{ secret: string; recoveryCodes: string[]; loginCode: string }> {
   const started = await enableTotpForUser();
   return { ...started, loginCode: totpAt(started.secret, Date.now() + 30_000) };
 }
@@ -57,6 +65,7 @@ function ensureServerSecret(): void {
 
 beforeEach(async () => {
   db = createTestDb();
+  resetAllRateLimits();
   (globalThis as any).getDb = () => db;
   // The real guards, reading the session cookie like in production.
   (globalThis as any).requireAdmin = requireAdmin;
@@ -100,47 +109,57 @@ describe('the login flow with two-factor on', () => {
     expect(events.some((e) => JSON.parse(e.details).reason === 'wrong_totp')).toBe(true);
   });
 
-  it('a challenge from another address is refused', async () => {
-    const { secret } = await enableTotpForUser();
-    // The challenge was issued to 10.0.0.1; the code step comes from elsewhere.
+  it('a challenge from another address is refused, even with a good code', async () => {
+    const { loginCode, recoveryCodes } = await enableTotpForUserFreshLogin();
     const challenge = createTotpChallenge(userId, '10.0.0.1');
-    await expect(totpLoginHandler(mockEvent('', { method: 'POST', body: { challenge, code: totpAt(secret, Date.now()) }, headers: { 'x-forwarded-for': '10.0.0.99' } }))).rejects.toMatchObject({ statusCode: 401 });
+    for (const code of [loginCode, recoveryCodes[0]!]) {
+      await expect(codeStep(challenge, code)).rejects.toMatchObject({ statusCode: 401, data: { restartLogin: true } });
+    }
   });
 
-  it('a code already accepted is refused when reused in its window', async () => {
-    // The setup proves the current step's code; the next one is free to use.
-    const { secret } = await enableTotpForUser();
-    const code = totpAt(secret, Date.now() + 30_000);
-    console.log('[test] setup secret:', secret, 'code step', Math.floor((Date.now() + 30_000) / 30000), 'code:', code);
-    const storedRow = db.prepare('SELECT totp_secret_enc FROM users WHERE id = ?').get(userId) as any;
-    console.log('[test] stored in db:', String(storedRow.totp_secret_enc).slice(0, 40));
-    console.log('[test] code recomputed now:', totpAt(secret, Date.now() + 30_000), 'same as before:', totpAt(secret, Date.now() + 30_000) === code);
-
-    const first = await loginHandler(mockEvent('', { method: 'POST', body: { username: 'alice', password: PASSWORD } })) as any;
+  it('a code already accepted is refused when reused in its window; the next one works', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
     try {
-      const r = await totpLoginHandler(mockEvent('', { method: 'POST', body: { challenge: first.challenge, code } })) as any;
-      console.log('[test] first login ok:', JSON.stringify(r));
-    } catch (e: any) {
-      console.log('[test] FIRST LOGIN FAILED:', e.message);
+      const { secret } = await enableTotpForUser();
+      // The code that finished the setup is spent too.
+      await expect(codeStep((await passwordStep()).challenge, totpAt(secret, Date.now()))).rejects.toMatchObject({ statusCode: 401 });
+
+      const code = totpAt(secret, Date.now() + 30_000);
+      expect((await codeStep((await passwordStep()).challenge, code)).success).toBe(true);
+      await expect(codeStep((await passwordStep()).challenge, code)).rejects.toMatchObject({ statusCode: 401 });
+      const reasons = db.prepare("SELECT details FROM security_events WHERE type = 'login_failed'").all().map((e: any) => JSON.parse(e.details).reason);
+      expect(reasons).toEqual(['replayed_code', 'replayed_code']);
+
+      vi.setSystemTime(Date.now() + 60_000);
+      expect((await codeStep((await passwordStep()).challenge, totpAt(secret, Date.now()))).success).toBe(true);
+    } finally {
+      vi.useRealTimers();
     }
+  });
 
-    // The same code again (same step): refused — the replay guard.
-    const second = await loginHandler(mockEvent('', { method: 'POST', body: { username: 'alice', password: PASSWORD } })) as any;
-    try {
-      await totpLoginHandler(mockEvent('', { method: 'POST', body: { challenge: second.challenge, code } }));
-      console.log('[test] replay was NOT refused!');
-    } catch (e: any) {
-      console.log('[test] replay refused as expected:', e.message);
+  it('typing the password again does not give new guesses', async () => {
+    await enableTotpForUser();
+    for (let i = 0; i < 5; i++) {
+      await expect(codeStep((await passwordStep()).challenge, 'WRONG')).rejects.toMatchObject({ statusCode: 401 });
     }
+    await expect(passwordStep()).rejects.toMatchObject({ statusCode: 429 });
+  });
 
-    // A fresh step still works (the window is ±1 around the current one).
-    const third = await loginHandler(mockEvent('', { method: 'POST', body: { username: 'alice', password: PASSWORD } })) as any;
-    console.log('[test] now', Date.now(), 'step(now)', Math.floor(Date.now() / 30000), 'code step', Math.floor((Date.now() + 150_000) / 30000));
+  it('wrong codes lock the account step whatever the address', () => {
+    for (let i = 0; i < MAX_TOTP_ATTEMPTS; i++) recordFailedTotpAttempt(`10.0.0.${i}`, 'alice', userId);
+    expect(totpLockStatus('10.9.9.9', 'alice', userId).locked).toBe(true);
+    expect(totpLockStatus('10.9.9.9', 'bob', 'u2').locked).toBe(false);
+  });
+
+  it('never writes a code or a secret to the console', async () => {
+    const spies = (['log', 'warn', 'error'] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
     try {
-      const res = await totpLoginHandler(mockEvent('', { method: 'POST', body: { challenge: third.challenge, code: totpAt(secret, Date.now() + 150_000) } })) as any;
-      console.log('[test] third login:', JSON.stringify(res));
-    } catch (e: any) {
-      console.log('[test] third login FAILED:', e.message);
+      const { loginCode } = await enableTotpForUserFreshLogin();
+      await codeStep((await passwordStep()).challenge, '12345X').catch(() => {});
+      await codeStep((await passwordStep()).challenge, loginCode);
+      for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    } finally {
+      for (const spy of spies) spy.mockRestore();
     }
   });
 
@@ -196,6 +215,69 @@ describe('the setup itself', () => {
     await asUser(disableHandler, { password: PASSWORD, code: totpAt(decryptTotpSecret(stored)!, Date.now()) });
     expect((db.prepare('SELECT totp_enabled FROM users WHERE id = ?').get(userId) as any).totp_enabled).toBe(0);
     expect(db.prepare('SELECT COUNT(*) AS n FROM user_recovery_codes WHERE user_id = ?').get(userId)).toEqual({ n: 0 });
+  });
+});
+
+describe('two-factor already on', () => {
+  it('a new setup is refused and the live secret stays', async () => {
+    const { secret } = await enableTotpForUser();
+    await expect(asUser(startHandler, { password: PASSWORD })).rejects.toMatchObject({ statusCode: 409 });
+    await expect(asUser(enableHandler, { code: totpAt(secret, Date.now()) })).rejects.toMatchObject({ statusCode: 409 });
+    const stored = (db.prepare('SELECT totp_secret_enc FROM users WHERE id = ?').get(userId) as any).totp_secret_enc;
+    expect(decryptTotpSecret(stored)).toBe(secret);
+  });
+
+  it('new recovery codes need the second factor, not just the password', async () => {
+    const { secret, recoveryCodes } = await enableTotpForUser();
+    await expect(asUser(disableHandler, { password: PASSWORD, regenerateCodes: true })).rejects.toMatchObject({ statusCode: 403 });
+    await expect(asUser(disableHandler, { password: PASSWORD, regenerateCodes: true, code: 'WRONG' })).rejects.toMatchObject({ statusCode: 403 });
+
+    const fresh = await asUser(disableHandler, { password: PASSWORD, regenerateCodes: true, code: totpAt(secret, Date.now()) }) as any;
+    expect(fresh.recoveryCodes).toHaveLength(10);
+    // The old codes are dead; a new one turns two-factor off (lost phone).
+    await expect(asUser(disableHandler, { password: PASSWORD, code: recoveryCodes[0] })).rejects.toMatchObject({ statusCode: 403 });
+    expect(await asUser(disableHandler, { password: PASSWORD, code: fresh.recoveryCodes[0] })).toEqual({ success: true });
+  });
+
+  it('wrong codes while disabling lock too', async () => {
+    const { secret } = await enableTotpForUser();
+    for (let i = 0; i < 5; i++) await asUser(disableHandler, { password: PASSWORD, code: 'WRONG' }).catch(() => {});
+    await expect(asUser(disableHandler, { password: PASSWORD, code: totpAt(secret, Date.now()) })).rejects.toMatchObject({ statusCode: 429 });
+  });
+
+  it('the users list says who has it, under the name the page reads', async () => {
+    await enableTotpForUser();
+    const { users } = await usersHandler(mockEvent(sessionCookie('sess-a1'))) as any;
+    expect(users.find((u: any) => u.id === userId).totpEnabled).toBe(true);
+    expect(users.find((u: any) => u.id === adminId).totpEnabled).toBe(false);
+  });
+});
+
+describe('two-factor made mandatory', () => {
+  const visit = (path: string, options: any = {}) => forceTotpMiddleware(mockEvent(sessionCookie(`sess-${userId}`), { path, ...options }));
+  beforeEach(() => insertSetting(db, { key: 'force_totp', value: '1' }));
+
+  it('the server refuses everything but the setup until it is done', async () => {
+    (globalThis as any).getUserFromSession = getUserFromSession;
+    expect(((await meHandler(mockEvent(sessionCookie(`sess-${userId}`)))) as any).user.totpSetupRequired).toBe(true);
+    expect((await passwordStep()).user.totpSetupRequired).toBe(true);
+    for (const path of ['/api/videos', '/API//videos', '/downloads/c/v.mp4', '/downloads-music/a.opus']) {
+      await expect(visit(path)).rejects.toMatchObject({ statusCode: 403 });
+    }
+    for (const path of ['/api/auth/me', '/api/account/totp/start', '/api/account/password', '/api/account/profile', '/api/settings/modules', '/account']) {
+      await expect(visit(path)).resolves.toBeUndefined();
+    }
+    await expect(visit('/api/account/profile', { method: 'PUT' })).rejects.toMatchObject({ statusCode: 403 });
+    await enableTotpForUser();
+    await expect(visit('/api/videos')).resolves.toBeUndefined();
+  });
+
+  it('covers API tokens, leaves guests alone and stops when turned off', async () => {
+    const { token } = createApiToken(userId, 'phone');
+    await expect(forceTotpMiddleware(mockEvent(undefined, { path: '/api/videos', headers: { authorization: `Bearer ${token}` } }))).rejects.toMatchObject({ statusCode: 403 });
+    await expect(forceTotpMiddleware(mockEvent(undefined, { path: '/api/videos' }))).resolves.toBeUndefined();
+    db.prepare("UPDATE settings SET value = '0' WHERE key = 'force_totp'").run();
+    await expect(visit('/api/videos')).resolves.toBeUndefined();
   });
 });
 

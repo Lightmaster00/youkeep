@@ -201,6 +201,7 @@
     "totpDisableTitle": "Disattiva l'autenticazione a due fattori",
     "totpDisabledMsg": "L'autenticazione a due fattori è disattivata.",
     "totpPasswordWrong": "La password non è corretta.",
+    "totpProofRequired": "Inserisci prima la password e un codice qui sotto.",
     "totpSetupRequired": "Il tuo amministratore richiede l'autenticazione a due fattori. Configurala per continuare."
   },
   "video": {
@@ -879,6 +880,7 @@
   "errors": {
     "generic": "Qualcosa è andato storto. Riprova.",
     "sessionExpired": "La tua sessione è scaduta. Accedi di nuovo.",
+    "loginAttemptExpired": "Questo tentativo di accesso è scaduto. Ricomincia.",
     "invalidCredentials": "Nome utente o password non validi.",
     "credentialsRequired": "Nome utente e password sono obbligatori.",
     "credentialsTooLong": "Il nome utente o la password è troppo lungo.",

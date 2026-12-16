@@ -48,8 +48,7 @@
               id="totp_code"
               v-model="totpCode"
               class="form-input"
-              inputmode="numeric"
-              maxlength="10"
+              maxlength="16"
               autocomplete="one-time-code"
               placeholder="123456"
               required
@@ -187,6 +186,8 @@ const handleLogin = async () => {
       navigateTo(afterLogin());
     } catch (err: any) {
       errorMessage.value = apiErrorMessage(err, t, 'login.incorrect');
+      // Expired (or the address changed): back to the password.
+      if (err?.data?.data?.restartLogin) totpChallenge.value = '';
       totpCode.value = '';
     } finally {
       loadingSubmit.value = false;

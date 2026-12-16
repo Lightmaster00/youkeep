@@ -1,6 +1,7 @@
-import { defineEventHandler, createError } from 'h3';
+import { defineEventHandler, createError, getCookie } from 'h3';
 import { getDb } from '../../../utils/db';
-import { requireSessionUser } from '../../../utils/auth';
+import { requireSessionUser, SESSION_COOKIE_NAME } from '../../../utils/auth';
+import { recordSecurityEvent } from '../../../utils/securityLog';
 import { readJsonObject } from '../../../utils/validation';
 import { decryptTotpSecret, verifyTotp } from '../../../utils/totp';
 
@@ -13,7 +14,10 @@ export default defineEventHandler(async (event) => {
   const body = await readJsonObject(event);
 
   const db = getDb();
-  const row = db.prepare('SELECT totp_secret_enc FROM users WHERE id = ?').get(session.id) as { totp_secret_enc: string | null } | undefined;
+  const row = db.prepare('SELECT totp_secret_enc, totp_enabled FROM users WHERE id = ?').get(session.id) as { totp_secret_enc: string | null; totp_enabled: number } | undefined;
+  if (row?.totp_enabled === 1) {
+    throw createError({ statusCode: 409, statusMessage: 'Two-factor is already on. Turn it off first.' });
+  }
   if (!row?.totp_secret_enc) {
     throw createError({ statusCode: 400, statusMessage: 'Start the setup first.' });
   }
@@ -25,10 +29,13 @@ export default defineEventHandler(async (event) => {
 
   const verification = verifyTotp(secret, body.code);
   if (!verification.ok) {
-    throw createError({ statusCode: 400, statusMessage: 'That code is not correct. Check the app and try again.' });
+    throw createError({ statusCode: 400, statusMessage: 'That code is not correct.' });
   }
 
   db.prepare('UPDATE users SET totp_enabled = 1, totp_last_step = ? WHERE id = ?')
     .run(verification.step ?? null, session.id);
+  // This session just proved a code (API tokens ask for a recent one).
+  db.prepare('UPDATE sessions SET totp_verified_at = ? WHERE id = ?').run(Date.now(), getCookie(event, SESSION_COOKIE_NAME));
+  recordSecurityEvent(event, 'totp_enabled', { userId: session.id, username: session.username });
   return { success: true };
 });

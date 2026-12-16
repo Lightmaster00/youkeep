@@ -1,14 +1,15 @@
 import { defineEventHandler, createError } from 'h3';
-import crypto from 'crypto';
 import { getDb } from '../../../utils/db';
 import { requireSessionUser, verifyPassword } from '../../../utils/auth';
 import { readJsonObject } from '../../../utils/validation';
-import { decryptTotpSecret, verifyTotp, generateRecoveryCodes, hashRecoveryCode, RECOVERY_CODE_COUNT } from '../../../utils/totp';
+import { getClientIp } from '../../../utils/trustProxy';
+import { totpLockStatus, recordFailedTotpAttempt, clearTotpAttemptsFor } from '../../../utils/rateLimit';
+import { recordSecurityEvent } from '../../../utils/securityLog';
+import { decryptTotpSecret, verifyTotp, replaceRecoveryCodes, useRecoveryCode, RECOVERY_CODE_COUNT } from '../../../utils/totp';
 
 /**
  * Turns two-factor off — or regenerates the recovery codes. Both ask for the
- * password and a valid code (a fresh one for disabling; either works for the
- * codes, since losing them is exactly when someone needs this).
+ * password and the second factor: a current code or an unused recovery code.
  */
 export default defineEventHandler(async (event) => {
   const session = await requireSessionUser(event);
@@ -20,37 +21,43 @@ export default defineEventHandler(async (event) => {
     { password_hash: string; totp_secret_enc: string | null; totp_enabled: number } | undefined;
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Account not found.' });
 
+  // The same lockout as a login: a stolen session must not allow endless guesses.
+  const ip = getClientIp(event);
+  const { locked, retryAfterMs } = totpLockStatus(ip, session.username, session.id);
+  if (locked) {
+    throw createError({ statusCode: 429, statusMessage: `Too many failed attempts. Try again in ${Math.ceil((retryAfterMs || 0) / 1000 / 60)} minute(s).` });
+  }
+
   if (typeof body.password !== 'string' || !(await verifyPassword(body.password, row.password_hash))) {
     throw createError({ statusCode: 403, statusMessage: 'The password is not correct.' });
   }
 
-  // A valid code proves the person in front of the screen owns the second factor.
-  let provedCode = false;
-  const submitted = typeof body.code === 'string' ? body.code.trim() : '';
-  if (row.totp_enabled && row.totp_secret_enc) {
-    const secret = decryptTotpSecret(row.totp_secret_enc);
-    if (secret && verifyTotp(secret, submitted).ok) provedCode = true;
-  }
-  if (!provedCode && !regenerateCodes) {
-    // Disabling always needs a working code.
-    throw createError({ statusCode: 403, statusMessage: 'A valid authentication code is required.' });
-  }
-  if (regenerateCodes && !provedCode && submitted !== '') {
-    // A wrong code while regenerating is refused too (the password alone is not enough when a factor exists).
-    throw createError({ statusCode: 403, statusMessage: 'That code is not correct.' });
+  if (row.totp_enabled !== 1) {
+    throw createError({ statusCode: 400, statusMessage: 'Two-factor is not on.' });
   }
 
+  // The second factor, always: without it a stolen session plus the password
+  // could mint recovery codes. An unused recovery code counts, for a lost phone.
+  const submitted = typeof body.code === 'string' ? body.code.trim() : '';
+  if (!submitted) {
+    throw createError({ statusCode: 403, statusMessage: 'A valid authentication code is required.' });
+  }
+  const secret = row.totp_secret_enc ? decryptTotpSecret(row.totp_secret_enc) : null;
+  const proved = (!!secret && verifyTotp(secret, submitted).ok) || await useRecoveryCode(db, session.id, submitted);
+  if (!proved) {
+    recordFailedTotpAttempt(ip, session.username, session.id);
+    throw createError({ statusCode: 403, statusMessage: 'That code is not correct.' });
+  }
+  clearTotpAttemptsFor(ip, session.username, session.id);
+
   if (regenerateCodes) {
-    const codes = generateRecoveryCodes();
-    db.prepare('DELETE FROM user_recovery_codes WHERE user_id = ?').run(session.id);
-    for (const code of codes) {
-      db.prepare('INSERT INTO user_recovery_codes (id, user_id, code_hash) VALUES (?, ?, ?)')
-        .run(crypto.randomUUID(), session.id, await hashRecoveryCode(code));
-    }
+    const codes = await replaceRecoveryCodes(db, session.id);
+    recordSecurityEvent(event, 'totp_codes_regenerated', { userId: session.id, username: session.username });
     return { success: true, recoveryCodes: codes, recoveryCodeCount: RECOVERY_CODE_COUNT };
   }
 
   db.prepare('UPDATE users SET totp_enabled = 0, totp_secret_enc = NULL, totp_last_step = NULL WHERE id = ?').run(session.id);
   db.prepare('DELETE FROM user_recovery_codes WHERE user_id = ?').run(session.id);
+  recordSecurityEvent(event, 'totp_disabled', { userId: session.id, username: session.username });
   return { success: true };
 });

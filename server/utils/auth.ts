@@ -43,7 +43,8 @@ export function isSecureRequest(event: H3Event): boolean {
 // table (some tests) an in-memory secret is used instead.
 let csrfSecret: Buffer | null = null;
 
-function getCsrfSecret(): Buffer {
+/** The stored server secret (also the root of the two-factor keys, see totp.ts). */
+export function getCsrfSecret(): Buffer {
   if (csrfSecret) return csrfSecret;
   try {
     const db = getDb();

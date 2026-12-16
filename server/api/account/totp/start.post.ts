@@ -1,9 +1,8 @@
 import { defineEventHandler, createError } from 'h3';
-import crypto from 'crypto';
 import { getDb } from '../../../utils/db';
 import { requireSessionUser, verifyPassword } from '../../../utils/auth';
 import { readJsonObject } from '../../../utils/validation';
-import { generateTotpSecret, encryptTotpSecret, otpauthUrl, generateRecoveryCodes, hashRecoveryCode, RECOVERY_CODE_COUNT } from '../../../utils/totp';
+import { generateTotpSecret, encryptTotpSecret, otpauthUrl, replaceRecoveryCodes, RECOVERY_CODE_COUNT } from '../../../utils/totp';
 
 /**
  * Starts the two-factor setup: with the account password confirmed, the server
@@ -17,7 +16,7 @@ export default defineEventHandler(async (event) => {
   const body = await readJsonObject(event);
 
   const db = getDb();
-  const row = db.prepare('SELECT username, password_hash FROM users WHERE id = ?').get(session.id) as { username: string; password_hash: string } | undefined;
+  const row = db.prepare('SELECT username, password_hash, totp_enabled FROM users WHERE id = ?').get(session.id) as { username: string; password_hash: string; totp_enabled: number } | undefined;
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Account not found.' });
 
   // Step 1 of the spec: the password is confirmed before any secret exists.
@@ -25,16 +24,16 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 403, statusMessage: 'The password is not correct.' });
   }
 
+  // Already on: replacing the live secret here would skip the second factor.
+  if (row.totp_enabled === 1) {
+    throw createError({ statusCode: 409, statusMessage: 'Two-factor is already on. Turn it off first.' });
+  }
+
   const secret = generateTotpSecret(); // 160 bits, base32
-  db.prepare('UPDATE users SET totp_secret_enc = ? WHERE id = ?').run(encryptTotpSecret(secret), session.id);
+  db.prepare('UPDATE users SET totp_secret_enc = ?, totp_last_step = NULL WHERE id = ?').run(encryptTotpSecret(secret), session.id);
 
   // The recovery codes exist from now on; their plaintext is shown once.
-  const codes = generateRecoveryCodes();
-  db.prepare('DELETE FROM user_recovery_codes WHERE user_id = ?').run(session.id);
-  for (const code of codes) {
-    db.prepare('INSERT INTO user_recovery_codes (id, user_id, code_hash) VALUES (?, ?, ?)')
-      .run(crypto.randomUUID(), session.id, await hashRecoveryCode(code));
-  }
+  const codes = await replaceRecoveryCodes(db, session.id);
 
   return {
     secret,

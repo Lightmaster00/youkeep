@@ -10,6 +10,9 @@
 
     <hr class="separator" />
 
+    <p v-if="setupRequired && !enabled" class="form-msg error-msg" role="alert" data-testid="totp-setup-required">{{ t('account.totpSetupRequired') }}</p>
+    <p v-if="message" class="form-msg mt-3" :class="success ? 'success-msg' : 'error-msg'" :role="success ? 'status' : 'alert'" data-testid="totp-message">{{ message }}</p>
+
     <!-- Enabled: status, recovery codes management, disable -->
     <div v-if="enabled" class="mt-4">
       <p class="form-msg success-msg" role="status" data-testid="totp-enabled-msg">{{ t('account.totpEnabledMsg') }}</p>
@@ -42,7 +45,7 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="totp_disable_code">{{ t('account.totpCodePlaceholder') }}</label>
-          <input id="totp_disable_code" v-model="disableForm.code" type="text" inputmode="numeric" maxlength="6" class="form-input" data-testid="totp-disable-code" />
+          <input id="totp_disable_code" v-model="disableForm.code" type="text" maxlength="16" autocomplete="one-time-code" class="form-input" data-testid="totp-disable-code" />
         </div>
         <div class="form-actions mt-2">
           <UiButton variant="danger" type="submit" :loading="disabling" data-testid="totp-disable-submit">
@@ -70,7 +73,7 @@
       <div v-if="setup" class="mt-4" data-testid="totp-setup">
         <h5>{{ t('account.totpScanTitle') }}</h5>
         <p class="section-desc">{{ t('account.totpScanDesc') }}</p>
-        <div class="qr-holder" data-testid="totp-qr"></div>
+        <div ref="qrHolder" class="qr-holder" data-testid="totp-qr"></div>
         <p class="section-desc mt-2">
           {{ t('account.totpManualKey') }}
           <code class="totp-secret" data-testid="totp-secret">{{ setup.secret }}</code>
@@ -88,43 +91,31 @@
             </UiButton>
           </div>
         </form>
-
-        <!-- Recovery codes, shown once -->
-        <div v-if="freshCodes.length" class="mt-3" data-testid="totp-recovery-codes">
-          <h5>{{ t('account.totpRecoveryTitle') }}</h5>
-          <p class="section-desc">{{ t('account.totpRecoveryDesc') }}</p>
-          <ul class="recovery-code-list">
-            <li v-for="code in freshCodes" :key="code" data-testid="recovery-code">{{ code }}</li>
-          </ul>
-          <div class="form-actions mt-2">
-            <UiButton variant="secondary" @click="copyCodes">{{ t('account.totpCopyCodes') }}</UiButton>
-            <UiButton variant="secondary" @click="downloadCodes">{{ t('account.totpDownloadCodes') }}</UiButton>
-          </div>
-        </div>
       </div>
 
-      <p v-if="message" class="form-msg mt-3" :class="success ? 'success-msg' : 'error-msg'" role="status" data-testid="totp-message">{{ message }}</p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue';
+import { nextTick, reactive, ref, watch } from 'vue';
+import { apiErrorMessage } from '~/utils/apiError';
 import qrcode from 'qrcode-generator';
 import { useToast } from '~/composables/useToast';
 
 const toast = useToast();
 const { t } = useI18n();
 
-const props = defineProps<{ enabled: boolean }>();
+const props = defineProps<{ enabled: boolean; setupRequired?: boolean }>();
 const emit = defineEmits<{ changed: [] }>();
 
 const starting = ref(false);
 const enabling = ref(false);
 const disabling = ref(false);
 const regenerating = ref(false);
-const setup = ref<{ secret: string; otpauthUrl: string; code: string } | null>(null);
+const setup = ref<{ secret: string; otpauthUrl: string; code: string; recoveryCodes: string[] } | null>(null);
 const freshCodes = ref<string[]>([]);
+const qrHolder = ref<HTMLElement | null>(null);
 const startPassword = ref('');
 const disableForm = reactive({ password: '', code: '' });
 const message = ref('');
@@ -163,10 +154,11 @@ async function start() {
       method: 'POST',
       body: { password: startPassword.value },
     });
-    setup.value = { secret: data.secret, otpauthUrl: data.otpauthUrl, code: '' };
+    setup.value = { secret: data.secret, otpauthUrl: data.otpauthUrl, code: '', recoveryCodes: data.recoveryCodes ?? [] };
+    startPassword.value = '';
     freshCodes.value = [];
   } catch (err: any) {
-    showError(err?.data?.statusMessage || t('account.totpEnableFailed'));
+    showError(apiErrorMessage(err, t, 'errors.generic'));
   } finally {
     starting.value = false;
   }
@@ -177,16 +169,16 @@ async function enable() {
   enabling.value = true;
   message.value = '';
   try {
-    const data = await $fetch<{ recoveryCodes?: string[] }>('/api/account/totp/enable', {
+    await $fetch('/api/account/totp/enable', {
       method: 'POST',
       body: { code: setup.value.code },
     });
-    // The codes are shown once, right here.
-    freshCodes.value = (data as any).recoveryCodes ?? [];
-    showSuccess(t('account.totpEnabledMsg'));
+    // The codes came with the setup; they are shown once, now that they count.
+    freshCodes.value = setup.value.recoveryCodes;
+    setup.value = null;
     emit('changed');
   } catch (err: any) {
-    showError(err?.data?.statusMessage || t('account.totpEnableFailed'));
+    showError(apiErrorMessage(err, t, 'errors.generic'));
   } finally {
     enabling.value = false;
   }
@@ -199,11 +191,12 @@ async function disable() {
   try {
     await $fetch('/api/account/totp/disable', { method: 'POST', body: { password: disableForm.password, code: disableForm.code } });
     showSuccess(t('account.totpDisabledMsg'));
+    freshCodes.value = [];
     disableForm.password = '';
     disableForm.code = '';
     emit('changed');
   } catch (err: any) {
-    showError(err?.data?.statusMessage || t('account.totpEnableFailed'));
+    showError(apiErrorMessage(err, t, 'errors.generic'));
   } finally {
     disabling.value = false;
   }
@@ -220,9 +213,11 @@ async function regenerateCodes() {
       body: { regenerateCodes: true, password: disableForm.password, code: disableForm.code },
     });
     freshCodes.value = data.recoveryCodes ?? [];
+    disableForm.password = '';
+    disableForm.code = '';
     showSuccess(t('account.totpRegenerated'));
   } catch (err: any) {
-    showError(err?.data?.statusMessage || t('account.totpEnableFailed'));
+    showError(apiErrorMessage(err, t, 'errors.generic'));
   } finally {
     regenerating.value = false;
   }
@@ -233,7 +228,7 @@ async function copyCodes() {
     await navigator.clipboard.writeText(freshCodes.value.join('\n'));
     toast.success(t('account.totpCodesCopied'));
   } catch {
-    showError(t('account.totpEnableFailed'));
+    showError(t('errors.generic'));
   }
 }
 
@@ -251,13 +246,13 @@ function downloadCodes() {
 watch(setup, async (value) => {
   if (!value) return;
   await nextTick();
-  drawQr(value.otpauthUrl, document.querySelector('[data-testid="totp-qr"]'));
+  drawQr(value.otpauthUrl, qrHolder.value);
 });
 
 // Regenerating asks for the password and a code first: reuse the disable form.
 function requireProof(): boolean {
   if (!disableForm.password || !disableForm.code) {
-    showError(t('account.totpPasswordWrong'));
+    showError(t('account.totpProofRequired'));
     return false;
   }
   return true;

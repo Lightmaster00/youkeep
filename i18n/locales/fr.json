@@ -201,6 +201,7 @@
     "totpDisableTitle": "Désactiver la double authentification",
     "totpDisabledMsg": "L'authentification à deux facteurs est désactivée.",
     "totpPasswordWrong": "Le mot de passe est incorrect.",
+    "totpProofRequired": "Saisissez d'abord votre mot de passe et un code ci-dessous.",
     "totpSetupRequired": "Votre administrateur exige l'authentification à deux facteurs. Veuillez la configurer pour continuer."
   },
   "video": {
@@ -879,6 +880,7 @@
   "errors": {
     "generic": "Une erreur est survenue. Veuillez réessayer.",
     "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "loginAttemptExpired": "Cette tentative de connexion a expiré. Recommencez.",
     "invalidCredentials": "Nom d'utilisateur ou mot de passe incorrect.",
     "credentialsRequired": "Le nom d'utilisateur et le mot de passe sont obligatoires.",
     "credentialsTooLong": "Le nom d'utilisateur ou le mot de passe est trop long.",

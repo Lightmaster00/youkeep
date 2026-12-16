@@ -201,6 +201,7 @@
     "totpDisableTitle": "Turn two-factor off",
     "totpDisabledMsg": "Two-factor authentication is off.",
     "totpPasswordWrong": "The password is not correct.",
+    "totpProofRequired": "Enter your password and a code below first.",
     "totpSetupRequired": "Your administrator requires two-factor authentication. Please set it up to continue."
   },
   "video": {
@@ -879,6 +880,7 @@
   "errors": {
     "generic": "Something went wrong. Please try again.",
     "sessionExpired": "Your session expired. Please log in again.",
+    "loginAttemptExpired": "This login attempt has expired. Start again.",
     "invalidCredentials": "Invalid username or password.",
     "credentialsRequired": "Username and password are required.",
     "credentialsTooLong": "Username or password is too long.",

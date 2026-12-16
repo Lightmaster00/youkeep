@@ -201,6 +201,7 @@
     "totpDisableTitle": "Desativar a autenticação de dois fatores",
     "totpDisabledMsg": "A autenticação de dois fatores está desativada.",
     "totpPasswordWrong": "A senha não está correta.",
+    "totpProofRequired": "Digite primeiro a sua senha e um código abaixo.",
     "totpSetupRequired": "Seu administrador exige autenticação de dois fatores. Configure-a para continuar."
   },
   "video": {
@@ -879,6 +880,7 @@
   "errors": {
     "generic": "Algo deu errado. Tente novamente.",
     "sessionExpired": "Sua sessão expirou. Entre novamente.",
+    "loginAttemptExpired": "Esta tentativa de login expirou. Comece novamente.",
     "invalidCredentials": "Nome de usuário ou senha inválidos.",
     "credentialsRequired": "Nome de usuário e senha são obrigatórios.",
     "credentialsTooLong": "O nome de usuário ou a senha é muito longo.",

@@ -201,6 +201,7 @@
     "totpDisableTitle": "Desactivar la doble autenticación",
     "totpDisabledMsg": "La autenticación en dos pasos está desactivada.",
     "totpPasswordWrong": "La contraseña no es correcta.",
+    "totpProofRequired": "Introduce primero tu contraseña y un código abajo.",
     "totpSetupRequired": "Tu administrador requiere la autenticación en dos pasos. Configúrala para continuar."
   },
   "video": {
@@ -879,6 +880,7 @@
   "errors": {
     "generic": "Algo salió mal. Inténtalo de nuevo.",
     "sessionExpired": "Tu sesión ha caducado. Inicia sesión de nuevo.",
+    "loginAttemptExpired": "Este intento de inicio de sesión ha caducado. Vuelve a empezar.",
     "invalidCredentials": "Nombre de usuario o contraseña no válidos.",
     "credentialsRequired": "El nombre de usuario y la contraseña son obligatorios.",
     "credentialsTooLong": "El nombre de usuario o la contraseña son demasiado largos.",
