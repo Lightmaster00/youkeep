@@ -968,5 +968,64 @@
     "instrumental": "Esta canción es instrumental.",
     "failed": "No se pudo cargar la letra.",
     "source": "Letra de"
+  },
+  "smartPlaylist": {
+    "badge": "Inteligente",
+    "new": "Nueva lista inteligente",
+    "edit": "Editar las reglas",
+    "intro": "Esta lista se llena sola con lo que cumple estas reglas. Solo tú puedes verla.",
+    "channels": "Canales",
+    "anyChannel": "Cualquier canal",
+    "categories": "Categorías",
+    "anyCategory": "Cualquier categoría",
+    "artists": "Artistas",
+    "anyArtist": "Cualquier artista",
+    "genres": "Géneros",
+    "anyGenre": "Cualquier género",
+    "addChoice": "Añadir más…",
+    "removeChoice": "Quitar {name}",
+    "followedOnly": "Solo mis suscripciones",
+    "likedOnly": "Solo canciones que me gustan",
+    "words": "Palabras del título",
+    "watched": "Vistos",
+    "watchedOption": {
+      "any": "Cualquiera",
+      "unwatched": "Sin terminar",
+      "started": "Empezados",
+      "watched": "Terminados"
+    },
+    "kind": "Tipo",
+    "kindOption": {
+      "video": "Vídeos",
+      "short": "Shorts",
+      "all": "Ambos"
+    },
+    "played": "Escuchadas",
+    "playedOption": {
+      "any": "Cualquiera",
+      "never": "Nunca escuchadas",
+      "notLately": "No en los últimos {days} días",
+      "played": "Escuchadas alguna vez"
+    },
+    "minMinutes": "Mínimo (min)",
+    "maxMinutes": "Máximo (min)",
+    "publishedWithin": "Publicados hace (días)",
+    "addedWithin": "Añadidas hace (días)",
+    "sort": "Orden",
+    "sortOption": {
+      "newest": "Más recientes primero",
+      "oldest": "Más antiguos primero",
+      "added": "Añadidos recientemente",
+      "shortest": "Más cortos primero",
+      "longest": "Más largos primero",
+      "popular": "Más vistos",
+      "random": "Al azar, cambia cada día",
+      "mostPlayed": "Más escuchadas",
+      "longUnheard": "Más tiempo sin escuchar primero",
+      "title": "Título"
+    },
+    "limit": "Como máximo",
+    "saveFailed": "No se pudo guardar la lista.",
+    "nothing": "Nada cumple las reglas por ahora."
   }
 }

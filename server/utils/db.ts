@@ -710,6 +710,10 @@ export function openDatabase(dbPath: string): Database.Database {
     );
   `);
 
+  // Smart playlists: their rules as JSON, instead of a list of entries.
+  try { db.exec(`ALTER TABLE personal_playlists ADD COLUMN rules TEXT;`); } catch (e) {}
+  try { db.exec(`ALTER TABLE music_user_playlists ADD COLUMN rules TEXT;`); } catch (e) {}
+
   // Song lyrics already asked for (lyrics.ts). No text at all: none were found.
   db.exec(`
     CREATE TABLE IF NOT EXISTS music_lyrics (

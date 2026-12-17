@@ -245,7 +245,8 @@ export function createTestDb(): Database.Database {
       user_id TEXT NOT NULL,
       visibility TEXT DEFAULT 'private' CHECK(visibility IN ('public', 'unlisted', 'private')),
       share_token TEXT UNIQUE,
-      created_at INTEGER NOT NULL
+      created_at INTEGER NOT NULL,
+      rules TEXT
     );
 
     CREATE TABLE personal_playlist_videos (
@@ -360,6 +361,7 @@ export function createTestDb(): Database.Database {
       description TEXT,
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL,
+      rules TEXT,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 

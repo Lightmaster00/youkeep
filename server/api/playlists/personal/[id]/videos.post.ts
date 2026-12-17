@@ -1,4 +1,5 @@
 import { defineEventHandler, createError } from 'h3';
+import { SMART_HAS_RULES } from '../../../../utils/smartPlaylists';
 import { readJsonObject, optionalString, badRequest } from '../../../../utils/validation';
 
 export default defineEventHandler(async (event) => {
@@ -12,7 +13,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const db = getDb();
-  const playlist = db.prepare('SELECT user_id, visibility FROM personal_playlists WHERE id = ?').get(id) as { user_id: string; visibility: string } | undefined;
+  const playlist = db.prepare('SELECT user_id, visibility, rules FROM personal_playlists WHERE id = ?').get(id) as { user_id: string; visibility: string; rules: string | null } | undefined;
 
   if (!playlist) {
     throw createError({
@@ -31,6 +32,8 @@ export default defineEventHandler(async (event) => {
       statusMessage: 'You do not have permission to edit this playlist.'
     });
   }
+
+  if (playlist.rules !== null) badRequest(SMART_HAS_RULES);
 
   const body = await readJsonObject(event);
   const action = body.action;

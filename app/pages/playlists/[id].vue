@@ -34,7 +34,7 @@
           
           <div class="playlist-meta-tags">
             <span :class="['visibility-tag', playlist.visibility]">
-              {{ visibilityLabel(playlist.visibility) }}
+              {{ playlist.rules ? t('smartPlaylist.badge') : visibilityLabel(playlist.visibility) }}
             </span>
             <span class="meta-item">{{ t('video.count', { count: videos.length.toLocaleString(locale) }, videos.length) }}</span>
           </div>
@@ -54,6 +54,14 @@
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
               {{ t('playlists.detail.playAll') }}
             </button>
+
+            <button
+              v-if="isOwner && playlist.rules"
+              class="btn btn-secondary"
+              data-testid="edit-rules"
+              style="width: 100%; justify-content: center; margin-top: 8px;"
+              @click="showRules = true"
+            >{{ t('smartPlaylist.edit') }}</button>
 
             <!-- Settings Modal Trigger -->
             <button 
@@ -75,7 +83,7 @@
         <EmptyState
           v-if="!videos.length"
           :title="t('playlists.detail.noVideosTitle')"
-          :description="t('playlists.detail.noVideosDesc')"
+          :description="playlist.rules ? t('smartPlaylist.nothing') : t('playlists.detail.noVideosDesc')"
           icon="video"
           :action-text="t('playlists.detail.browse')"
           @action="navigateTo('/')"
@@ -124,7 +132,7 @@
 
             <div class="video-row-actions">
               <button 
-                v-if="isAdmin || playlist.owner_name === user?.username" 
+                v-if="!playlist.rules && (isAdmin || playlist.owner_name === user?.username)" 
                 class="btn-remove-video" 
                 @click.stop="removeVideo(video.id)"
                 :title="t('playlists.detail.remove')"
@@ -138,10 +146,12 @@
       </div>
     </div>
 
+    <SmartPlaylistModal v-if="playlist?.rules" :show="showRules" kind="video" :playlist="playlist" @close="showRules = false" @saved="onRulesSaved" />
+
     <!-- Settings Modal -->
     <BaseModal :show="showSettingsModal" :title="t('playlists.detail.settingsTitle')" @close="showSettingsModal = false">
       <div style="padding: 4px 0;">
-        <div class="form-group mb-4">
+        <div v-if="!playlist.rules" class="form-group mb-4">
           <label style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px; display: block; font-weight: 600;">{{ t('playlists.detail.privacyMode') }}</label>
           <select v-model="playlist.visibility" @change="updateVisibility" class="form-input" style="width: 100%; background: rgba(0,0,0,0.3); padding: 12px; font-size: 14px; border: 1px solid rgba(255,255,255,0.1);">
             <option value="private">{{ t('playlists.detail.visPrivate') }}</option>
@@ -150,7 +160,7 @@
           </select>
         </div>
         
-        <div class="form-group" style="margin-top: 16px;">
+        <div v-if="!playlist.rules" class="form-group" style="margin-top: 16px;">
           <label style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px; display: block; font-weight: 600;">{{ t('playlists.detail.shareLink') }}</label>
           <button class="btn btn-secondary" @click="copyShareLink" style="width: 100%; justify-content: center; gap: 8px; display: flex; align-items: center;" :disabled="playlist.visibility === 'private'">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
@@ -218,6 +228,11 @@ const pending = ref(true);
 const error = ref<string | null>(null);
 const showSettingsModal = ref(false);
 const showDeleteModal = ref(false);
+const showRules = ref(false);
+const onRulesSaved = () => {
+  showRules.value = false;
+  fetchPlaylistDetails();
+};
 
 const fetchPlaylistDetails = async () => {
   pending.value = true;

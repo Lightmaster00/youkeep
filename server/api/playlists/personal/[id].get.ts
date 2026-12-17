@@ -1,5 +1,6 @@
 import { defineEventHandler, createError, getQuery } from 'h3';
 import { safeEqual } from '../../../utils/auth';
+import { playlistEntries, storedVideoRules } from '../../../utils/smartPlaylists';
 import { applyVideoTextLanguage } from '../../../utils/videoTranslations';
 
 export default defineEventHandler(async (event) => {
@@ -13,7 +14,7 @@ export default defineEventHandler(async (event) => {
 
   const db = getDb();
   const playlist = db.prepare(`
-    SELECT p.id, p.title, p.description, p.user_id, p.visibility, p.share_token, p.created_at, u.username as owner_name
+    SELECT p.id, p.title, p.description, p.user_id, p.visibility, p.share_token, p.created_at, p.rules, u.username as owner_name
     FROM personal_playlists p
     JOIN users u ON p.user_id = u.id
     WHERE p.id = ?
@@ -39,6 +40,7 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, statusMessage: 'Playlist not found.' });
   }
 
+  const entries = playlistEntries(db, playlist);
   const videos = db.prepare(`
     SELECT
       v.id,
@@ -54,12 +56,11 @@ export default defineEventHandler(async (event) => {
       v.was_live,
       c.title as channel_title,
       pv.position
-    FROM personal_playlist_videos pv
+    FROM ${entries.sql} pv
     JOIN videos v ON pv.video_id = v.id
     JOIN channels c ON v.channel_id = c.id
-    WHERE pv.playlist_id = ?
     ORDER BY pv.position ASC
-  `).all(id) as { id: string }[];
+  `).all(entries.param) as { id: string }[];
 
   // Only the videos this viewer may watch, the owner included: a video that
   // became hidden (or whose channel access was revoked) after it was added
@@ -68,6 +69,8 @@ export default defineEventHandler(async (event) => {
     ? videos
     : (await Promise.all(videos.map(async (v) => (await canAccessVideo(v.id, event)) ? v : null)))
         .filter((v): v is typeof videos[number] => v !== null);
+
+  playlist.rules = storedVideoRules(playlist.rules);
 
   // The share token belongs to the owner (and admins).
   if (!isOwner) delete playlist.share_token;

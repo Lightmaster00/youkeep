@@ -968,5 +968,64 @@
     "instrumental": "Ce titre est instrumental.",
     "failed": "Les paroles n'ont pas pu être chargées.",
     "source": "Paroles fournies par"
+  },
+  "smartPlaylist": {
+    "badge": "Intelligente",
+    "new": "Nouvelle playlist intelligente",
+    "edit": "Modifier les règles",
+    "intro": "Cette playlist se remplit toute seule avec ce qui correspond à ces règles. Vous seul pouvez la voir.",
+    "channels": "Chaînes",
+    "anyChannel": "Toutes les chaînes",
+    "categories": "Catégories",
+    "anyCategory": "Toutes les catégories",
+    "artists": "Artistes",
+    "anyArtist": "Tous les artistes",
+    "genres": "Genres",
+    "anyGenre": "Tous les genres",
+    "addChoice": "En ajouter…",
+    "removeChoice": "Retirer {name}",
+    "followedOnly": "Seulement mes abonnements",
+    "likedOnly": "Seulement les titres que j'aime",
+    "words": "Mots du titre",
+    "watched": "Déjà vues",
+    "watchedOption": {
+      "any": "Peu importe",
+      "unwatched": "Pas terminées",
+      "started": "Commencées",
+      "watched": "Terminées"
+    },
+    "kind": "Type",
+    "kindOption": {
+      "video": "Vidéos",
+      "short": "Shorts",
+      "all": "Les deux"
+    },
+    "played": "Écoute",
+    "playedOption": {
+      "any": "Peu importe",
+      "never": "Jamais écoutés",
+      "notLately": "Pas depuis {days} jours",
+      "played": "Écoutés au moins une fois"
+    },
+    "minMinutes": "Au moins (min)",
+    "maxMinutes": "Au plus (min)",
+    "publishedWithin": "Publiées depuis (jours)",
+    "addedWithin": "Ajoutés depuis (jours)",
+    "sort": "Ordre",
+    "sortOption": {
+      "newest": "Les plus récentes d'abord",
+      "oldest": "Les plus anciennes d'abord",
+      "added": "Ajout récent",
+      "shortest": "Les plus courtes d'abord",
+      "longest": "Les plus longues d'abord",
+      "popular": "Les plus vues",
+      "random": "Au hasard, change chaque jour",
+      "mostPlayed": "Les plus écoutés",
+      "longUnheard": "Pas écoutés depuis longtemps d'abord",
+      "title": "Titre"
+    },
+    "limit": "Au maximum",
+    "saveFailed": "La playlist n'a pas pu être enregistrée.",
+    "nothing": "Rien ne correspond aux règles pour le moment."
   }
 }

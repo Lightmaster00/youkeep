@@ -968,5 +968,64 @@
     "instrumental": "这是一首纯音乐。",
     "failed": "无法加载歌词。",
     "source": "歌词来源："
+  },
+  "smartPlaylist": {
+    "badge": "智能",
+    "new": "新建智能播放列表",
+    "edit": "编辑规则",
+    "intro": "此播放列表会自动收录符合规则的内容，仅你可见。",
+    "channels": "频道",
+    "anyChannel": "任意频道",
+    "categories": "类别",
+    "anyCategory": "任意类别",
+    "artists": "艺人",
+    "anyArtist": "任意艺人",
+    "genres": "流派",
+    "anyGenre": "任意流派",
+    "addChoice": "继续添加…",
+    "removeChoice": "移除 {name}",
+    "followedOnly": "仅我订阅的频道",
+    "likedOnly": "仅我喜欢的歌曲",
+    "words": "标题中的词",
+    "watched": "观看状态",
+    "watchedOption": {
+      "any": "不限",
+      "unwatched": "未看完",
+      "started": "已开始",
+      "watched": "已看完"
+    },
+    "kind": "类型",
+    "kindOption": {
+      "video": "视频",
+      "short": "Shorts",
+      "all": "两者"
+    },
+    "played": "播放状态",
+    "playedOption": {
+      "any": "不限",
+      "never": "从未播放",
+      "notLately": "最近 {days} 天未播放",
+      "played": "至少播放过一次"
+    },
+    "minMinutes": "最短（分钟）",
+    "maxMinutes": "最长（分钟）",
+    "publishedWithin": "发布于最近（天）",
+    "addedWithin": "添加于最近（天）",
+    "sort": "排序",
+    "sortOption": {
+      "newest": "最新优先",
+      "oldest": "最早优先",
+      "added": "最近添加",
+      "shortest": "最短优先",
+      "longest": "最长优先",
+      "popular": "观看最多",
+      "random": "随机（每天更新）",
+      "mostPlayed": "播放最多",
+      "longUnheard": "最久未听优先",
+      "title": "标题"
+    },
+    "limit": "最多",
+    "saveFailed": "无法保存播放列表。",
+    "nothing": "目前没有符合规则的内容。"
   }
 }

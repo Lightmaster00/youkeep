@@ -968,5 +968,64 @@
     "instrumental": "This song is instrumental.",
     "failed": "The lyrics could not be loaded.",
     "source": "Lyrics from"
+  },
+  "smartPlaylist": {
+    "badge": "Smart",
+    "new": "New smart playlist",
+    "edit": "Edit the rules",
+    "intro": "This playlist fills itself with whatever matches these rules. Only you can see it.",
+    "channels": "Channels",
+    "anyChannel": "Any channel",
+    "categories": "Categories",
+    "anyCategory": "Any category",
+    "artists": "Artists",
+    "anyArtist": "Any artist",
+    "genres": "Genres",
+    "anyGenre": "Any genre",
+    "addChoice": "Add another…",
+    "removeChoice": "Remove {name}",
+    "followedOnly": "Only channels I subscribe to",
+    "likedOnly": "Only songs I like",
+    "words": "Words in the title",
+    "watched": "Watched",
+    "watchedOption": {
+      "any": "Any",
+      "unwatched": "Not finished",
+      "started": "Started",
+      "watched": "Finished"
+    },
+    "kind": "Type",
+    "kindOption": {
+      "video": "Videos",
+      "short": "Shorts",
+      "all": "Both"
+    },
+    "played": "Played",
+    "playedOption": {
+      "any": "Any",
+      "never": "Never played",
+      "notLately": "Not in the last {days} days",
+      "played": "Played at least once"
+    },
+    "minMinutes": "At least (min)",
+    "maxMinutes": "At most (min)",
+    "publishedWithin": "Published in the last (days)",
+    "addedWithin": "Added in the last (days)",
+    "sort": "Order",
+    "sortOption": {
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "added": "Recently added",
+      "shortest": "Shortest first",
+      "longest": "Longest first",
+      "popular": "Most viewed",
+      "random": "Shuffled, new every day",
+      "mostPlayed": "Most played",
+      "longUnheard": "Longest unheard first",
+      "title": "Title"
+    },
+    "limit": "At most",
+    "saveFailed": "The playlist could not be saved.",
+    "nothing": "Nothing matches the rules right now."
   }
 }

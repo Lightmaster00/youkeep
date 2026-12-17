@@ -968,5 +968,64 @@
     "instrumental": "Questo brano è strumentale.",
     "failed": "Impossibile caricare il testo.",
     "source": "Testo da"
+  },
+  "smartPlaylist": {
+    "badge": "Intelligente",
+    "new": "Nuova playlist intelligente",
+    "edit": "Modifica le regole",
+    "intro": "Questa playlist si riempie da sola con ciò che rispetta le regole. Solo tu puoi vederla.",
+    "channels": "Canali",
+    "anyChannel": "Qualsiasi canale",
+    "categories": "Categorie",
+    "anyCategory": "Qualsiasi categoria",
+    "artists": "Artisti",
+    "anyArtist": "Qualsiasi artista",
+    "genres": "Generi",
+    "anyGenre": "Qualsiasi genere",
+    "addChoice": "Aggiungi altro…",
+    "removeChoice": "Rimuovi {name}",
+    "followedOnly": "Solo le mie iscrizioni",
+    "likedOnly": "Solo i brani che mi piacciono",
+    "words": "Parole nel titolo",
+    "watched": "Visti",
+    "watchedOption": {
+      "any": "Qualsiasi",
+      "unwatched": "Non finiti",
+      "started": "Iniziati",
+      "watched": "Finiti"
+    },
+    "kind": "Tipo",
+    "kindOption": {
+      "video": "Video",
+      "short": "Shorts",
+      "all": "Entrambi"
+    },
+    "played": "Ascolti",
+    "playedOption": {
+      "any": "Qualsiasi",
+      "never": "Mai ascoltati",
+      "notLately": "Non negli ultimi {days} giorni",
+      "played": "Ascoltati almeno una volta"
+    },
+    "minMinutes": "Almeno (min)",
+    "maxMinutes": "Al massimo (min)",
+    "publishedWithin": "Pubblicati da (giorni)",
+    "addedWithin": "Aggiunti da (giorni)",
+    "sort": "Ordine",
+    "sortOption": {
+      "newest": "Prima i più recenti",
+      "oldest": "Prima i più vecchi",
+      "added": "Aggiunti di recente",
+      "shortest": "Prima i più brevi",
+      "longest": "Prima i più lunghi",
+      "popular": "Più visti",
+      "random": "Casuale, cambia ogni giorno",
+      "mostPlayed": "Più ascoltati",
+      "longUnheard": "Prima i non ascoltati da più tempo",
+      "title": "Titolo"
+    },
+    "limit": "Al massimo",
+    "saveFailed": "Impossibile salvare la playlist.",
+    "nothing": "Al momento nulla rispetta le regole."
   }
 }
