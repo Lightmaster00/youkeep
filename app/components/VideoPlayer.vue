@@ -24,7 +24,7 @@
       :poster="video.local_thumbnail_path || youtubeThumb(video.id, video.is_short ? 'short' : 'video')"
       :src="video.local_video_path ? `${video.local_video_path}${tokenQuery}` : ''"
       preload="metadata"
-      :loop="video?.is_short === 1"
+      :loop="video?.is_short === 1 && !sleepAtEnd"
       @click="togglePlay"
       @timeupdate="onTimeUpdate"
       @seeked="syncMediaSession"
@@ -150,7 +150,7 @@
 
           <!-- Time Display -->
           <span class="time-display">
-            {{ formatTime(currentTime) }} / {{ formatTime(videoDuration) }}
+            {{ formatTime(currentTime) }}<span class="time-total"> / {{ formatTime(videoDuration) }}</span>
           </span>
         </div>
 
@@ -204,6 +204,8 @@
             </div>
           </div>
 
+          <SleepTimerMenu kind="video" :size="20" :max-height="menuMaxHeight" class="sleep-control" @open="onSleepMenuOpen" />
+
           <!-- Theater Mode -->
           <button class="ctrl-btn theater-btn" @click="toggleTheaterMode" :title="isTheaterMode ? t('player.exitTheater') : t('player.theater')">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect></svg>
@@ -224,6 +226,8 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { youtubeThumb } from '~/utils/thumb';
 import { isAudioOnlyVideo } from '~/utils/audioOnly';
+import { useOutputVolume } from '~/composables/useOutputVolume';
+import { useSleepTimer } from '~/composables/useSleepTimer';
 import { claimMediaSession, releaseMediaSession, updateMediaSession } from '~/utils/mediaSession';
 
 const { t } = useI18n();
@@ -264,6 +268,8 @@ const showControls = ref(true);
 const currentTime = ref(0);
 const videoDuration = ref(0);
 const currentVolume = ref(1);
+const { atEnd: sleepAtEnd } = useSleepTimer();
+const { readBack: readBackVolume } = useOutputVolume(videoPlayer, currentVolume);
 const currentSpeed = ref(1);
 const showSpeedMenu = ref(false);
 const playedPercent = ref(0);
@@ -312,6 +318,12 @@ function fitMenus() {
 const toggleSubtitlesMenu = () => {
   fitMenus();
   showSubtitlesMenu.value = !showSubtitlesMenu.value;
+  showSpeedMenu.value = false;
+};
+
+const onSleepMenuOpen = () => {
+  fitMenus();
+  showSubtitlesMenu.value = false;
   showSpeedMenu.value = false;
 };
 
@@ -379,7 +391,6 @@ const setVolume = (e: Event) => {
   const v = videoPlayer.value;
   if (!v) return;
   const val = parseFloat((e.target as HTMLInputElement).value);
-  v.volume = val;
   currentVolume.value = val;
   if (val > 0 && v.muted) {
     v.muted = false;
@@ -390,7 +401,7 @@ const setVolume = (e: Event) => {
 const onVolumeChange = () => {
   const v = videoPlayer.value;
   if (!v) return;
-  currentVolume.value = v.volume;
+  readBackVolume();
   isMuted.value = v.muted;
 };
 
@@ -617,13 +628,13 @@ const handleKeydown = (e: KeyboardEvent) => {
     case 'ArrowUp':
       e.preventDefault();
       if (videoPlayer.value) {
-        videoPlayer.value.volume = Math.min(1, videoPlayer.value.volume + 0.1);
+        currentVolume.value = Math.min(1, currentVolume.value + 0.1);
       }
       break;
     case 'ArrowDown':
       e.preventDefault();
       if (videoPlayer.value) {
-        videoPlayer.value.volume = Math.max(0, videoPlayer.value.volume - 0.1);
+        currentVolume.value = Math.max(0, currentVolume.value - 0.1);
       }
       break;
     case 'f':
@@ -1014,6 +1025,16 @@ defineExpose({ videoEl: videoPlayer });
   font-weight: 500;
 }
 
+.sleep-control :deep(.sleep-timer-btn) {
+  min-width: 36px;
+  height: 36px;
+  color: white;
+}
+
+.sleep-control :deep(.sleep-timer-btn.active) {
+  color: var(--accent-primary-hover);
+}
+
 /* Speed Control */
 .speed-control {
   position: relative;
@@ -1145,6 +1166,11 @@ defineExpose({ videoEl: videoPlayer });
 
 @media (max-width: 480px) {
   .skip-btn {
+    display: none;
+  }
+
+  /* Leaves its place to the sleep timer. */
+  .time-total {
     display: none;
   }
 }

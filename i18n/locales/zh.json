@@ -949,5 +949,17 @@
     "shorts": "Shorts",
     "shows": "节目",
     "trailers": "预告片"
+  },
+  "sleepTimer": {
+    "title": "睡眠定时器",
+    "turnOff": "关闭定时器",
+    "minutes": "{count} 分钟",
+    "end": {
+      "video": "本视频结束时",
+      "track": "本歌曲结束时",
+      "episode": "本集结束时"
+    },
+    "stopsIn": "睡眠定时器：{count} 分钟后停止",
+    "stopsAtEnd": "睡眠定时器：播完后停止"
   }
 }

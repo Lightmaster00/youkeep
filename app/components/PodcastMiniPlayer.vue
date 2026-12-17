@@ -65,6 +65,7 @@
       >
         <option v-for="rate in PLAYBACK_RATES" :key="rate" :value="rate">{{ t('podcasts.player.rate', { rate: rate.toLocaleString(locale) }) }}</option>
       </select>
+      <SleepTimerMenu kind="episode" />
     </div>
   </div>
 </template>
@@ -77,6 +78,8 @@ import { useMusicPlayer } from '~/composables/useMusicPlayer';
 import { useToast } from '~/composables/useToast';
 import { useActiveMiniPlayer } from '~/composables/useActiveMiniPlayer';
 import { usePlayerMediaSession } from '~/composables/usePlayerMediaSession';
+import { useOutputVolume } from '~/composables/useOutputVolume';
+import { useSleepTimer } from '~/composables/useSleepTimer';
 
 const {
   currentEpisode, isPlaying, currentTime, duration, playbackRate, audioEl,
@@ -97,6 +100,8 @@ const showBar = computed(() => !!currentEpisode.value && (activeType.value === '
 const toast = useToast();
 const { t, locale } = useI18n();
 const audioElRef = ref<HTMLAudioElement | null>(null);
+const { stopsHere } = useSleepTimer();
+useOutputVolume(audioElRef, ref(1));
 
 // Before metadata loads, duration.value is 0 — fall back to the RSS duration
 // so the right-hand time label isn't stuck at 0:00 on a restored episode.
@@ -158,6 +163,7 @@ function onLoadedMetadata() {
 // No queue, so there is nothing to advance to — just stop and persist the
 // finished position.
 function onEnded() {
+  stopsHere();
   isPlaying.value = false;
   saveToLocalStorage();
   syncProgress({ force: true, completed: true });

@@ -4,6 +4,8 @@
 // Must run in a Nuxt context (it uses useState); useAuth wraps it in
 // nuxtApp.runWithContext.
 
+import { useSleepTimer } from '~/composables/useSleepTimer';
+
 // Per-user localStorage keys. youkeep:sidebar-panel (a layout choice) and the
 // feed seed (random, not personal) are kept on purpose.
 export const USER_LOCAL_STORAGE_KEYS = [
@@ -56,6 +58,7 @@ export function writeClientOwner(userId: string | null) {
 }
 
 export function clearUserClientState() {
+  useSleepTimer().cancel();
   // Players: stop the audio first, then forget what was loaded.
   stopMedia(useState<HTMLMediaElement | null>('music_player_audio_el').value);
   stopMedia(useState<HTMLMediaElement | null>('podcast_player_audio_el').value);

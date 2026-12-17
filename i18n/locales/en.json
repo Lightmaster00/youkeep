@@ -949,5 +949,17 @@
     "shorts": "Shorts",
     "shows": "Shows",
     "trailers": "Trailers"
+  },
+  "sleepTimer": {
+    "title": "Sleep timer",
+    "turnOff": "Turn off the timer",
+    "minutes": "{count} minute | {count} minutes",
+    "end": {
+      "video": "End of this video",
+      "track": "End of this song",
+      "episode": "End of this episode"
+    },
+    "stopsIn": "Sleep timer: stops in {count} minute | Sleep timer: stops in {count} minutes",
+    "stopsAtEnd": "Sleep timer: stops at the end"
   }
 }

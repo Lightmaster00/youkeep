@@ -949,5 +949,17 @@
     "shorts": "Shorts",
     "shows": "Émissions",
     "trailers": "Bandes-annonces"
+  },
+  "sleepTimer": {
+    "title": "Minuterie de sommeil",
+    "turnOff": "Arrêter la minuterie",
+    "minutes": "{count} minute | {count} minutes",
+    "end": {
+      "video": "À la fin de la vidéo",
+      "track": "À la fin du titre",
+      "episode": "À la fin de l'épisode"
+    },
+    "stopsIn": "Minuterie de sommeil : arrêt dans {count} minute | Minuterie de sommeil : arrêt dans {count} minutes",
+    "stopsAtEnd": "Minuterie de sommeil : arrêt à la fin"
   }
 }

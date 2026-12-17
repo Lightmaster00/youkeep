@@ -949,5 +949,17 @@
     "shorts": "ショート",
     "shows": "番組",
     "trailers": "予告編"
+  },
+  "sleepTimer": {
+    "title": "スリープタイマー",
+    "turnOff": "タイマーをオフにする",
+    "minutes": "{count}分",
+    "end": {
+      "video": "この動画の終わり",
+      "track": "この曲の終わり",
+      "episode": "このエピソードの終わり"
+    },
+    "stopsIn": "スリープタイマー：あと{count}分で停止",
+    "stopsAtEnd": "スリープタイマー：終わりで停止"
   }
 }

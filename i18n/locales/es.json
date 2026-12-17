@@ -949,5 +949,17 @@
     "shorts": "Shorts",
     "shows": "Programas",
     "trailers": "Tráileres"
+  },
+  "sleepTimer": {
+    "title": "Temporizador de apagado",
+    "turnOff": "Desactivar el temporizador",
+    "minutes": "{count} minuto | {count} minutos",
+    "end": {
+      "video": "Al final del vídeo",
+      "track": "Al final de la canción",
+      "episode": "Al final del episodio"
+    },
+    "stopsIn": "Temporizador: se detiene en {count} minuto | Temporizador: se detiene en {count} minutos",
+    "stopsAtEnd": "Temporizador: se detiene al final"
   }
 }

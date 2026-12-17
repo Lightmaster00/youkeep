@@ -949,5 +949,17 @@
     "shorts": "Shorts",
     "shows": "Programmi",
     "trailers": "Trailer"
+  },
+  "sleepTimer": {
+    "title": "Timer di spegnimento",
+    "turnOff": "Disattiva il timer",
+    "minutes": "{count} minuto | {count} minuti",
+    "end": {
+      "video": "Alla fine del video",
+      "track": "Alla fine del brano",
+      "episode": "Alla fine dell'episodio"
+    },
+    "stopsIn": "Timer di spegnimento: stop tra {count} minuto | Timer di spegnimento: stop tra {count} minuti",
+    "stopsAtEnd": "Timer di spegnimento: stop alla fine"
   }
 }
