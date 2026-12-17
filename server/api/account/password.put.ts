@@ -2,7 +2,7 @@ import { defineEventHandler, createError, getCookie } from 'h3';
 import { requireSessionUser, hashPassword, verifyPassword, createSession, SESSION_COOKIE_NAME } from '../../utils/auth';
 import { getDb } from '../../utils/db';
 import { readJsonObject, validatePassword } from '../../utils/validation';
-import { isLoginLocked, recordFailedLogin, clearLoginAttempts } from '../../utils/rateLimit';
+import { isLoginLocked, recordFailedLogin, clearLoginAttempts, passwordCheckKey } from '../../utils/rateLimit';
 import { recordSecurityEvent } from '../../utils/securityLog';
 
 // Changing your own password requires the current one. For a user flagged
@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
   const password = validatePassword(body.password);
 
   // Wrong current passwords are throttled per user, like login attempts.
-  const rateLimitKey = `password-change:${userSession.id}`;
+  const rateLimitKey = passwordCheckKey(userSession.id);
   const { locked, retryAfterMs } = isLoginLocked(rateLimitKey);
   if (locked) {
     throw createError({

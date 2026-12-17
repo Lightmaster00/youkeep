@@ -97,6 +97,8 @@
     "setupSubmit": "设置 YouKeep",
     "passwordsMismatch": "两次输入的密码不一致。",
     "setupFailed": "设置失败。",
+    "setupCode": "安装代码",
+    "setupCodeHint": "您不在此服务器的本地网络中。代码位于 YouKeep 日志中（docker logs youkeep）。",
     "incorrect": "凭据不正确。",
     "authFailed": "身份验证失败",
     "totpCodeLabel": "验证码"

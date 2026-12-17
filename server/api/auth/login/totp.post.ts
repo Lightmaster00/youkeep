@@ -4,7 +4,8 @@ import { createSession } from '../../../utils/auth';
 import { readJsonObject } from '../../../utils/validation';
 import { totpLockStatus, recordFailedTotpAttempt, clearTotpAttemptsFor } from '../../../utils/rateLimit';
 import { getClientIp } from '../../../utils/trustProxy';
-import { recordSecurityEvent, isKnownLoginIp } from '../../../utils/securityLog';
+import { recordSecurityEvent, recordLockedLogin, isKnownLoginIp } from '../../../utils/securityLog';
+import { rememberDevice } from '../../../utils/deviceCookie';
 import { verifyTotpChallenge } from '../../../utils/totpChallenge';
 import { decryptTotpSecret, verifyTotp, useRecoveryCode } from '../../../utils/totp';
 
@@ -28,14 +29,14 @@ export default defineEventHandler(async (event) => {
 
   // The same lockout as the password step: a burst of wrong codes locks too.
   const db = getDb();
-  const user = db.prepare('SELECT id, username, totp_secret_enc FROM users WHERE id = ? AND totp_enabled = 1').get(challenge.userId) as
-    { id: string; username: string; totp_secret_enc: string | null } | undefined;
+  const user = db.prepare('SELECT id, username, password_hash, totp_secret_enc FROM users WHERE id = ? AND totp_enabled = 1').get(challenge.userId) as
+    { id: string; username: string; password_hash: string; totp_secret_enc: string | null } | undefined;
   // Two-factor turned off in between: the password step opens the session itself.
   if (!user) throw expiredLogin();
 
   const { locked, retryAfterMs } = totpLockStatus(ip, user.username, user.id);
   if (locked) {
-    recordSecurityEvent(event, 'login_failed', { userId: user.id, username: user.username, reason: 'rate_limited' });
+    recordLockedLogin(event, { userId: user.id, username: user.username });
     throw createError({
       statusCode: 429,
       statusMessage: `Too many failed login attempts. Try again in ${Math.ceil((retryAfterMs || 0) / 1000 / 60)} minute(s).`,
@@ -70,6 +71,7 @@ export default defineEventHandler(async (event) => {
   // The session records that a code was just proved: creating an API token
   // from it needs one less than ten minutes old while two-factor is on.
   const sessionId = await createSession(user.id, event, { remember: body.remember === true });
+  rememberDevice(event, user);
   db.prepare('UPDATE sessions SET totp_verified_at = ? WHERE id = ?').run(Date.now(), sessionId);
 
   if (!isKnownLoginIp(user.id, ip)) {

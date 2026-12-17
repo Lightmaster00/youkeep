@@ -97,6 +97,8 @@
     "setupSubmit": "YouKeep をセットアップ",
     "passwordsMismatch": "パスワードが一致しません。",
     "setupFailed": "セットアップに失敗しました。",
+    "setupCode": "セットアップコード",
+    "setupCodeHint": "このサーバーのローカルネットワークの外からアクセスしています。コードは YouKeep のログにあります（docker logs youkeep）。",
     "incorrect": "認証情報が正しくありません。",
     "authFailed": "認証に失敗しました",
     "totpCodeLabel": "認証コード"

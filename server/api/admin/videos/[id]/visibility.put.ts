@@ -1,4 +1,5 @@
 import { defineEventHandler, readBody, createError } from 'h3';
+import { isStricter } from '../../../../utils/videoAccess';
 
 export default defineEventHandler(async (event) => {
   await requireAdmin(event);
@@ -15,7 +16,9 @@ export default defineEventHandler(async (event) => {
   }
 
   const db = getDb();
-  db.prepare('UPDATE videos SET visibility = ? WHERE id = ?').run(visibility, videoId);
+  // Restricting a video also ends the share links made while it was open.
+  const before = db.prepare('SELECT visibility FROM videos WHERE id = ?').get(videoId) as { visibility: string | null } | undefined;
+  db.prepare(`UPDATE videos SET visibility = ?${isStricter(visibility, before?.visibility) ? ', share_token = NULL' : ''} WHERE id = ?`).run(visibility, videoId);
 
   return { success: true };
 });

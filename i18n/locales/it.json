@@ -97,6 +97,8 @@
     "setupSubmit": "Configura YouKeep",
     "passwordsMismatch": "Le password non coincidono.",
     "setupFailed": "Configurazione non riuscita.",
+    "setupCode": "Codice di configurazione",
+    "setupCodeHint": "Sei fuori dalla rete locale di questo server. Il codice si trova nel registro di YouKeep (docker logs youkeep).",
     "incorrect": "Credenziali errate.",
     "authFailed": "Autenticazione non riuscita",
     "totpCodeLabel": "Codice di autenticazione"

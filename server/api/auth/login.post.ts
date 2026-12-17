@@ -4,10 +4,11 @@ import { getDb } from '../../utils/db';
 import { verifyPassword, createSession } from '../../utils/auth';
 import { loginLockStatus, recordFailedLoginAttempt, clearLoginAttemptsFor } from '../../utils/rateLimit';
 import { getClientIp, trustedProxyHops } from '../../utils/trustProxy';
-import { recordSecurityEvent, isKnownLoginIp } from '../../utils/securityLog';
+import { recordSecurityEvent, recordLockedLogin, isKnownLoginIp } from '../../utils/securityLog';
 import { createTotpChallenge } from '../../utils/totpChallenge';
 import { readChildRules } from '../../utils/childAccounts';
 import { isTotpSetupRequired } from '../../utils/totp';
+import { isRememberedDevice, rememberDevice } from '../../utils/deviceCookie';
 
 export default defineEventHandler(async (event) => {
   const body = await readJsonObject(event);
@@ -30,10 +31,21 @@ export default defineEventHandler(async (event) => {
   // client could pick a fresh rate-limit bucket on every attempt).
   const ip = getClientIp(event);
 
+  const db = getDb();
+  // Exact lookup of the normalized name; accounts created before usernames
+  // were normalized may still be stored in their raw form.
+  let user = db.prepare('SELECT * FROM users WHERE username = ?').get(username) as any;
+  if (!user && rawUsername !== username) {
+    user = db.prepare('SELECT * FROM users WHERE username = ?').get(rawUsername) as any;
+  }
+  // The lock on guessing one account from many addresses spares the devices
+  // and addresses its owner already used.
+  const knownDevice = !!user && (isRememberedDevice(event, user) || isKnownLoginIp(user.id, ip));
+
   // A locked-out attempt is refused even with the right password.
-  const { locked, retryAfterMs } = loginLockStatus(ip, username);
+  const { locked, retryAfterMs } = loginLockStatus(ip, username, knownDevice);
   if (locked) {
-    recordSecurityEvent(event, 'login_failed', { username, reason: 'rate_limited' });
+    recordLockedLogin(event, { userId: user?.id ?? null, username });
     const minutes = Math.ceil((retryAfterMs || 0) / 1000 / 60);
     // Behind a reverse proxy without TRUST_PROXY every visitor shares the
     // proxy's address, so one person's failures lock everyone out.
@@ -46,14 +58,6 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const db = getDb();
-  // Exact lookup of the normalized name; accounts created before usernames
-  // were normalized may still be stored in their raw form.
-  let user = db.prepare('SELECT * FROM users WHERE username = ?').get(username) as any;
-  if (!user && rawUsername !== username) {
-    user = db.prepare('SELECT * FROM users WHERE username = ?').get(rawUsername) as any;
-  }
-
   // verifyPassword runs a full bcrypt comparison even for an unknown user, so
   // the response time does not reveal whether the username exists.
   const passwordOk = await verifyPassword(password, user?.password_hash);
@@ -61,10 +65,10 @@ export default defineEventHandler(async (event) => {
   // Parallel attempts all pass the check above before any of them is
   // recorded: check again now, so a burst cannot exceed the limit. Refused
   // with the same 429 whether or not this password was the right one.
-  const after = loginLockStatus(ip, username);
+  const after = loginLockStatus(ip, username, knownDevice);
   if (after.locked) {
     if (!user || !passwordOk) recordFailedLoginAttempt(ip, username);
-    recordSecurityEvent(event, 'login_failed', { userId: user?.id ?? null, username, reason: 'rate_limited' });
+    recordLockedLogin(event, { userId: user?.id ?? null, username });
     throw createError({
       statusCode: 429,
       statusMessage: `Too many failed login attempts. Try again in ${Math.ceil((after.retryAfterMs || 0) / 1000 / 60)} minute(s).`
@@ -97,6 +101,7 @@ export default defineEventHandler(async (event) => {
 
   // "Remember me": without it the session also ends after 24 h unused.
   await createSession(user.id, event, { remember: body.remember === true });
+  rememberDevice(event, user);
   if (!isKnownLoginIp(user.id, ip)) {
     recordSecurityEvent(event, 'login_new_ip', { userId: user.id, username: user.username });
   }

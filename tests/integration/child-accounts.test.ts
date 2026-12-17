@@ -209,7 +209,10 @@ describe('visitors must sign in', () => {
       await expect(gate(null, p), p).rejects.toMatchObject({ statusCode: 401 });
     }
     await gate('s-member', '/api/videos');
-    for (const p of ['/api/auth/me', '/api/auth/login', '/api/settings/modules', '/', '/login', '/api/videos/ok?token=token-ok', '/downloads/a/b/c.mp4?token=token-ok']) await gate(null, p);
+    for (const p of ['/api/auth/me', '/api/auth/login', '/api/settings/modules', '/', '/login', '/api/videos/ok?token=token-ok', '/api/videos/ok/loudness?token=token-ok', '/downloads/Cartoons/T%20%5Bok%5D/T%20%5Bok%5D.mp4?token=token-ok', '/downloads/Cartoons/ok.mp4?token=token-ok', '/downloads-dearrow/ok?token=token-ok']) await gate(null, p);
+    // A link opens what was shared, nothing else of the library.
+    const others = ['/api/videos?token=token-ok', '/api/videos/subtitle-search?q=a&token=token-ok', '/api/home/feed?token=token-ok', '/api/videos/other?token=token-ok', '/api/playlists/p?token=token-ok', '/downloads/a/b/c.mp4?token=token-ok', '/downloads/Cartoons/T%20%5Bother%5D/x.mp4?token=token-ok', '/downloads-music/a/ok.m4a?token=token-ok'];
+    for (const p of others) await expect(gate(null, p), p).rejects.toMatchObject({ statusCode: 401 });
     await expect(gate(null, '/api/videos/ok/report?token=token-ok', 'POST')).rejects.toMatchObject({ statusCode: 401 });
     expect(await (modulesHandler as any)(event(null))).toMatchObject({ loginRequired: true });
   });
@@ -220,5 +223,11 @@ describe('visitors must sign in', () => {
     await expect(gate(null, '/api/playlists/p?token=playlist-token')).rejects.toMatchObject({ statusCode: 401 });
     db.prepare("UPDATE personal_playlists SET visibility = 'unlisted'").run();
     await gate(null, '/api/playlists/p?token=playlist-token');
+    await gate(null, '/api/playlists/personal/p?token=playlist-token');
+    // The videos in it open with the playlist's link, the others do not.
+    await expect(gate(null, '/api/videos/ok?token=playlist-token')).rejects.toMatchObject({ statusCode: 401 });
+    db.prepare("INSERT INTO personal_playlist_videos (playlist_id, video_id, position) VALUES ('p', 'ok', 0)").run();
+    await gate(null, '/api/videos/ok?token=playlist-token');
+    await expect(gate(null, '/api/playlists/personal?token=playlist-token')).rejects.toMatchObject({ statusCode: 401 });
   });
 });

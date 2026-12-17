@@ -1,6 +1,7 @@
 import { defineEventHandler, createError } from 'h3';
 import { getDb } from '../../../utils/db';
 import { requireSessionUser, verifyPassword } from '../../../utils/auth';
+import { isLoginLocked, passwordCheckKey, recordFailedLogin } from '../../../utils/rateLimit';
 import { readJsonObject } from '../../../utils/validation';
 import { generateTotpSecret, encryptTotpSecret, otpauthUrl, replaceRecoveryCodes, RECOVERY_CODE_COUNT } from '../../../utils/totp';
 
@@ -20,7 +21,13 @@ export default defineEventHandler(async (event) => {
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Account not found.' });
 
   // Step 1 of the spec: the password is confirmed before any secret exists.
+  const passwordKey = passwordCheckKey(session.id);
+  const guessing = isLoginLocked(passwordKey);
+  if (guessing.locked) {
+    throw createError({ statusCode: 429, statusMessage: `Too many failed attempts. Try again in ${Math.ceil((guessing.retryAfterMs || 0) / 1000 / 60)} minute(s).` });
+  }
   if (typeof body.password !== 'string' || !(await verifyPassword(body.password, row.password_hash))) {
+    recordFailedLogin(passwordKey);
     throw createError({ statusCode: 403, statusMessage: 'The password is not correct.' });
   }
 

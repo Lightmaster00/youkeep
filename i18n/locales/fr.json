@@ -97,6 +97,8 @@
     "setupSubmit": "Configurer YouKeep",
     "passwordsMismatch": "Les mots de passe ne correspondent pas.",
     "setupFailed": "Échec de la configuration.",
+    "setupCode": "Code d'installation",
+    "setupCodeHint": "Vous êtes hors du réseau local de ce serveur. Le code se trouve dans le journal de YouKeep (docker logs youkeep).",
     "incorrect": "Identifiants incorrects.",
     "authFailed": "Échec de l'authentification",
     "totpCodeLabel": "Code d'authentification"

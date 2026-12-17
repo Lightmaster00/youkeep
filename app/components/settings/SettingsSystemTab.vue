@@ -242,6 +242,8 @@
       </label>
     </div>
 
+    <InternetExposurePanel :login-required="requireLogin" />
+
     <details class="config-section glass-panel" data-testid="system-security" @toggle="onSecurityToggle">
       <summary class="system-summary">
         <span class="system-chevron" aria-hidden="true"></span>
@@ -325,6 +327,7 @@ import NotificationsPanel from '~/components/settings/NotificationsPanel.vue';
 import ArchiveCheckPanel from '~/components/settings/ArchiveCheckPanel.vue';
 import BackupsPanel from '~/components/settings/BackupsPanel.vue';
 import SecurityLogPanel from '~/components/settings/SecurityLogPanel.vue';
+import InternetExposurePanel from '~/components/settings/InternetExposurePanel.vue';
 import DownloadsBlockedBanner from '~/components/settings/DownloadsBlockedBanner.vue';
 
 const toast = useToast();
