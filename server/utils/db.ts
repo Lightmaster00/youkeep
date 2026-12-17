@@ -472,6 +472,10 @@ export function openDatabase(dbPath: string): Database.Database {
   // migration keep full access and never expire.
   try { db.exec(`ALTER TABLE api_tokens ADD COLUMN expires_at INTEGER;`); } catch (e) {}
   try { db.exec(`ALTER TABLE api_tokens ADD COLUMN scope TEXT NOT NULL DEFAULT 'full';`); } catch (e) {}
+  // Phones connected with the mobile app are tokens of kind 'device'
+  // (server/utils/devices.ts); the others were made by hand.
+  try { db.exec(`ALTER TABLE api_tokens ADD COLUMN kind TEXT NOT NULL DEFAULT 'token';`); } catch (e) {}
+  try { db.exec(`ALTER TABLE api_tokens ADD COLUMN platform TEXT;`); } catch (e) {}
   // Session idle timeout (server/utils/auth.ts): sessions from before this
   // migration count as "remember me" so nobody is signed out by an upgrade.
   try { db.exec(`ALTER TABLE sessions ADD COLUMN last_seen_at INTEGER;`); } catch (e) {}

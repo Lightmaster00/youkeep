@@ -1,19 +1,21 @@
 import { defineEventHandler, createError } from 'h3';
 import { readJsonObject, normalizeUsername } from '../../utils/validation';
 import { getDb } from '../../utils/db';
-import { verifyPassword, createSession } from '../../utils/auth';
+import { verifyPassword } from '../../utils/auth';
 import { loginLockStatus, recordFailedLoginAttempt, clearLoginAttemptsFor } from '../../utils/rateLimit';
 import { getClientIp, trustedProxyHops } from '../../utils/trustProxy';
 import { recordSecurityEvent, recordLockedLogin, isKnownLoginIp } from '../../utils/securityLog';
 import { createTotpChallenge } from '../../utils/totpChallenge';
-import { readChildRules } from '../../utils/childAccounts';
-import { isTotpSetupRequired } from '../../utils/totp';
-import { isRememberedDevice, rememberDevice } from '../../utils/deviceCookie';
+import { isRememberedDevice } from '../../utils/deviceCookie';
+import { readDeviceInfo } from '../../utils/devices';
+import { finishSignIn } from '../../utils/signIn';
 
 export default defineEventHandler(async (event) => {
   const body = await readJsonObject(event);
   const rawUsername = body.username;
   const password = body.password;
+  // The mobile app names its phone and gets a token instead of a cookie.
+  const device = readDeviceInfo(body.device);
 
   if (typeof rawUsername !== 'string' || typeof password !== 'string' || !rawUsername || !password) {
     throw createError({
@@ -100,22 +102,5 @@ export default defineEventHandler(async (event) => {
   clearLoginAttemptsFor(ip, username);
 
   // "Remember me": without it the session also ends after 24 h unused.
-  await createSession(user.id, event, { remember: body.remember === true });
-  rememberDevice(event, user);
-  if (!isKnownLoginIp(user.id, ip)) {
-    recordSecurityEvent(event, 'login_new_ip', { userId: user.id, username: user.username });
-  }
-
-  return {
-    success: true,
-    user: {
-      id: user.id,
-      username: user.username,
-      role: user.role,
-      mustChangePassword: user.must_change_password === 1,
-      totpEnabled: false,
-      child: readChildRules(user.child_rules),
-      totpSetupRequired: isTotpSetupRequired(db, user.id),
-    }
-  };
+  return finishSignIn(event, user, { remember: body.remember === true, device });
 });

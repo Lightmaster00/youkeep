@@ -14,6 +14,8 @@ export interface UserSession {
   mustChangePassword: boolean;
   /** How the request authenticated: a browser session cookie or an API token. */
   via: 'session' | 'token';
+  /** Set when the request comes from a phone connected with the mobile app. */
+  deviceId?: string;
   /** The limits of a child account; null for any other. */
   child?: ChildRules | null;
 }
@@ -310,6 +312,10 @@ export async function requireAdmin(event: H3Event): Promise<UserSession> {
       statusCode: 403,
       statusMessage: 'Forbidden. Admin privileges required.'
     });
+  }
+  // A lost phone must not be a way into the server's settings.
+  if (user.deviceId) {
+    throw createError({ statusCode: 403, statusMessage: 'Administration is done on the YouKeep site.' });
   }
   return user;
 }

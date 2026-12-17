@@ -164,6 +164,11 @@ export function passwordCheckKey(userId: string): string {
   return `password-change:${userId}`;
 }
 
+// --- QR code pairing -----------------------------------------------------------
+export function pairingIpKey(ip: string): string {
+  return `pair-ip:${addressKey(ip)}`;
+}
+
 // --- Generic per-key action limiter ------------------------------------------
 // Sliding window of timestamps per key, e.g. "20 video reports per user per hour".
 

@@ -1,11 +1,11 @@
 import { defineEventHandler, createError } from 'h3';
 import { getDb } from '../../../utils/db';
-import { createSession } from '../../../utils/auth';
 import { readJsonObject } from '../../../utils/validation';
 import { totpLockStatus, recordFailedTotpAttempt, clearTotpAttemptsFor } from '../../../utils/rateLimit';
 import { getClientIp } from '../../../utils/trustProxy';
-import { recordSecurityEvent, recordLockedLogin, isKnownLoginIp } from '../../../utils/securityLog';
-import { rememberDevice } from '../../../utils/deviceCookie';
+import { recordSecurityEvent, recordLockedLogin } from '../../../utils/securityLog';
+import { readDeviceInfo } from '../../../utils/devices';
+import { finishSignIn, type AccountRow } from '../../../utils/signIn';
 import { verifyTotpChallenge } from '../../../utils/totpChallenge';
 import { decryptTotpSecret, verifyTotp, useRecoveryCode } from '../../../utils/totp';
 
@@ -22,6 +22,7 @@ function expiredLogin() {
 export default defineEventHandler(async (event) => {
   const body = await readJsonObject(event);
   const ip = getClientIp(event);
+  const device = readDeviceInfo(body.device);
 
   // The challenge binds the account and the address; five minutes, no more.
   const challenge = verifyTotpChallenge(body.challenge);
@@ -29,8 +30,8 @@ export default defineEventHandler(async (event) => {
 
   // The same lockout as the password step: a burst of wrong codes locks too.
   const db = getDb();
-  const user = db.prepare('SELECT id, username, password_hash, totp_secret_enc FROM users WHERE id = ? AND totp_enabled = 1').get(challenge.userId) as
-    { id: string; username: string; password_hash: string; totp_secret_enc: string | null } | undefined;
+  const user = db.prepare('SELECT * FROM users WHERE id = ? AND totp_enabled = 1').get(challenge.userId) as
+    (AccountRow & { totp_secret_enc: string | null }) | undefined;
   // Two-factor turned off in between: the password step opens the session itself.
   if (!user) throw expiredLogin();
 
@@ -68,15 +69,5 @@ export default defineEventHandler(async (event) => {
   }
 
   clearTotpAttemptsFor(ip, user.username, user.id);
-  // The session records that a code was just proved: creating an API token
-  // from it needs one less than ten minutes old while two-factor is on.
-  const sessionId = await createSession(user.id, event, { remember: body.remember === true });
-  rememberDevice(event, user);
-  db.prepare('UPDATE sessions SET totp_verified_at = ? WHERE id = ?').run(Date.now(), sessionId);
-
-  if (!isKnownLoginIp(user.id, ip)) {
-    recordSecurityEvent(event, 'login_new_ip', { userId: user.id, username: user.username });
-  }
-
-  return { success: true };
+  return finishSignIn(event, user, { remember: body.remember === true, device, codeProved: true });
 });

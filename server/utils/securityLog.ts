@@ -22,6 +22,8 @@ export type SecurityEventType =
   | 'totp_reset'
   | 'token_created'
   | 'token_revoked'
+  | 'device_connected'
+  | 'device_removed'
   | 'user_created'
   | 'user_deleted'
   | 'user_role_changed'

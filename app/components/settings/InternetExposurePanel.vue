@@ -12,6 +12,14 @@
     </ul>
 
     <label class="advanced-switch exposure-switch">
+      <input type="checkbox" :checked="appOnly" :disabled="savingAppOnly" data-testid="app-only-toggle" @change="onAppOnlyChange" />
+      <span>
+        <strong>Site and YouKeep app only</strong><br />
+        <span class="section-desc">API tokens made by hand stop working, so scripts and other apps can no longer use this server. Visitors must sign in too. Connected phones and share links keep working.</span>
+      </span>
+    </label>
+
+    <label class="advanced-switch exposure-switch">
       <input type="checkbox" :checked="status?.adminLocalOnly ?? false" :disabled="saving || !status" data-testid="admin-local-only-toggle" @change="onAdminLocalChange" />
       <span>
         <strong>Administration from the local network only</strong><br />
@@ -26,6 +34,8 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useToast } from '~/composables/useToast';
 
 const props = defineProps<{ loginRequired: boolean }>();
+// Turning "site and app only" on also turns "Visitors must sign in" on.
+const emit = defineEmits<{ loginRequired: [on: boolean] }>();
 
 interface Exposure {
   https: boolean;
@@ -95,7 +105,34 @@ async function onAdminLocalChange(event: Event) {
   }
 }
 
-onMounted(load);
+const appOnly = ref(false);
+const savingAppOnly = ref(false);
+
+async function loadAppOnly() {
+  try {
+    appOnly.value = !!(await $fetch<{ enabled: boolean }>('/api/admin/settings/app-only'))?.enabled;
+  } catch { /* keep the default */ }
+}
+
+async function onAppOnlyChange(event: Event) {
+  const input = event.target as HTMLInputElement;
+  savingAppOnly.value = true;
+  try {
+    const saved = await $fetch<{ enabled: boolean; loginRequired: boolean }>('/api/admin/settings/app-only', { method: 'POST', body: { enabled: input.checked } });
+    appOnly.value = saved.enabled;
+    emit('loginRequired', saved.loginRequired);
+  } catch (err: any) {
+    toast.error(err?.data?.statusMessage || 'Could not save this setting.');
+  } finally {
+    input.checked = appOnly.value;
+    savingAppOnly.value = false;
+  }
+}
+
+onMounted(() => {
+  load();
+  loadAppOnly();
+});
 </script>
 
 <style scoped>

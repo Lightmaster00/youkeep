@@ -35,6 +35,7 @@ export const EXACT_MESSAGES: Record<string, string> = {
   'The password is not correct.': 'account.totpPasswordWrong',
   'That code is not correct.': 'account.totpEnableFailed',
   'This login attempt has expired. Start again.': 'errors.loginAttemptExpired',
+  'Two-factor is on: sign in to the site again with your code, then show the QR code.': 'account.phoneTwoFactor',
   'Too many reports. Try again later.': 'errors.tooManyReports',
 };
 
