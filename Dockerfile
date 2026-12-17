@@ -22,6 +22,7 @@ RUN apk add --no-cache python3 ffmpeg curl su-exec tini
 
 COPY --from=builder /app/.output ./.output
 COPY --from=builder /app/package.json ./package.json
+COPY LICENSE ./LICENSE
 COPY entrypoint.sh ./entrypoint.sh
 
 RUN chmod +x ./entrypoint.sh

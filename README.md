@@ -155,3 +155,9 @@ A few versions are deliberately constrained in `package.json`; keep them until t
 - **`minimatch ^11.0.10`** and **`js-beautify.glob ^15.0.2`** — dev-time only (@vue/test-utils → js-beautify → editorconfig/glob, nitropack → archiver → readdir-glob).
 
 These force majors their parents declare as unsupported, so they are re-validated whenever Dependabot touches them: the full Vitest suite plus `npm run build` (which exercises archiver/readdir-glob through Nitro packaging and js-beautify through the component tests) must stay green. Drop an override as soon as the parent package ships a fixed range.
+
+## License
+
+YouKeep is free and open source: you can use, host, study, change and share it under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`). If you let other people use a modified version over a network, you must offer them its source code.
+
+The license covers this repository. Programs YouKeep runs (yt-dlp, ffmpeg) and the data it can fetch (DeArrow, LRCLIB) keep their own terms, and the media you archive stay under the rights of their authors.
