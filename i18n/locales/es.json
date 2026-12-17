@@ -1027,5 +1027,12 @@
     "limit": "Como máximo",
     "saveFailed": "No se pudo guardar la lista.",
     "nothing": "Nada cumple las reglas por ahora."
+  },
+  "child": {
+    "title": "Se acabó por hoy",
+    "daily": "Ya has usado tu tiempo de pantalla de hoy. ¡Hasta mañana!",
+    "closedTitle": "No es la hora",
+    "closed": "Podrás volver a ver y escuchar a partir de las {time}.",
+    "soon": "Quedan 5 minutos."
   }
 }

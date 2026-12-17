@@ -232,6 +232,16 @@
       </label>
     </div>
 
+    <div class="config-section glass-panel mt-3" data-testid="system-require-login" style="padding: 16px;">
+      <label class="advanced-switch" style="cursor: pointer;">
+        <input type="checkbox" :checked="requireLogin" :disabled="savingRequireLogin" data-testid="require-login-toggle" @change="onRequireLoginChange" />
+        <span>
+          <strong>Visitors must sign in</strong><br />
+          <span class="section-desc">Without an account, nothing is shown, public channels included. Turn this on when you use child accounts: otherwise signing out is enough to see everything that is public. Links to public videos then ask to sign in; share links with a token keep working.</span>
+        </span>
+      </label>
+    </div>
+
     <details class="config-section glass-panel" data-testid="system-security" @toggle="onSecurityToggle">
       <summary class="system-summary">
         <span class="system-chevron" aria-hidden="true"></span>
@@ -620,6 +630,29 @@ async function onForceTotpChange(event: Event) {
   }
 }
 
+// "Visitors must sign in": no public page without an account.
+const requireLogin = ref(false);
+const savingRequireLogin = ref(false);
+
+async function loadRequireLogin() {
+  try {
+    requireLogin.value = !!(await $fetch<{ enabled: boolean }>('/api/admin/settings/require-login'))?.enabled;
+  } catch { /* keep the default */ }
+}
+
+async function onRequireLoginChange(event: Event) {
+  const input = event.target as HTMLInputElement;
+  savingRequireLogin.value = true;
+  try {
+    requireLogin.value = (await $fetch<{ enabled: boolean }>('/api/admin/settings/require-login', { method: 'POST', body: { enabled: input.checked } })).enabled;
+  } catch (err: any) {
+    toast.error(err?.data?.statusMessage || 'Could not save the sign-in setting.');
+  } finally {
+    input.checked = requireLogin.value;
+    savingRequireLogin.value = false;
+  }
+}
+
 // The security log is read only once its section is opened.
 const securityOpen = ref(false);
 function onSecurityToggle(event: Event) {
@@ -636,6 +669,7 @@ onMounted(() => {
   fetchContentSearchMode();
   fetchDiagnostics();
   loadForceTotp();
+  loadRequireLogin();
 });
 </script>
 

@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
            (SELECT e.local_thumbnail_path FROM entries e WHERE e.playlist_id = p.id ORDER BY e.position ASC LIMIT 1) as thumbnail_path
     FROM personal_playlists p
     JOIN users u ON p.user_id = u.id
-    WHERE ${checkVideoId ? 'p.rules IS NULL AND ' : ''}(p.user_id = ? OR p.visibility = 'public')
+    WHERE ${checkVideoId ? 'p.rules IS NULL AND ' : ''}(p.user_id = ?${user.child ? '' : " OR p.visibility = 'public'"})
     ORDER BY p.created_at DESC
   `).all(...visible.params, ...(checkVideoId ? [checkVideoId] : []), user.id) as any[];
 

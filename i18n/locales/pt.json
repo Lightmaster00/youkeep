@@ -1027,5 +1027,12 @@
     "limit": "No máximo",
     "saveFailed": "Não foi possível salvar a playlist.",
     "nothing": "Nada segue as regras no momento."
+  },
+  "child": {
+    "title": "Por hoje é só",
+    "daily": "O seu tempo de tela de hoje acabou. Até amanhã!",
+    "closedTitle": "Não é a hora",
+    "closed": "Você pode voltar a ver e ouvir a partir das {time}.",
+    "soon": "Faltam 5 minutos."
   }
 }

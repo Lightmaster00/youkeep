@@ -53,6 +53,13 @@
                     <span>User</span>
                   </div>
                 </label>
+                <label class="role-card" :class="{ active: userForm.role === 'child' }">
+                  <input type="radio" v-model="userForm.role" value="child" style="display: none;" data-testid="role-child" />
+                  <div class="role-card-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"></path><line x1="9" y1="9.5" x2="9.01" y2="9.5"></line><line x1="15" y1="9.5" x2="15.01" y2="9.5"></line></svg>
+                    <span>Child</span>
+                  </div>
+                </label>
                 <label class="role-card" :class="{ active: userForm.role === 'admin' }">
                   <input type="radio" v-model="userForm.role" value="admin" style="display: none;" />
                   <div class="role-card-inner">
@@ -87,6 +94,34 @@
                   </label>
                 </div>
               </div>
+            </div>
+
+            <div v-if="userForm.role === 'child'" class="permissions-section-premium mt-3" data-testid="child-form">
+              <h4>What this child can see</h4>
+              <div class="perm-col mt-2">
+                <span class="perm-label">Channels</span>
+                <span class="section-desc">Only the ones ticked here, public ones included. A channel added later is not shown until you tick it, and videos marked ultra-private never are.</span>
+                <div class="checklist-container-premium mt-2">
+                  <label v-for="ch in channels" :key="ch.id" class="check-item-premium">
+                    <input type="checkbox" v-model="userForm.channelAccess" :value="ch.id" />
+                    <span class="checkmark-mini"></span>
+                    <span>{{ ch.title }}</span>
+                  </label>
+                </div>
+              </div>
+              <label class="child-check"><input v-model="childForm.music" type="checkbox" /> Music (every artist that is not ultra-private)</label>
+              <label class="child-check"><input v-model="childForm.podcasts" type="checkbox" /> Podcasts (every show that is not ultra-private)</label>
+
+              <h4 class="mt-3">Screen time</h4>
+              <label class="child-field"><span class="form-label">Minutes a day (empty: no limit)</span>
+                <input v-model="childForm.dailyMinutes" type="number" min="0" max="1440" class="form-input" data-testid="child-minutes" />
+              </label>
+              <div class="child-hours">
+                <label class="child-field"><span class="form-label">From</span><input v-model="childForm.from" type="time" class="form-input" data-testid="child-from" /></label>
+                <label class="child-field"><span class="form-label">To</span><input v-model="childForm.to" type="time" class="form-input" data-testid="child-to" /></label>
+              </div>
+              <span class="section-desc">Playback stops outside these hours (server time; leave both empty for any time). Time counts while something plays, on all of the child's devices together.</span>
+              <p v-if="!requireLogin" class="child-warning" data-testid="child-login-warning">Visitors can open public channels without an account, so signing out is enough to leave these limits. Turn on "Visitors must sign in" in the System tab.</p>
             </div>
 
              <div v-if="generatedPassword" class="credentials-alert-box mt-3">
@@ -145,14 +180,15 @@
                 <div class="user-headline-col">
                   <h4>{{ u.username }}</h4>
                   <UiBadge :tone="u.role === 'admin' ? 'completed' : 'neutral'">
-                    {{ u.role === 'admin' ? 'Admin' : 'User' }}
+                    {{ u.role === 'admin' ? 'Admin' : u.child ? 'Child' : 'User' }}
                   </UiBadge>
                 </div>
               </div>
 
               <div class="user-card-meta mt-2">
                 <span class="user-date">Registered: {{ formatDate(u.created_at) }}</span>
-                <span class="user-scope" v-if="u.role === 'user'">
+                <span class="user-scope" v-if="u.child" data-testid="child-summary">{{ childSummary(u) }}</span>
+                <span class="user-scope" v-else-if="u.role === 'user'">
                   {{ u.channelAccess?.length ? `Ultra-private access: ${u.channelAccess.length} channel(s)` : 'No ultra-private access' }}
                 </span>
               </div>
@@ -235,9 +271,26 @@ const fullChannelAccess = ref(true);
 const userForm = reactive({
   username: '',
   password: '',
-  role: 'user' as 'user' | 'admin',
+  role: 'user' as 'user' | 'admin' | 'child',
   channelAccess: [] as string[]
 });
+const emptyChild = () => ({ music: false, podcasts: false, dailyMinutes: '' as number | string, from: '', to: '' });
+const childForm = reactive(emptyChild());
+const requireLogin = ref(true);
+$fetch<{ enabled: boolean }>('/api/admin/settings/require-login').then((data) => { requireLogin.value = data?.enabled !== false; }).catch(() => {});
+
+const toClock = (m: number | null) => (m === null ? '' : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+const toMinutes = (clock: string) => {
+  const [h, m] = clock.split(':').map(Number);
+  return clock ? h! * 60 + m! : null;
+};
+const childSummary = (u: any): string => {
+  const used = Math.floor((u.usedSecondsToday || 0) / 60);
+  const limit = u.child.dailyMinutes === null ? '' : ` of ${u.child.dailyMinutes}`;
+  const hours = u.child.from === null ? '' : `, ${toClock(u.child.from)} to ${toClock(u.child.to)}`;
+  return `${u.channelAccess?.length || 0} channel(s)${hours}. Today: ${used}${limit} min`;
+};
+
 const userFormMessage = ref('');
 const userFormSuccess = ref(false);
 const oldUsername = ref('');
@@ -255,7 +308,10 @@ const loadUserForEdit = (user: any) => {
   editingUserId.value = user.id;
   userForm.username = user.username;
   userForm.password = '';
-  userForm.role = user.role;
+  userForm.role = user.child ? 'child' : user.role;
+  Object.assign(childForm, emptyChild(), user.child ? {
+    music: user.child.music, podcasts: user.child.podcasts, dailyMinutes: user.child.dailyMinutes ?? '', from: toClock(user.child.from), to: toClock(user.child.to),
+  } : {});
   userForm.channelAccess = [...(user.channelAccess || [])];
 
   // Set toggle if user channel access matches all available channels
@@ -271,6 +327,7 @@ const cancelEditUser = () => {
   userForm.password = '';
   userForm.role = 'user';
   userForm.channelAccess = [];
+  Object.assign(childForm, emptyChild());
   fullChannelAccess.value = true;
   userFormMessage.value = '';
 };
@@ -288,6 +345,12 @@ const handleSaveUser = async () => {
   const submitChannelAccess = fullChannelAccess.value && userForm.role === 'user'
     ? channels.value.map((c: any) => c.id)
     : userForm.channelAccess;
+  const role = userForm.role === 'admin' ? 'admin' : 'user';
+  const child = userForm.role !== 'child' ? null : {
+    music: childForm.music, podcasts: childForm.podcasts,
+    dailyMinutes: childForm.dailyMinutes === '' ? null : Number(childForm.dailyMinutes),
+    from: toMinutes(childForm.from), to: toMinutes(childForm.to),
+  };
   let successMessage = '';
 
   try {
@@ -296,7 +359,8 @@ const handleSaveUser = async () => {
         method: 'PUT',
         body: {
           password: editingSelf.value ? undefined : (userForm.password || undefined),
-          role: userForm.role,
+          role,
+          child,
           channelAccess: submitChannelAccess
         }
       });
@@ -308,7 +372,8 @@ const handleSaveUser = async () => {
         body: {
           username: userForm.username,
           password: userForm.password,
-          role: userForm.role,
+          role,
+          child,
           channelAccess: submitChannelAccess
         }
       });
@@ -372,6 +437,34 @@ const formatDate = (ts: number) => {
 </script>
 
 <style scoped>
+.child-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.child-field {
+  display: block;
+  margin-top: 8px;
+}
+
+.child-hours {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.child-warning {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.12);
+  font-size: 13px;
+}
+
 .user-form-actions {
   display: flex;
   flex-wrap: wrap;

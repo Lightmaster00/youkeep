@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import { getDb } from '../../../utils/db';
 import { requireSessionAdmin, hashPassword } from '../../../utils/auth';
 import { readJsonObject, validateUsername, validatePassword, isUsernameTaken, optionalStringArray } from '../../../utils/validation';
-import { assertChannelsExist, replaceChannelAccess, CHANNEL_ACCESS_MAX } from '../../../utils/userAdmin';
+import { assertChannelsExist, readChildField, replaceChannelAccess, CHANNEL_ACCESS_MAX } from '../../../utils/userAdmin';
 import { recordSecurityEvent } from '../../../utils/securityLog';
 
 export default defineEventHandler(async (event) => {
@@ -32,6 +32,9 @@ export default defineEventHandler(async (event) => {
     : validatePassword(body.password);
   const channelAccess = optionalStringArray(body, 'channelAccess', { maxItems: CHANNEL_ACCESS_MAX, maxLength: 200 }) ?? [];
 
+  const child = readChildField(body);
+  if (child && role !== 'user') throw createError({ statusCode: 400, statusMessage: 'An admin cannot be a child account.' });
+
   const db = getDb();
 
   // Case-insensitive, normalized uniqueness ("Bob" and "bob" are the same user).
@@ -54,10 +57,11 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 409, statusMessage: 'Username already exists.' });
     }
     db.prepare(`
-      INSERT INTO users (id, username, password_hash, role, must_change_password, created_at)
-      VALUES (?, ?, ?, ?, 1, ?)
-    `).run(userId, username, passwordHash, role, Date.now());
+      INSERT INTO users (id, username, password_hash, role, must_change_password, child_rules, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(userId, username, passwordHash, role, child && chosenPassword ? 0 : 1, child ? JSON.stringify(child) : null, Date.now());
 
+    // A child keeps the password its parent chose.
     // Channel access only matters for standard users (admins see everything).
     if (role === 'user') replaceChannelAccess(db, userId, channelAccess);
   });

@@ -1,3 +1,4 @@
+import { readChildRules } from './childAccounts';
 import crypto from 'crypto';
 import { createError } from 'h3';
 import type { UserSession } from './auth';
@@ -98,13 +99,13 @@ export function getUserFromApiToken(token: string, method?: string): UserSession
   const now = Date.now();
 
   const row = db.prepare(`
-    SELECT u.id, u.username, u.role, u.must_change_password,
+    SELECT u.id, u.username, u.role, u.must_change_password, u.child_rules,
            a.id as token_id, a.scope, a.expires_at, a.last_used_at
     FROM api_tokens a
     JOIN users u ON a.user_id = u.id
     WHERE a.token_hash = ?
   `).get(tokenHash) as {
-    id: string; username: string; role: 'admin' | 'user'; must_change_password: number;
+    id: string; username: string; role: 'admin' | 'user'; must_change_password: number; child_rules: string | null;
     token_id: string; scope: string; expires_at: number | null; last_used_at: number | null;
   } | undefined;
 
@@ -125,6 +126,7 @@ export function getUserFromApiToken(token: string, method?: string): UserSession
     username: row.username,
     role: row.role,
     mustChangePassword: row.must_change_password === 1,
-    via: 'token'
+    via: 'token',
+    child: readChildRules(row.child_rules)
   };
 }

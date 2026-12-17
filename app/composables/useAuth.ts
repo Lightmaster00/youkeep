@@ -1,4 +1,5 @@
 import { computed } from 'vue';
+import type { ChildRules } from '#shared/childRules';
 import type { LanguageCode } from '#shared/languages';
 import { apiErrorMessage } from '~/utils/apiError';
 import { clearClientCaches } from '~/utils/clientCaches';
@@ -16,6 +17,8 @@ export interface UserSession {
   totpEnabled?: boolean;
   /** An admin forces two-factor and this account has not set it up yet. */
   totpSetupRequired?: boolean;
+  /** The limits of a child account. */
+  child?: ChildRules | null;
 }
 
 export const useAuth = () => {
@@ -61,6 +64,8 @@ export const useAuth = () => {
         if (owner && owner !== response.user.id) nuxtApp.runWithContext(() => clearUserClientState());
         if (import.meta.client) writeClientOwner(response.user.id);
         user.value = response.user;
+        // A child account may not have every space.
+        nuxtApp.runWithContext(() => { useState('modules_loaded').value = false; });
         return { success: true };
       }
       return { success: false, message: nuxtApp.$i18n.t('login.authFailed') };

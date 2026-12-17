@@ -1,5 +1,6 @@
 import type Database from 'better-sqlite3';
 import { NOT_LATELY_DAYS, parseMusicRules, parseVideoRules, type MusicRules, type VideoRules } from '../../shared/smartPlaylists';
+import { readChildRules } from './childAccounts';
 import { effectiveCategoriesSql } from './channelCategories';
 import { visibleTrackCondition, type FavoritesSession } from './musicFavorites';
 import { normaliseLabelKey, rawValuesForKeys } from './musicDiscover';
@@ -49,7 +50,8 @@ export function readMusicRules(raw: unknown): MusicRules {
 
 /** The account a playlist belongs to, as the viewer its rules are read for. */
 export function ownerAsViewer(db: Database.Database, userId: string): VideoViewer {
-  return (db.prepare('SELECT id, role FROM users WHERE id = ?').get(userId) as VideoViewer | undefined) ?? { id: userId, role: 'user' };
+  const row = db.prepare('SELECT role, child_rules FROM users WHERE id = ?').get(userId) as { role: 'admin' | 'user'; child_rules: string | null } | undefined;
+  return { id: userId, role: row?.role ?? 'user', child: readChildRules(row?.child_rules) };
 }
 
 const VIDEO_ORDER: Record<VideoRules['sort'], () => string> = {

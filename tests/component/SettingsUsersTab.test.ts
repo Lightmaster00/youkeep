@@ -119,4 +119,26 @@ describe('SettingsUsersTab', () => {
     await flushPromises();
     expect(w.text()).toContain('User updated successfully.');
   });
+
+  it('makes a child account: channels, hours and minutes, with a warning while visitors get in', async () => {
+    const previous = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (url: string, opts?: any) => {
+      if (url === '/api/channels') return { channels: [{ id: 'c1', title: 'Cartoons' }] };
+      if (url === '/api/admin/settings/require-login') return { enabled: false };
+      return previous(url, opts);
+    });
+    users = [me, { ...bob, channelAccess: ['c1'], usedSecondsToday: 750, child: { music: true, podcasts: false, dailyMinutes: 60, from: 480, to: 1230 } }];
+    const w = await mountTab();
+    expect(card(w, 'bob').find('[data-testid="child-summary"]').text()).toBe('1 channel(s), 08:00 to 20:30. Today: 12 of 60 min');
+    await card(w, 'bob').find('button[title="Edit Profile"]').trigger('click');
+    expect(w.find('[data-testid="child-login-warning"]').exists()).toBe(true);
+    expect((w.find('[data-testid="child-to"]').element as HTMLInputElement).value).toBe('20:30');
+    await w.find('[data-testid="child-minutes"]').setValue('');
+    await w.find('[data-testid="child-from"]').setValue('');
+    await w.find('[data-testid="child-to"]').setValue('');
+    await w.find('form').trigger('submit');
+    await flushPromises();
+    const put = fetchMock.mock.calls.find(([, o]) => o?.method === 'PUT')!;
+    expect(put[1].body).toMatchObject({ role: 'user', channelAccess: ['c1'], child: { music: true, podcasts: false, dailyMinutes: null, from: null, to: null } });
+  });
 });

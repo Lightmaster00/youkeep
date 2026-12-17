@@ -42,6 +42,7 @@ export function createTestDb(): Database.Database {
       totp_secret_enc TEXT,
       totp_enabled INTEGER NOT NULL DEFAULT 0,
       totp_last_step INTEGER,
+      child_rules TEXT,
       created_at INTEGER NOT NULL
     );
 
@@ -193,6 +194,15 @@ export function createTestDb(): Database.Database {
       fetched_at INTEGER NOT NULL,
       PRIMARY KEY (video_id, lang),
       FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE child_screen_time (
+      user_id TEXT NOT NULL,
+      day TEXT NOT NULL,
+      seconds INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, day),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
     CREATE TABLE music_lyrics (

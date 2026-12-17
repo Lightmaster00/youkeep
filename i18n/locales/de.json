@@ -1027,5 +1027,12 @@
     "limit": "Höchstens",
     "saveFailed": "Die Playlist konnte nicht gespeichert werden.",
     "nothing": "Derzeit passt nichts zu den Regeln."
+  },
+  "child": {
+    "title": "Für heute ist Schluss",
+    "daily": "Deine Bildschirmzeit für heute ist aufgebraucht. Bis morgen!",
+    "closedTitle": "Jetzt ist nicht die Zeit",
+    "closed": "Ab {time} geht es weiter.",
+    "soon": "Noch 5 Minuten."
   }
 }

@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3';
-import { videoVisibilitySql, type VideoViewer } from './videoAccess';
+import { channelAccessSql, videoVisibilitySql, type VideoViewer } from './videoAccess';
 import { FEED_VIDEO_COLUMNS, type FeedVideo } from './homeSections';
 
 // The Subscriptions page data: the followed channels' videos and the channels
@@ -21,15 +21,6 @@ export interface SubscriptionVideo extends FeedVideo {
   isNew: boolean;
   /** 0..100: how far the viewer got (position, else watch time). */
   watchedPercent: number;
-}
-
-/** Channels the viewer may see (same rule as canAccessChannel), over `c`. */
-function channelVisibilitySql(viewer: VideoViewer): { sql: string; params: string[] } {
-  if (viewer.role === 'admin') return { sql: '1=1', params: [] };
-  return {
-    sql: "(c.visibility IN ('public', 'private') OR c.id IN (SELECT channel_id FROM user_channel_access WHERE user_id = ?))",
-    params: [viewer.id],
-  };
 }
 
 export function querySubscriptionFeed(
@@ -95,7 +86,7 @@ export interface SubscribedChannel {
 
 export function querySubscribedChannels(db: Database.Database, viewer: VideoViewer, now: number = Date.now()): SubscribedChannel[] {
   const visible = videoVisibilitySql(viewer);
-  const channelVisible = channelVisibilitySql(viewer);
+  const channelVisible = channelAccessSql(viewer);
   const rows = db.prepare(`
     SELECT c.id, c.title, c.avatar_url, us.created_at AS subscribedAt,
            COUNT(v.id) AS videoCount,

@@ -2,15 +2,22 @@
 // a guest sees public videos of public channels; a member also sees private
 // ones, plus everything in channels they were granted; an admin sees all.
 
+import type { ChildRules } from '../../shared/childRules';
+
 export interface VideoViewer {
   id: string;
   role: 'admin' | 'user';
+  /** Set for a child account, which only sees the channels picked for it. */
+  child?: ChildRules | null;
 }
 
 /** WHERE fragment over videos `v` joined with their channel `c` (always a valid expression). */
 export function videoVisibilitySql(viewer: VideoViewer | null, v = 'v', c = 'c'): { sql: string; params: string[] } {
   if (!viewer) return { sql: `(${v}.visibility = 'public' AND ${c}.visibility = 'public')`, params: [] };
   if (viewer.role === 'admin') return { sql: '1=1', params: [] };
+  if (viewer.child) {
+    return { sql: `(${v}.visibility IN ('public', 'private') AND ${v}.channel_id IN (SELECT channel_id FROM user_channel_access WHERE user_id = ?))`, params: [viewer.id] };
+  }
   return {
     sql: `((${v}.visibility IN ('public', 'private') AND ${c}.visibility IN ('public', 'private'))
       OR ${v}.channel_id IN (SELECT channel_id FROM user_channel_access WHERE user_id = ?))`,
@@ -22,6 +29,7 @@ export function videoVisibilitySql(viewer: VideoViewer | null, v = 'v', c = 'c')
 export function channelAccessSql(viewer: VideoViewer | null, c = 'c'): { sql: string; params: string[] } {
   if (!viewer) return { sql: `${c}.visibility = 'public'`, params: [] };
   if (viewer.role === 'admin') return { sql: '1=1', params: [] };
+  if (viewer.child) return { sql: `${c}.id IN (SELECT channel_id FROM user_channel_access WHERE user_id = ?)`, params: [viewer.id] };
   return {
     sql: `(${c}.visibility IN ('public', 'private') OR ${c}.id IN (SELECT channel_id FROM user_channel_access WHERE user_id = ?))`,
     params: [viewer.id],

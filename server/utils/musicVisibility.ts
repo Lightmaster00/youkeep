@@ -1,5 +1,9 @@
+import type { ChildRules } from '../../shared/childRules';
+
 export interface SessionForVisibility {
   role: 'admin' | 'user';
+  /** Set for a child account. */
+  child?: ChildRules | null;
 }
 
 // The three-tier visibility rule used everywhere Music mode filters a list
@@ -14,6 +18,8 @@ export function musicVisibilityClause(session: SessionForVisibility | null, colu
     return '';
   }
   if (session) {
+    // A child account without Music sees none of it.
+    if (session.child && !session.child.music) return '1=0';
     return `${columnAlias}.visibility IN ('public', 'private')`;
   }
   return `${columnAlias}.visibility = 'public'`;

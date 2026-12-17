@@ -2,7 +2,7 @@ import { defineEventHandler, createError } from 'h3';
 import { getDb } from '../../../utils/db';
 import { requireSessionAdmin, hashPassword } from '../../../utils/auth';
 import { readJsonObject, validatePassword, optionalStringArray } from '../../../utils/validation';
-import { assertNotLastAdmin, assertChannelsExist, replaceChannelAccess, CHANNEL_ACCESS_MAX } from '../../../utils/userAdmin';
+import { readChildField, assertNotLastAdmin, assertChannelsExist, replaceChannelAccess, CHANNEL_ACCESS_MAX } from '../../../utils/userAdmin';
 import { recordSecurityEvent } from '../../../utils/securityLog';
 
 export default defineEventHandler(async (event) => {
@@ -28,6 +28,9 @@ export default defineEventHandler(async (event) => {
     : validatePassword(body.password);
   // Only an explicit array replaces the grants: a password-only update keeps them.
   const channelAccess = optionalStringArray(body, 'channelAccess', { maxItems: CHANNEL_ACCESS_MAX, maxLength: 200 });
+
+  // null ends the child account; missing leaves it as it is.
+  const child = readChildField(body);
 
   const db = getDb();
   const user = db.prepare('SELECT role FROM users WHERE id = ?').get(userId) as { role: string } | undefined;
@@ -72,6 +75,12 @@ export default defineEventHandler(async (event) => {
     }
 
     const activeRole = role || current.role;
+    if (child && activeRole === 'admin') throw createError({ statusCode: 400, statusMessage: 'An admin cannot be a child account.' });
+    if (child !== undefined || activeRole === 'admin') {
+      db.prepare('UPDATE users SET child_rules = ? WHERE id = ?').run(child ? JSON.stringify(child) : null, userId);
+    }
+    // A token made before would play outside the app, where nothing is counted.
+    if (child) db.prepare('DELETE FROM api_tokens WHERE user_id = ?').run(userId);
     if (activeRole === 'admin') {
       // Admins see everything: per-channel grants are meaningless for them.
       db.prepare('DELETE FROM user_channel_access WHERE user_id = ?').run(userId);

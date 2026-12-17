@@ -1027,5 +1027,12 @@
     "limit": "Au maximum",
     "saveFailed": "La playlist n'a pas pu être enregistrée.",
     "nothing": "Rien ne correspond aux règles pour le moment."
+  },
+  "child": {
+    "title": "C'est fini pour aujourd'hui",
+    "daily": "Ton temps d'écran du jour est écoulé. À demain !",
+    "closedTitle": "Ce n'est pas l'heure",
+    "closed": "Tu pourras regarder et écouter à partir de {time}.",
+    "soon": "Il reste 5 minutes."
   }
 }

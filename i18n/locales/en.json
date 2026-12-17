@@ -1027,5 +1027,12 @@
     "limit": "At most",
     "saveFailed": "The playlist could not be saved.",
     "nothing": "Nothing matches the rules right now."
+  },
+  "child": {
+    "title": "That's all for today",
+    "daily": "Your screen time for today is used up. See you tomorrow!",
+    "closedTitle": "It's not the time",
+    "closed": "You can watch and listen again from {time}.",
+    "soon": "5 minutes left."
   }
 }
