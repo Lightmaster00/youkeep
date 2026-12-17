@@ -1,0 +1,17 @@
+/* The blocks of the account page that are their own components (two-factor,
+   phones): scoped styles of account.vue stop at their root element. */
+.security-header { display: flex; align-items: center; gap: 16px; }
+.security-header h4 { margin: 0 0 4px; font-size: 18px; }
+.security-icon { flex-shrink: 0; width: 44px; height: 44px; padding: 10px; border-radius: 12px; color: var(--accent-primary); background: rgba(139, 92, 246, 0.1); }
+.separator { border: 0; height: 1px; margin: 24px 0; background: rgba(255, 255, 255, 0.08); }
+.section-desc { margin: 0 0 12px; font-size: 14px; color: var(--text-secondary); }
+.mb-0 { margin-bottom: 0; }
+.mt-2 { margin-top: 12px; }
+.mt-3 { margin-top: 16px; }
+.mt-4 { margin-top: 20px; }
+h5 { margin: 0 0 8px; font-size: 15px; }
+.form-group { margin-bottom: 16px; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.form-msg { display: block; padding: 10px 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.error-msg { color: #fca5a5; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); }
+.success-msg { color: #6ee7b7; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); }

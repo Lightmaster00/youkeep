@@ -142,7 +142,9 @@ onMounted(() => load().catch(() => {}));
 onBeforeUnmount(() => clearInterval(timer));
 </script>
 
+<style scoped src="~/assets/css/account-section.css"></style>
 <style scoped>
+.device-info .section-desc, .pairing .section-desc { margin: 0; }
 .pairing { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .pairing-qr { width: 220px; max-width: 100%; padding: 8px; background: #fff; border-radius: 12px; line-height: 0; }
 .pairing-qr :deep(svg) { width: 100%; height: auto; }
