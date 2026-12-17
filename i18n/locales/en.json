@@ -961,5 +961,12 @@
     },
     "stopsIn": "Sleep timer: stops in {count} minute | Sleep timer: stops in {count} minutes",
     "stopsAtEnd": "Sleep timer: stops at the end"
+  },
+  "lyrics": {
+    "title": "Lyrics",
+    "none": "No lyrics were found for this song.",
+    "instrumental": "This song is instrumental.",
+    "failed": "The lyrics could not be loaded.",
+    "source": "Lyrics from"
   }
 }

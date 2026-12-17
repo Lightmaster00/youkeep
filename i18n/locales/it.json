@@ -961,5 +961,12 @@
     },
     "stopsIn": "Timer di spegnimento: stop tra {count} minuto | Timer di spegnimento: stop tra {count} minuti",
     "stopsAtEnd": "Timer di spegnimento: stop alla fine"
+  },
+  "lyrics": {
+    "title": "Testo",
+    "none": "Nessun testo trovato per questo brano.",
+    "instrumental": "Questo brano è strumentale.",
+    "failed": "Impossibile caricare il testo.",
+    "source": "Testo da"
   }
 }

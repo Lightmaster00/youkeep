@@ -82,6 +82,8 @@ export function clearUserClientState() {
   useState('podcast_player_saved_at').value = 0;
   useState('podcast_player_last_sync_at').value = 0;
 
+  useState('lyrics_open').value = false;
+
   useState('active_mini_player_type').value = null;
 
   // Per-user caches (they also reset on an owner change, but not for guests).

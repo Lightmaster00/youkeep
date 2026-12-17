@@ -195,6 +195,15 @@ export function createTestDb(): Database.Database {
       FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE music_lyrics (
+      track_id TEXT PRIMARY KEY,
+      synced TEXT,
+      plain TEXT,
+      instrumental INTEGER NOT NULL DEFAULT 0,
+      fetched_at INTEGER NOT NULL,
+      FOREIGN KEY (track_id) REFERENCES music_tracks(id) ON DELETE CASCADE
+    );
+
     CREATE TABLE IF NOT EXISTS media_loudness (
       kind TEXT NOT NULL,
       media_id TEXT NOT NULL,

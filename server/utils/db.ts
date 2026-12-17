@@ -710,6 +710,18 @@ export function openDatabase(dbPath: string): Database.Database {
     );
   `);
 
+  // Song lyrics already asked for (lyrics.ts). No text at all: none were found.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS music_lyrics (
+      track_id TEXT PRIMARY KEY,
+      synced TEXT,
+      plain TEXT,
+      instrumental INTEGER NOT NULL DEFAULT 0,
+      fetched_at INTEGER NOT NULL,
+      FOREIGN KEY (track_id) REFERENCES music_tracks(id) ON DELETE CASCADE
+    );
+  `);
+
   // What is said in the videos (subtitleIndex.ts). The index holds no text.
   db.exec(`
     CREATE TABLE IF NOT EXISTS subtitle_passages (

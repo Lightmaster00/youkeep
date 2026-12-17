@@ -961,5 +961,12 @@
     },
     "stopsIn": "睡眠定时器：{count} 分钟后停止",
     "stopsAtEnd": "睡眠定时器：播完后停止"
+  },
+  "lyrics": {
+    "title": "歌词",
+    "none": "未找到这首歌的歌词。",
+    "instrumental": "这是一首纯音乐。",
+    "failed": "无法加载歌词。",
+    "source": "歌词来源："
   }
 }

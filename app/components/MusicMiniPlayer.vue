@@ -114,6 +114,19 @@
       <button type="button" @click="startRadio" class="mini-player-btn" :title="t('music.player.radio')" :aria-label="t('music.player.radio')">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"></path></svg>
       </button>
+      <button
+        v-if="lyricsEnabled"
+        type="button"
+        class="mini-player-btn"
+        :class="{ active: lyricsOpen }"
+        :title="t('lyrics.title')"
+        :aria-label="t('lyrics.title')"
+        :aria-expanded="lyricsOpen ? 'true' : 'false'"
+        data-testid="lyrics-btn"
+        @click="toggleLyrics"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="8" y1="8" x2="16" y2="8"></line><line x1="8" y1="12" x2="13" y2="12"></line></svg>
+      </button>
       <SleepTimerMenu kind="track" />
       <input
         type="range"
@@ -127,6 +140,7 @@
       />
     </div>
   </div>
+  <LyricsPanel v-if="showBar && currentTrack && lyricsEnabled && lyricsOpen" :track="currentTrack" :current-time="currentTime" @close="lyricsOpen = false" @seek="seek" />
 </template>
 
 <script setup lang="ts">
@@ -139,6 +153,7 @@ import { useActiveMiniPlayer } from '~/composables/useActiveMiniPlayer';
 import { usePlayerMediaSession } from '~/composables/usePlayerMediaSession';
 import { useOutputVolume } from '~/composables/useOutputVolume';
 import { useEvenVolume } from '~/composables/useEvenVolume';
+import { useLyrics } from '~/composables/useLyrics';
 import { useSleepTimer } from '~/composables/useSleepTimer';
 
 const {
@@ -249,6 +264,13 @@ function onSeekInput(e: Event) {
 // "More" sheet instead of being hidden outright.
 const moreOpen = ref(false);
 watch(() => currentTrack.value?.id, () => { moreOpen.value = false; });
+
+const { enabled: lyricsEnabled, open: lyricsOpen, ensureLoaded: loadLyricsSetting } = useLyrics();
+watch(() => !!currentTrack.value, (loaded) => { if (loaded && import.meta.client) loadLyricsSetting(); }, { immediate: true });
+function toggleLyrics() {
+  lyricsOpen.value = !lyricsOpen.value;
+  moreOpen.value = false;
+}
 
 let radioRequestId = 0;
 

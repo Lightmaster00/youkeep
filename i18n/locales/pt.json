@@ -961,5 +961,12 @@
     },
     "stopsIn": "Temporizador: para em {count} minuto | Temporizador: para em {count} minutos",
     "stopsAtEnd": "Temporizador: para no fim"
+  },
+  "lyrics": {
+    "title": "Letra",
+    "none": "Nenhuma letra encontrada para esta música.",
+    "instrumental": "Esta música é instrumental.",
+    "failed": "Não foi possível carregar a letra.",
+    "source": "Letra de"
   }
 }

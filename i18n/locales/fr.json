@@ -961,5 +961,12 @@
     },
     "stopsIn": "Minuterie de sommeil : arrêt dans {count} minute | Minuterie de sommeil : arrêt dans {count} minutes",
     "stopsAtEnd": "Minuterie de sommeil : arrêt à la fin"
+  },
+  "lyrics": {
+    "title": "Paroles",
+    "none": "Aucunes paroles trouvées pour ce titre.",
+    "instrumental": "Ce titre est instrumental.",
+    "failed": "Les paroles n'ont pas pu être chargées.",
+    "source": "Paroles fournies par"
   }
 }
