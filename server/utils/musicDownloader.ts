@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { measureNewMedia } from './loudness';
 import path from 'path';
 import crypto from 'crypto';
 import { Cron } from 'croner';
@@ -990,6 +991,7 @@ export function markMusicTrackCompleted(trackId: string, lastError: string | nul
     SET download_status = 'completed', download_progress = 100, download_speed = null, download_eta = null, last_error = ?, retry_count = 0
     WHERE id = ?
   `).run(lastError, trackId);
+  measureNewMedia('music', trackId);
   try {
     enqueueAlbumMatch(trackId);
   } catch (err) {

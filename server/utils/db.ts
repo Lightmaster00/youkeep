@@ -699,6 +699,17 @@ export function openDatabase(dbPath: string): Database.Database {
     );
   `);
 
+  // How loud each file is (loudness.ts): kind is 'video', 'music' or 'podcast'.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS media_loudness (
+      kind TEXT NOT NULL,
+      media_id TEXT NOT NULL,
+      lufs REAL,
+      measured_at INTEGER NOT NULL,
+      PRIMARY KEY (kind, media_id)
+    );
+  `);
+
   // What is said in the videos (subtitleIndex.ts). The index holds no text.
   db.exec(`
     CREATE TABLE IF NOT EXISTS subtitle_passages (

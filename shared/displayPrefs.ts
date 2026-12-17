@@ -51,6 +51,7 @@ export interface DisplayPrefs {
   homeSections: HomeSectionId[];
   homeHero: boolean;
   autoplaySuggestions: boolean;
+  evenVolume: boolean;
   popularRanking: PopularRanking;
   rowSize: number;
   subscriptionChannels: number;
@@ -60,7 +61,7 @@ export type PrefsPartial = Partial<DisplayPrefs>;
 export type PrefKey = keyof DisplayPrefs;
 export const PREF_KEYS: readonly PrefKey[] = [
   'density', 'hiddenNavLinks', 'landingSpace',
-  'homeSections', 'homeHero', 'autoplaySuggestions', 'popularRanking', 'rowSize', 'subscriptionChannels',
+  'homeSections', 'homeHero', 'autoplaySuggestions', 'popularRanking', 'rowSize', 'subscriptionChannels', 'evenVolume',
 ];
 
 // The default home list leaves out recentMusic/newEpisodes on purpose: they
@@ -74,6 +75,8 @@ export const APP_DEFAULTS: DisplayPrefs = {
   // Opt-in: ending a video outside a playlist stays a stop until the viewer
   // asks for the first sidebar suggestion to play.
   autoplaySuggestions: false,
+  // Loud videos, songs and episodes are lowered to the level of the others.
+  evenVolume: true,
   popularRanking: 'localViewers',
   rowSize: 15,
   subscriptionChannels: 8,
@@ -119,6 +122,10 @@ function validateValue(key: PrefKey, value: unknown): DisplayPrefs[PrefKey] {
   if (key === 'autoplaySuggestions') {
     if (typeof value === 'boolean') return value;
     throw new InvalidPrefError(key, 'autoplaySuggestions must be a boolean.');
+  }
+  if (key === 'evenVolume') {
+    if (typeof value === 'boolean') return value;
+    throw new InvalidPrefError(key, 'evenVolume must be a boolean.');
   }
   if (key === 'popularRanking') {
     if (typeof value === 'string' && (POPULAR_RANKINGS as readonly string[]).includes(value)) return value as PopularRanking;
@@ -241,6 +248,7 @@ export function mergePrefs(base: DisplayPrefs, partial: PrefsPartial | null | un
     homeSections: [...(partial?.homeSections ?? base.homeSections)],
     homeHero: partial?.homeHero ?? base.homeHero,
     autoplaySuggestions: partial?.autoplaySuggestions ?? base.autoplaySuggestions,
+    evenVolume: partial?.evenVolume ?? base.evenVolume,
     popularRanking: partial?.popularRanking ?? base.popularRanking,
     rowSize: partial?.rowSize ?? base.rowSize,
     subscriptionChannels: partial?.subscriptionChannels ?? base.subscriptionChannels,

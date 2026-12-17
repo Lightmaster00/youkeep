@@ -4,6 +4,7 @@ import { flushPromises } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
 import MusicMiniPlayer from '../../app/components/MusicMiniPlayer.vue';
 import VideoPlayer from '../../app/components/VideoPlayer.vue';
+import { buildView } from '../../shared/displayPrefs';
 import { useSleepTimer } from '../../app/composables/useSleepTimer';
 import { useMusicPlayer } from '../../app/composables/useMusicPlayer';
 
@@ -112,5 +113,22 @@ describe('sleep timer', () => {
     timer.startAtEnd();
     await flushPromises();
     expect((el as HTMLVideoElement).loop).toBe(false);
+  });
+
+  it('plays a loud song lower, without moving the slider, unless the user turned it off', async () => {
+    const fetch = vi.fn(async (url: string) => (url === '/api/music/tracks/a/loudness' ? { lufs: -10, gainDb: -6 } : { lufs: -20, gainDb: 0 }));
+    vi.stubGlobal('$fetch', fetch);
+    const { w, el } = await music();
+    expect(el.volume).toBeCloseTo(0.5, 1);
+    expect((w.find('.mini-player-volume').element as HTMLInputElement).value).toBe('1');
+    useMusicPlayer().next();
+    await flushPromises();
+    expect(el.volume).toBe(1);
+
+    useState<any>('display_prefs').value = buildView({}, { evenVolume: false });
+    useMusicPlayer().prev();
+    await flushPromises();
+    expect(el.volume).toBe(1);
+    useState<any>('display_prefs').value = buildView({}, null);
   });
 });

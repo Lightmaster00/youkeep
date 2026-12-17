@@ -227,6 +227,7 @@ import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { youtubeThumb } from '~/utils/thumb';
 import { isAudioOnlyVideo } from '~/utils/audioOnly';
 import { useOutputVolume } from '~/composables/useOutputVolume';
+import { useEvenVolume } from '~/composables/useEvenVolume';
 import { useSleepTimer } from '~/composables/useSleepTimer';
 import { claimMediaSession, releaseMediaSession, updateMediaSession } from '~/utils/mediaSession';
 
@@ -269,7 +270,7 @@ const currentTime = ref(0);
 const videoDuration = ref(0);
 const currentVolume = ref(1);
 const { atEnd: sleepAtEnd } = useSleepTimer();
-const { readBack: readBackVolume } = useOutputVolume(videoPlayer, currentVolume);
+const { readBack: readBackVolume } = useOutputVolume(videoPlayer, currentVolume, useEvenVolume('video', () => props.video?.id, () => props.token));
 const currentSpeed = ref(1);
 const showSpeedMenu = ref(false);
 const playedPercent = ref(0);

@@ -12,6 +12,7 @@ import { getDownloadsDirState, getDownloadsDir, resolveChannelBaseDir } from './
 import { downloadVideoFile, DateFilterSkipError } from './videoDownload';
 import { cleanupPartialFiles } from './downloadCancel';
 import { indexNewVideoSubtitles } from './subtitleIndex';
+import { measureNewMedia } from './loudness';
 
 // The last blocked reason reported, so the loud error is logged once per change.
 let reportedBlockedReason: string | null = null;
@@ -250,6 +251,7 @@ async function runSingleDownload(videoId: string, videoTitle: string, channelId:
     `).run(videoId);
     addLog(`Download SUCCEEDED: "${videoTitle}"`);
     indexNewVideoSubtitles(videoId);
+    measureNewMedia('video', videoId);
     // Fire-and-forget: a notification never slows the queue down.
     notifyNewVideoCompleted({ title: videoTitle, kind: 'video', id: videoId });
   } catch (err: any) {

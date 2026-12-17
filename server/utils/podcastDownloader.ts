@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { measureNewMedia } from './loudness';
 import path from 'path';
 import crypto from 'crypto';
 import { Readable, Transform } from 'stream';
@@ -866,6 +867,7 @@ async function runSinglePodcastDownload(episodeId: string, episodeTitle: string,
       WHERE id = ?
     `).run(episodeId);
     addLog(`Download SUCCEEDED: "${episodeTitle}"`);
+    measureNewMedia('podcast', episodeId);
     // Fire-and-forget: a notification never slows the queue down.
     notifyNewVideoCompleted({ title: episodeTitle, kind: 'podcast', id: episodeId });
   } catch (err: any) {

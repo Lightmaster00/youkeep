@@ -195,6 +195,14 @@ export function createTestDb(): Database.Database {
       FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS media_loudness (
+      kind TEXT NOT NULL,
+      media_id TEXT NOT NULL,
+      lufs REAL,
+      measured_at INTEGER NOT NULL,
+      PRIMARY KEY (kind, media_id)
+    );
+
     CREATE TABLE video_checks (
       video_id TEXT PRIMARY KEY,
       file_state TEXT,

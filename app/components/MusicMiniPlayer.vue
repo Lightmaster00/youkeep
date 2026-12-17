@@ -138,6 +138,7 @@ import { usePodcastPlayer } from '~/composables/usePodcastPlayer';
 import { useActiveMiniPlayer } from '~/composables/useActiveMiniPlayer';
 import { usePlayerMediaSession } from '~/composables/usePlayerMediaSession';
 import { useOutputVolume } from '~/composables/useOutputVolume';
+import { useEvenVolume } from '~/composables/useEvenVolume';
 import { useSleepTimer } from '~/composables/useSleepTimer';
 
 const {
@@ -198,7 +199,7 @@ const { syncMediaSession, keepMediaSession } = usePlayerMediaSession('music', {
 
 const audioElRef = ref<HTMLVideoElement | null>(null);
 const volume = ref(1);
-useOutputVolume(audioElRef, volume);
+useOutputVolume(audioElRef, volume, useEvenVolume('music', () => currentTrack.value?.id));
 const { stopsHere } = useSleepTimer();
 
 

@@ -79,6 +79,7 @@ import { useToast } from '~/composables/useToast';
 import { useActiveMiniPlayer } from '~/composables/useActiveMiniPlayer';
 import { usePlayerMediaSession } from '~/composables/usePlayerMediaSession';
 import { useOutputVolume } from '~/composables/useOutputVolume';
+import { useEvenVolume } from '~/composables/useEvenVolume';
 import { useSleepTimer } from '~/composables/useSleepTimer';
 
 const {
@@ -101,7 +102,7 @@ const toast = useToast();
 const { t, locale } = useI18n();
 const audioElRef = ref<HTMLAudioElement | null>(null);
 const { stopsHere } = useSleepTimer();
-useOutputVolume(audioElRef, ref(1));
+useOutputVolume(audioElRef, ref(1), useEvenVolume('podcast', () => currentEpisode.value?.id));
 
 // Before metadata loads, duration.value is 0 — fall back to the RSS duration
 // so the right-hand time label isn't stuck at 0:00 on a restored episode.
