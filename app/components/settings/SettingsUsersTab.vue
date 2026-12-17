@@ -112,7 +112,7 @@
               <label class="child-check"><input v-model="childForm.music" type="checkbox" /> Music (every artist that is not ultra-private)</label>
               <label class="child-check"><input v-model="childForm.podcasts" type="checkbox" /> Podcasts (every show that is not ultra-private)</label>
 
-              <h4 class="mt-3">Screen time</h4>
+              <h4 style="margin-top: 20px;">Screen time</h4>
               <label class="child-field"><span class="form-label">Minutes a day (empty: no limit)</span>
                 <input v-model="childForm.dailyMinutes" type="number" min="0" max="1440" class="form-input" data-testid="child-minutes" />
               </label>

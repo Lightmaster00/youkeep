@@ -100,7 +100,7 @@ onMounted(() => {
   position: fixed;
   right: 16px;
   bottom: calc(var(--music-bar-height, 72px) + 12px);
-  z-index: 940;
+  z-index: 890; /* under the player bar and the menus it opens */
   display: flex;
   flex-direction: column;
   width: min(440px, calc(100vw - 32px));

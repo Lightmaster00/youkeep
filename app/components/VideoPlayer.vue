@@ -204,7 +204,7 @@
             </div>
           </div>
 
-          <SleepTimerMenu kind="video" :size="20" :max-height="menuMaxHeight" class="sleep-control" @open="onSleepMenuOpen" />
+          <SleepTimerMenu kind="video" :size="20" :max-height="`calc(${menuMaxHeight} - 16px)`" class="sleep-control" @open="onSleepMenuOpen" />
 
           <!-- Theater Mode -->
           <button class="ctrl-btn theater-btn" @click="toggleTheaterMode" :title="isTheaterMode ? t('player.exitTheater') : t('player.theater')">
@@ -758,6 +758,7 @@ defineExpose({ videoEl: videoPlayer });
    CUSTOM VIDEO PLAYER
    ============================================ */
 .video-player-container {
+  container: video-player / inline-size;
   position: relative;
   width: 100%;
   aspect-ratio: 16/9;
@@ -1171,6 +1172,24 @@ defineExpose({ videoEl: videoPlayer });
   }
 
   /* Leaves its place to the sleep timer. */
+  .time-total {
+    display: none;
+  }
+}
+
+/* Subtitles add a button: the time gives way (the bar above still shows where
+   the video is). */
+@media (max-width: 400px) {
+  .player-controls:has(.cc-btn) .time-display {
+    display: none;
+  }
+}
+
+/* A Short's player is this narrow on any screen. */
+@container video-player (max-width: 400px) {
+  .volume-control,
+  .theater-btn,
+  .skip-btn,
   .time-total {
     display: none;
   }
