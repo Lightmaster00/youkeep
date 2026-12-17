@@ -3,7 +3,7 @@ import { getDb } from '../../../utils/db';
 import { requireSessionUser, verifyPassword } from '../../../utils/auth';
 import { readJsonObject } from '../../../utils/validation';
 import { getClientIp } from '../../../utils/trustProxy';
-import { totpLockStatus, recordFailedTotpAttempt, clearTotpAttemptsFor } from '../../../utils/rateLimit';
+import { totpLockStatus, recordFailedTotpAttempt, clearTotpAttemptsFor, isLoginLocked, passwordCheckKey, recordFailedLogin } from '../../../utils/rateLimit';
 import { recordSecurityEvent } from '../../../utils/securityLog';
 import { decryptTotpSecret, verifyTotp, replaceRecoveryCodes, useRecoveryCode, RECOVERY_CODE_COUNT } from '../../../utils/totp';
 
@@ -28,7 +28,13 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 429, statusMessage: `Too many failed attempts. Try again in ${Math.ceil((retryAfterMs || 0) / 1000 / 60)} minute(s).` });
   }
 
+  const passwordKey = passwordCheckKey(session.id);
+  const guessing = isLoginLocked(passwordKey);
+  if (guessing.locked) {
+    throw createError({ statusCode: 429, statusMessage: `Too many failed attempts. Try again in ${Math.ceil((guessing.retryAfterMs || 0) / 1000 / 60)} minute(s).` });
+  }
   if (typeof body.password !== 'string' || !(await verifyPassword(body.password, row.password_hash))) {
+    recordFailedLogin(passwordKey);
     throw createError({ statusCode: 403, statusMessage: 'The password is not correct.' });
   }
 

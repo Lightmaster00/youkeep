@@ -97,6 +97,8 @@
     "setupSubmit": "YouKeep einrichten",
     "passwordsMismatch": "Die Passwörter stimmen nicht überein.",
     "setupFailed": "Einrichtung fehlgeschlagen.",
+    "setupCode": "Einrichtungscode",
+    "setupCodeHint": "Sie befinden sich außerhalb des lokalen Netzwerks dieses Servers. Der Code steht im YouKeep-Protokoll (docker logs youkeep).",
     "incorrect": "Falsche Zugangsdaten.",
     "authFailed": "Authentifizierung fehlgeschlagen",
     "totpCodeLabel": "Authentifizierungscode"

@@ -118,7 +118,17 @@ Create one token per client and revoke it when unused. A token can never manage 
 
 ### Exposure
 
-YouKeep is a personal archive meant to run on your LAN or behind your own authentication layer (VPN, reverse proxy with SSO / basic auth, Cloudflare Access...). It has its own accounts, but guests can open public channels, videos and share links, and the app is not hardened or rate-limited for direct exposure to the whole internet. If you publish it, put it behind HTTPS and an access-controlled proxy. See [docs/SECURITY.md](docs/SECURITY.md) for the threat model, known limitations and a hardening checklist. Pages are marked `noindex` and `robots.txt` disallows all crawling.
+YouKeep runs on your LAN, through a VPN, or on the internet behind an HTTPS reverse proxy. Before opening it to the internet:
+
+1. Put a reverse proxy (Caddy, Nginx Proxy Manager, Traefik...) with HTTPS in front, and forward only its port 443 on your router. Never forward port 3000.
+2. Set `TRUST_PROXY=1` (see above). Without it every visitor looks like the proxy: limits count them as one, and the local-network rules treat them all as outsiders.
+3. Open Settings → System → **Opening YouKeep to the internet**: it shows what is still missing (HTTPS, *Visitors must sign in*, two-factor for administrators) and can keep administration on the local network.
+
+On a new install, *Visitors must sign in* is on, and creating the first account from outside the local network asks for a code written in the log (`docker logs youkeep`). Installs made before this keep their setting. Publishing other people's videos without a sign-in may break copyright law where you live: keep sign-in on.
+
+Cloudflare Tunnel hides your address, but Cloudflare restricts video delivery on its Free, Pro and Business plans: read [its policy](https://developers.cloudflare.com/fundamentals/reference/policies-compliances/delivering-videos-with-cloudflare/) first.
+
+See [docs/SECURITY.md](docs/SECURITY.md) for the threat model, known limitations and a hardening checklist. Pages are marked `noindex` and `robots.txt` disallows all crawling.
 
 ## Development & Testing
 

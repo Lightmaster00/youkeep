@@ -82,7 +82,8 @@ export default defineEventHandler(async (event) => {
 
     const isOwner = !!user && (playlist.user_id === user.id || user.role === 'admin');
     isPersonalOwner = isOwner;
-    const hasValidToken = !!playlist.share_token && safeEqual(token, playlist.share_token);
+    // Made private again, a playlist closes its share link.
+    const hasValidToken = playlist.visibility !== 'private' && !!playlist.share_token && safeEqual(token, playlist.share_token);
     const isPublic = playlist.visibility === 'public';
 
     if (!isOwner && !isPublic && !hasValidToken) {

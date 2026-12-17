@@ -76,6 +76,23 @@
           />
         </div>
 
+        <div v-if="setupRequired && setupCodeRequired" class="form-group">
+          <label class="form-label" for="setup_code">{{ t('login.setupCode') }}</label>
+          <input
+            type="text"
+            id="setup_code"
+            v-model="setupCode"
+            class="form-input"
+            maxlength="32"
+            autocomplete="off"
+            required
+            aria-describedby="setup_code_hint"
+            :disabled="loadingSubmit"
+            data-testid="setup-code"
+          />
+          <p id="setup_code_hint" class="setup-code-hint">{{ t('login.setupCodeHint') }}</p>
+        </div>
+
         <div v-if="errorMessage" class="error-box">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
           <span>{{ errorMessage }}</span>
@@ -117,14 +134,18 @@ const confirmPassword = ref('');
 const errorMessage = ref('');
 const loadingSubmit = ref(false);
 const setupRequired = ref(false);
+// The first account, created from outside the local network, takes a code from the log.
+const setupCodeRequired = ref(false);
+const setupCode = ref('');
 // Set when the password was right but the account has two-factor on.
 const totpChallenge = ref('');
 const totpCode = ref('');
 
 const checkSetupStatus = async () => {
   try {
-    const res = await $fetch<{ setupRequired: boolean }>('/api/auth/setup-status');
+    const res = await $fetch<{ setupRequired: boolean; setupCodeRequired?: boolean }>('/api/auth/setup-status');
     setupRequired.value = res.setupRequired;
+    setupCodeRequired.value = !!res.setupCodeRequired;
   } catch (e) {}
 };
 
@@ -154,7 +175,8 @@ const handleSetup = async () => {
       method: 'POST',
       body: {
         username: username.value,
-        password: password.value
+        password: password.value,
+        ...(setupCodeRequired.value ? { setupCode: setupCode.value.trim() } : {})
       }
     });
 
@@ -268,6 +290,12 @@ const handleLogin = async () => {
   width: 16px;
   height: 16px;
   accent-color: var(--accent-primary);
+}
+
+.setup-code-hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
 .login-form {

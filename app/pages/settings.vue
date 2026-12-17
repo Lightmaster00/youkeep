@@ -2,7 +2,11 @@
   <div class="settings-container">
     <h1 class="page-title text-gradient">Settings</h1>
 
-    <div class="settings-layout">
+    <div v-if="adminClosed" class="glass-panel settings-closed" role="status" data-testid="settings-closed">
+      <strong>Administration is only open from the local network.</strong>
+      <p>Open this page from home or through your VPN. The rest of YouKeep works normally from here.</p>
+    </div>
+    <div v-else class="settings-layout">
       <!-- Tabs Sidebar -->
       <div
         v-if="isAdmin"
@@ -66,6 +70,7 @@ import DownloadsTab from '~/components/settings/DownloadsTab.vue';
 useHead({ title: 'Settings' });
 
 const { user: currentUser, isAdmin } = useAuth();
+const { adminClosed } = useModules();
 const route = useRoute();
 const router = useRouter();
 

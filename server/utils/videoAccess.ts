@@ -69,3 +69,10 @@ export function channelColumnsSql(viewer: VideoViewer | null, c = 'c'): string {
   const cols = viewer?.role === 'admin' ? [...CHANNEL_PUBLIC_COLUMNS, ...CHANNEL_ADMIN_COLUMNS] : [...CHANNEL_PUBLIC_COLUMNS];
   return cols.map((col) => `${c}.${col}`).join(', ');
 }
+
+const VISIBILITY_ORDER = ['public', 'private', 'ultra_private'];
+
+/** Whether `next` shows a video or channel to fewer people than `before` (missing means public). */
+export function isStricter(next: string, before: string | null | undefined): boolean {
+  return VISIBILITY_ORDER.indexOf(next) > Math.max(0, VISIBILITY_ORDER.indexOf(before ?? 'public'));
+}

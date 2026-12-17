@@ -256,6 +256,9 @@ describe('actions on hidden items answer 404 like missing ones (R5)', () => {
       expect(await status(handler(ev(cookie, '/x', { id: 'nope' })))).toBe(404);
     }
     expect(await status(handler(ev(CAROL, '/x', { id: 'ppHidden' })))).toBe(200);
+    // Its old share link is closed too, and opens again once it is unlisted.
+    expect(await status(handler(ev(undefined, '/x?token=share-ppHidden', { id: 'ppHidden' })))).toBe(404);
+    db.prepare("UPDATE personal_playlists SET visibility = 'unlisted' WHERE id = 'ppHidden'").run();
     expect(await status(handler(ev(undefined, '/x?token=share-ppHidden', { id: 'ppHidden' })))).toBe(200);
   });
 

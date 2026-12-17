@@ -8,6 +8,8 @@ export const useModules = () => {
   const modules = useState<Record<ModuleId, boolean>>('modules', () => ({ video: true, music: true, podcasts: true }));
   // The server lets nobody in without an account: no page is public.
   const loginRequired = useState<boolean>('login_required', () => false);
+  // Administration is kept to the local network, and this admin is outside it.
+  const adminClosed = useState<boolean>('admin_closed', () => false);
   // Forwards the cookies during SSR: what is on depends on who asks (child accounts).
   const requestFetch = useRequestFetch();
   const loaded = useState<boolean>('modules_loaded', () => false);
@@ -25,8 +27,9 @@ export const useModules = () => {
   // never lock an admin out; the server-side gate is the real enforcement.
   const refresh = async () => {
     try {
-      const data = await requestFetch<Partial<Record<ModuleId | 'loginRequired', boolean>>>('/api/settings/modules');
+      const data = await requestFetch<Partial<Record<ModuleId | 'loginRequired' | 'adminClosed', boolean>>>('/api/settings/modules');
       loginRequired.value = data?.loginRequired === true;
+      adminClosed.value = data?.adminClosed === true;
       modules.value = {
         video: data?.video !== false,
         music: data?.music !== false,
@@ -43,5 +46,5 @@ export const useModules = () => {
     if (!loaded.value) await refresh();
   };
 
-  return { modules, loginRequired, enabledModules, isEnabled, firstEnabledHome, refresh, ensureLoaded };
+  return { modules, loginRequired, adminClosed, enabledModules, isEnabled, firstEnabledHome, refresh, ensureLoaded };
 };

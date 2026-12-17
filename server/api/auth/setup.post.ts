@@ -2,6 +2,9 @@ import { defineEventHandler, createError } from 'h3';
 import crypto from 'crypto';
 import { getDb } from '../../utils/db';
 import { hashPassword, createSession } from '../../utils/auth';
+import { clientScope } from '../../utils/clientAddress';
+import { isSetupCode } from '../../utils/setupCode';
+import { setLoginRequired } from '../../utils/requireLogin';
 import { readJsonObject, validateUsername, validatePassword } from '../../utils/validation';
 
 export default defineEventHandler(async (event) => {
@@ -12,6 +15,16 @@ export default defineEventHandler(async (event) => {
     throw createError({
       statusCode: 400,
       statusMessage: 'Username and password are required.'
+    });
+  }
+  // Before the password is hashed: once set up, this route costs nothing.
+  const alreadySetup = () => createError({ statusCode: 400, statusMessage: 'The admin profile has already been set up.' });
+  if (db.prepare('SELECT 1 FROM users LIMIT 1').get()) throw alreadySetup();
+  if (clientScope(event) === 'public' && !isSetupCode(body.setupCode)) {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'You are setting up YouKeep from outside its local network: enter the setup code shown in the server log.',
+      data: { setupCodeRequired: true },
     });
   }
   const username = validateUsername(body.username);
@@ -33,16 +46,15 @@ export default defineEventHandler(async (event) => {
       INSERT INTO users (id, username, password_hash, role, created_at)
       VALUES (?, ?, ?, 'admin', ?)
     `).run(adminId, username, passwordHash, Date.now());
+    // New installs show nothing to visitors until the admin decides otherwise.
+    setLoginRequired(db, true);
   });
 
   try {
     setupTransaction();
   } catch (err: any) {
     if (err.message === 'ALREADY_SETUP') {
-      throw createError({
-        statusCode: 400,
-        statusMessage: 'The admin profile has already been set up.'
-      });
+      throw alreadySetup();
     }
     throw err;
   }

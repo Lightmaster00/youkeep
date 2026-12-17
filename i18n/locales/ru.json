@@ -97,6 +97,8 @@
     "setupSubmit": "Настроить YouKeep",
     "passwordsMismatch": "Пароли не совпадают.",
     "setupFailed": "Не удалось выполнить настройку.",
+    "setupCode": "Код установки",
+    "setupCodeHint": "Вы находитесь вне локальной сети этого сервера. Код указан в журнале YouKeep (docker logs youkeep).",
     "incorrect": "Неверные учётные данные.",
     "authFailed": "Ошибка аутентификации",
     "totpCodeLabel": "Код аутентификации"

@@ -1,6 +1,8 @@
 import type { H3Event } from 'h3';
 import { getDb } from './db';
 import { getClientIp } from './trustProxy';
+import { addressKey } from './clientAddress';
+import { consumeRateLimit } from './rateLimit';
 
 /**
  * Security log: who did what security-relevant thing, from where. Admins read
@@ -47,6 +49,8 @@ export interface SecurityEventRow {
 
 export const SECURITY_EVENT_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 export const SECURITY_EVENT_MAX_ROWS = 5000;
+/** Failed sign-ins have their own share, so a flood of them cannot push out the rest. */
+export const FAILED_LOGIN_MAX_ROWS = 2000;
 const MAX_VALUE_LENGTH = 100;
 const MAX_DETAIL_KEYS = 10;
 // Keys whose values are credentials: never written, whatever the caller passes.
@@ -79,7 +83,7 @@ export function recordSecurityEvent(event: H3Event | null, type: SecurityEventTy
     }
     const clean = cleanDetails(details);
     const db = getDb();
-    const result = db.prepare(`
+    db.prepare(`
       INSERT INTO security_events (created_at, type, ip, user_id, username, details)
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(
@@ -89,10 +93,23 @@ export function recordSecurityEvent(event: H3Event | null, type: SecurityEventTy
       Object.keys(clean).length ? JSON.stringify(clean) : null
     );
     // Cap the table on every write: a burst of failed logins cannot grow it.
-    db.prepare('DELETE FROM security_events WHERE id <= ?').run(Number(result.lastInsertRowid) - SECURITY_EVENT_MAX_ROWS);
+    if (type === 'login_failed') {
+      db.prepare(`
+        DELETE FROM security_events WHERE type = 'login_failed'
+          AND id <= (SELECT id FROM security_events WHERE type = 'login_failed' ORDER BY id DESC LIMIT 1 OFFSET ?)
+      `).run(FAILED_LOGIN_MAX_ROWS);
+    }
+    db.prepare('DELETE FROM security_events WHERE id <= (SELECT id FROM security_events ORDER BY id DESC LIMIT 1 OFFSET ?)').run(SECURITY_EVENT_MAX_ROWS);
   } catch (err) {
     console.error('YouKeep: could not record a security event:', err);
   }
+}
+
+/** A refused, locked-out attempt: logged once per account and client every 15 minutes. */
+export function recordLockedLogin(event: H3Event, details: { userId?: string | null; username: string }): void {
+  const client = addressKey(getClientIp(event));
+  if (!consumeRateLimit(`locked-log:${client}:${details.username.toLowerCase()}`, 1, 15 * 60 * 1000)) return;
+  recordSecurityEvent(event, 'login_failed', { ...details, reason: 'rate_limited' });
 }
 
 /** Deletes events past the retention period; returns how many. Never throws. */

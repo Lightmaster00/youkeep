@@ -95,3 +95,6 @@
   color: var(--text-secondary);
   font-size: 14px;
 }
+
+.settings-closed { padding: 20px; }
+.settings-closed p { margin: 6px 0 0; color: var(--text-secondary); }
