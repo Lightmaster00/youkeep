@@ -154,6 +154,7 @@
 
     <MusicMiniPlayer />
     <PodcastMiniPlayer />
+    <ChildTimeGuard v-if="user?.child" />
   </div>
 </template>
 

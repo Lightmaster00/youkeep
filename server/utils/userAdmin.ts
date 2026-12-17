@@ -1,7 +1,16 @@
 import { createError } from 'h3';
 import type Database from 'better-sqlite3';
+import { parseChildRules, type ChildRules } from '../../shared/childRules';
 
 // Shared rules for the admin user-management routes.
+
+/** The `child` field: its rules, null to end the child account, undefined when it is not sent. */
+export function readChildField(body: Record<string, unknown>): ChildRules | null | undefined {
+  if (body.child === undefined || body.child === null) return body.child;
+  const result = parseChildRules(body.child);
+  if (!result.ok) throw createError({ statusCode: 400, statusMessage: result.error });
+  return result.rules;
+}
 
 export const LAST_ADMIN_MESSAGE = 'At least one admin account must remain.';
 

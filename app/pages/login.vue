@@ -170,6 +170,9 @@ const handleSetup = async () => {
   }
 };
 
+// What is on depends on the account (child accounts): asked again after signing in.
+const modulesLoaded = useState<boolean>('modules_loaded');
+
 const handleLogin = async () => {
   errorMessage.value = '';
   loadingSubmit.value = true;
@@ -183,6 +186,7 @@ const handleLogin = async () => {
       });
       const { fetchUser } = useAuth();
       await fetchUser();
+      modulesLoaded.value = false;
       navigateTo(afterLogin());
     } catch (err: any) {
       errorMessage.value = apiErrorMessage(err, t, 'login.incorrect');

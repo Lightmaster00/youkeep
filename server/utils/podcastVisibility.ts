@@ -14,6 +14,7 @@ export function podcastVisibilityClause(session: SessionForVisibility | null, co
     return '';
   }
   if (session) {
+    if (session.child && !session.child.podcasts) return '1=0';
     return `${columnAlias}.visibility IN ('public', 'private')`;
   }
   return `${columnAlias}.visibility = 'public'`;

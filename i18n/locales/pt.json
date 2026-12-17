@@ -949,5 +949,90 @@
     "shorts": "Shorts",
     "shows": "Programas",
     "trailers": "Trailers"
+  },
+  "sleepTimer": {
+    "title": "Temporizador de suspensão",
+    "turnOff": "Desativar o temporizador",
+    "minutes": "{count} minuto | {count} minutos",
+    "end": {
+      "video": "No fim do vídeo",
+      "track": "No fim da música",
+      "episode": "No fim do episódio"
+    },
+    "stopsIn": "Temporizador: para em {count} minuto | Temporizador: para em {count} minutos",
+    "stopsAtEnd": "Temporizador: para no fim"
+  },
+  "lyrics": {
+    "title": "Letra",
+    "none": "Nenhuma letra encontrada para esta música.",
+    "instrumental": "Esta música é instrumental.",
+    "failed": "Não foi possível carregar a letra.",
+    "source": "Letra de"
+  },
+  "smartPlaylist": {
+    "badge": "Inteligente",
+    "new": "Nova playlist inteligente",
+    "edit": "Editar as regras",
+    "intro": "Esta playlist se preenche sozinha com o que segue estas regras. Só você pode vê-la.",
+    "channels": "Canais",
+    "anyChannel": "Qualquer canal",
+    "categories": "Categorias",
+    "anyCategory": "Qualquer categoria",
+    "artists": "Artistas",
+    "anyArtist": "Qualquer artista",
+    "genres": "Gêneros",
+    "anyGenre": "Qualquer gênero",
+    "addChoice": "Adicionar mais…",
+    "removeChoice": "Remover {name}",
+    "followedOnly": "Só as minhas inscrições",
+    "likedOnly": "Só as músicas de que gosto",
+    "words": "Palavras do título",
+    "watched": "Assistidos",
+    "watchedOption": {
+      "any": "Qualquer",
+      "unwatched": "Não terminados",
+      "started": "Começados",
+      "watched": "Terminados"
+    },
+    "kind": "Tipo",
+    "kindOption": {
+      "video": "Vídeos",
+      "short": "Shorts",
+      "all": "Ambos"
+    },
+    "played": "Ouvidas",
+    "playedOption": {
+      "any": "Qualquer",
+      "never": "Nunca ouvidas",
+      "notLately": "Não nos últimos {days} dias",
+      "played": "Ouvidas ao menos uma vez"
+    },
+    "minMinutes": "Mínimo (min)",
+    "maxMinutes": "Máximo (min)",
+    "publishedWithin": "Publicados há (dias)",
+    "addedWithin": "Adicionadas há (dias)",
+    "sort": "Ordem",
+    "sortOption": {
+      "newest": "Mais recentes primeiro",
+      "oldest": "Mais antigos primeiro",
+      "added": "Adicionados recentemente",
+      "shortest": "Mais curtos primeiro",
+      "longest": "Mais longos primeiro",
+      "popular": "Mais vistos",
+      "random": "Aleatória, muda todo dia",
+      "mostPlayed": "Mais ouvidas",
+      "longUnheard": "Há mais tempo sem ouvir primeiro",
+      "title": "Título"
+    },
+    "limit": "No máximo",
+    "saveFailed": "Não foi possível salvar a playlist.",
+    "nothing": "Nada segue as regras no momento."
+  },
+  "child": {
+    "title": "Por hoje é só",
+    "daily": "O seu tempo de tela de hoje acabou. Até amanhã!",
+    "closedTitle": "Não é a hora",
+    "closed": "Você pode voltar a ver e ouvir a partir das {time}.",
+    "soon": "Faltam 5 minutos."
   }
 }

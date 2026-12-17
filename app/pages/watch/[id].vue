@@ -370,12 +370,14 @@ import ReportVideoModal from '~/components/ReportVideoModal.vue';
 import { canShareVideo, shareVideoLink } from '~/utils/shareVideo';
 import { formatViewCount, formatDateTime } from '~/utils/formatCount';
 import { parseStartTime } from '~/utils/videoResume';
+import { useSleepTimer } from '~/composables/useSleepTimer';
 import { useVideoWatchProgress } from '~/composables/useVideoWatchProgress';
 
 const route = useRoute();
 const { t, te, locale } = useI18n();
 const router = useRouter();
 const toast = useToast();
+const sleepTimer = useSleepTimer();
 const { isLoggedIn, isAdmin } = useAuth();
 
 const videoId = computed(() => String(route.params.id));
@@ -544,8 +546,14 @@ const playNextVideo = () => {
 const { effective: displayPrefs } = useDisplayPrefs();
 
 let autoNextTimer: ReturnType<typeof setTimeout> | null = null;
+// The sleep timer ran out between two videos: the next one must not start.
+watch(sleepTimer.firedAt, () => {
+  if (autoNextTimer) clearTimeout(autoNextTimer);
+  autoNextTimer = null;
+});
 
 const handleVideoEnded = () => {
+  if (sleepTimer.stopsHere()) return;
   if (playlistId.value && playlistVideos.value.length > 0) {
     const currentIndex = playlistVideos.value.findIndex((v: any) => v.id === videoId.value);
     if (currentIndex >= 0 && currentIndex < playlistVideos.value.length - 1) {

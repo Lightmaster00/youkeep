@@ -8,6 +8,8 @@ import {
   MAX_PLAYLISTS_PER_USER, MAX_TRACKS_PER_PLAYLIST, isValidMediaId, isPermutationOf,
 } from '../../shared/musicPlaylists';
 import type { PlaylistFields } from '../../shared/musicPlaylists';
+import type { MusicRules } from '../../shared/smartPlaylists';
+import { SMART_HAS_RULES, smartTrackIds, storedMusicRules } from './smartPlaylists';
 
 // Personal music playlists. Strictly private: every read and write goes
 // through getOwnedPlaylist(), which answers 404 for someone else's playlist
@@ -21,6 +23,8 @@ export interface UserPlaylistRow {
   user_id: string;
   title: string;
   description: string | null;
+  /** Rules of a smart playlist (JSON), null for an ordinary one. */
+  rules: string | null;
   created_at: number;
   updated_at: number;
 }
@@ -35,11 +39,17 @@ export function getOwnedPlaylist(db: Database.Database, id: unknown, userId: str
   return row;
 }
 
+/** 400 for a smart playlist: its tracks are not picked by hand. */
+export function assertOrdinaryPlaylist(row: UserPlaylistRow): void {
+  if (row.rules !== null) throw createError({ statusCode: 400, statusMessage: SMART_HAS_RULES });
+}
+
 function summary(row: UserPlaylistRow, trackCount: number, covers: Array<{ id: string; cover: string | null }>) {
   return {
     id: row.id,
     title: row.title,
     description: row.description,
+    rules: storedMusicRules(row.rules),
     trackCount,
     coverTrackIds: covers.map((c) => c.id),
     coverUrls: covers.map((c) => c.cover).filter((c): c is string => !!c),
@@ -82,7 +92,17 @@ function countsAndCovers(db: Database.Database, session: FavoritesSession, ids: 
   return { counts, covers };
 }
 
+// The same for a smart playlist, whose tracks are looked up now.
+function smartSummary(db: Database.Database, session: FavoritesSession, row: UserPlaylistRow) {
+  const ids = smartTrackIds(db, session, storedMusicRules(row.rules)!);
+  const covers = db.prepare(`
+    SELECT t.id, COALESCE(t.local_thumbnail_path, al.cover_url) AS cover FROM json_each(?) j JOIN music_tracks t ON t.id = j.value ${MUSIC_TRACK_JOINS} ORDER BY j.key
+  `).all(JSON.stringify(ids.slice(0, 4))) as Array<{ id: string; cover: string | null }>;
+  return summary(row, ids.length, covers);
+}
+
 export function playlistSummary(db: Database.Database, session: FavoritesSession, row: UserPlaylistRow) {
+  if (row.rules !== null) return smartSummary(db, session, row);
   const { counts, covers } = countsAndCovers(db, session, [row.id]);
   return summary(row, counts.get(row.id) ?? 0, covers.get(row.id) ?? []);
 }
@@ -91,7 +111,7 @@ export function playlistSummary(db: Database.Database, session: FavoritesSession
 // each entry also says whether that track is already in it.
 export function listUserPlaylists(db: Database.Database, session: FavoritesSession, containsTrack?: string) {
   const rows = db.prepare(`
-    SELECT * FROM music_user_playlists WHERE user_id = ? ORDER BY updated_at DESC, created_at DESC, id
+    SELECT * FROM music_user_playlists WHERE user_id = ? ${containsTrack ? 'AND rules IS NULL' : ''} ORDER BY updated_at DESC, created_at DESC, id
   `).all(session.id) as UserPlaylistRow[];
   const { counts, covers } = countsAndCovers(db, session, rows.map((r) => r.id));
   const containing = new Set<string>();
@@ -104,13 +124,14 @@ export function listUserPlaylists(db: Database.Database, session: FavoritesSessi
     for (const f of found) containing.add(f.playlist_id);
   }
   return rows.map((row) => {
+    if (row.rules !== null) return smartSummary(db, session, row);
     const item: Record<string, unknown> = summary(row, counts.get(row.id) ?? 0, covers.get(row.id) ?? []);
     if (containsTrack) item.containsTrack = containing.has(row.id);
     return item;
   });
 }
 
-export function createUserPlaylist(db: Database.Database, userId: string, fields: Required<Pick<PlaylistFields, 'title'>> & PlaylistFields): UserPlaylistRow {
+export function createUserPlaylist(db: Database.Database, userId: string, fields: Required<Pick<PlaylistFields, 'title'>> & PlaylistFields, rules: MusicRules | null = null): UserPlaylistRow {
   const count = (db.prepare('SELECT COUNT(*) as cnt FROM music_user_playlists WHERE user_id = ?').get(userId) as { cnt: number }).cnt;
   if (count >= MAX_PLAYLISTS_PER_USER) {
     throw createError({ statusCode: 400, statusMessage: `You can have at most ${MAX_PLAYLISTS_PER_USER} playlists.` });
@@ -121,25 +142,27 @@ export function createUserPlaylist(db: Database.Database, userId: string, fields
     user_id: userId,
     title: fields.title,
     description: fields.description ?? null,
+    rules: rules && JSON.stringify(rules),
     created_at: now,
     updated_at: now,
   };
   db.prepare(`
-    INSERT INTO music_user_playlists (id, user_id, title, description, created_at, updated_at)
-    VALUES (@id, @user_id, @title, @description, @created_at, @updated_at)
+    INSERT INTO music_user_playlists (id, user_id, title, description, rules, created_at, updated_at)
+    VALUES (@id, @user_id, @title, @description, @rules, @created_at, @updated_at)
   `).run(row);
   return row;
 }
 
-export function updateUserPlaylist(db: Database.Database, row: UserPlaylistRow, fields: PlaylistFields): UserPlaylistRow {
+export function updateUserPlaylist(db: Database.Database, row: UserPlaylistRow, fields: PlaylistFields, rules?: MusicRules): UserPlaylistRow {
   const next: UserPlaylistRow = {
     ...row,
     title: fields.title ?? row.title,
     description: fields.description !== undefined ? fields.description : row.description,
+    rules: rules ? JSON.stringify(rules) : row.rules,
     updated_at: Date.now(),
   };
-  db.prepare('UPDATE music_user_playlists SET title = ?, description = ?, updated_at = ? WHERE id = ?')
-    .run(next.title, next.description, next.updated_at, row.id);
+  db.prepare('UPDATE music_user_playlists SET title = ?, description = ?, rules = ?, updated_at = ? WHERE id = ?')
+    .run(next.title, next.description, next.rules, next.updated_at, row.id);
   return next;
 }
 
@@ -167,6 +190,11 @@ export function renumberPlaylist(db: Database.Database, playlistId: string): voi
 
 // The tracks the caller can see, in play order, in the recently-added shape.
 export function visiblePlaylistTracks(db: Database.Database, session: FavoritesSession, playlistId: string): any[] {
+  const rules = (db.prepare('SELECT rules FROM music_user_playlists WHERE id = ?').get(playlistId) as { rules: string | null } | undefined)?.rules;
+  if (rules) {
+    return db.prepare(`SELECT ${MUSIC_TRACK_COLUMNS} FROM json_each(?) j JOIN music_tracks t ON t.id = j.value ${MUSIC_TRACK_JOINS} ORDER BY j.key`)
+      .all(JSON.stringify(smartTrackIds(db, session, storedMusicRules(rules)!)));
+  }
   return db.prepare(`
     SELECT ${MUSIC_TRACK_COLUMNS}, pt.added_at
     FROM music_user_playlist_tracks pt

@@ -5,10 +5,13 @@
         <h1 class="page-title">{{ t('playlists.personalTitle') }}</h1>
         <p class="page-subtitle">{{ t('playlists.subtitle') }}</p>
       </div>
+      <div class="header-actions">
+      <button class="btn btn-secondary" data-testid="new-smart-playlist" @click="showSmartModal = true">{{ t('smartPlaylist.new') }}</button>
       <button class="btn-create" @click="showCreateModal = true">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
         {{ t('playlists.create') }}
       </button>
+      </div>
     </header>
 
     <div v-if="pending" class="loading-state">
@@ -28,8 +31,9 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
       </template>
     </EmptyState>
+    <p v-if="!pending && !playlists.length && user" class="smart-offer"><button class="btn btn-secondary" data-testid="new-smart-playlist" @click="showSmartModal = true">{{ t('smartPlaylist.new') }}</button></p>
 
-    <div v-else class="playlists-grid">
+    <div v-if="!pending && playlists.length" class="playlists-grid">
       <div 
         v-for="playlist in playlists" 
         :key="playlist.id" 
@@ -68,7 +72,7 @@
             <div class="card-title-row" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
               <h4 class="video-title" :title="playlist.title" style="margin: 0; font-size: 15px;">{{ playlist.title }}</h4>
               <span :class="['visibility-tag', playlist.visibility]" style="flex-shrink: 0; font-size: 9px; padding: 2px 6px;">
-                {{ visibilityLabel(playlist.visibility) }}
+                {{ playlist.smart ? t('smartPlaylist.badge') : visibilityLabel(playlist.visibility) }}
               </span>
             </div>
             
@@ -81,6 +85,8 @@
         </div>
       </div>
     </div>
+
+    <SmartPlaylistModal :show="showSmartModal" kind="video" @close="showSmartModal = false" @saved="onSmartSaved" />
 
     <!-- Create Playlist Modal -->
     <BaseModal :show="showCreateModal" :title="t('playlists.createTitle')" @close="showCreateModal = false">
@@ -143,6 +149,12 @@ const playlists = ref<any[]>([]);
 const pending = ref(true);
 const showCreateModal = ref(false);
 const creating = ref(false);
+const showSmartModal = ref(false);
+const onSmartSaved = () => {
+  showSmartModal.value = false;
+  toast.success(t('playlists.createdOk'));
+  fetchPlaylists();
+};
 
 const newPlaylist = ref({
   title: '',
@@ -221,6 +233,17 @@ onMounted(() => {
   margin-bottom: 30px;
 }
 
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.smart-offer {
+  margin-top: -24px;
+  text-align: center;
+}
 
 .page-subtitle {
   color: var(--text-secondary);

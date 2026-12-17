@@ -18,6 +18,7 @@ import {
   type FeedVideo,
 } from '../../utils/homeSections';
 import { APP_DEFAULTS } from '../../../shared/displayPrefs';
+import { videoVisibilitySql } from '../../utils/videoAccess';
 import type { DisplayPrefs, HomeSectionId, PopularRanking } from '../../../shared/displayPrefs';
 
 // GET /api/home/feed: { featured: { large, small }, sections: [...] }. Each
@@ -25,22 +26,6 @@ import type { DisplayPrefs, HomeSectionId, PopularRanking } from '../../../share
 // playlists, channels, tracks or episodes), built in the viewer's order and
 // left out when empty. A video appears at most once across the hero and the
 // video rows. Long videos only, except the "shorts" shelf.
-
-function getVisibilityFilter(session: UserSession | null): { sql: string; params: any[] } {
-  if (!session) {
-    return { sql: "v.visibility = 'public' AND c.visibility = 'public'", params: [] };
-  }
-  if (session.role === 'admin') {
-    return { sql: '1=1', params: [] };
-  }
-  return {
-    sql: `(
-      (v.visibility IN ('public', 'private') AND c.visibility IN ('public', 'private'))
-      OR v.channel_id IN (SELECT channel_id FROM user_channel_access WHERE user_id = ?)
-    )`,
-    params: [session.id]
-  };
-}
 
 function getHiddenFilter(session: UserSession | null): { sql: string; params: any[] } {
   if (!session) return { sql: '', params: [] };
@@ -106,7 +91,7 @@ function readPrefs(db: any, userId: string | null): DisplayPrefs {
 export default defineEventHandler(async (event) => {
   const session = await getUserFromSession(event);
   const db = getDb();
-  const visibility = getVisibilityFilter(session);
+  const visibility = videoVisibilitySql(session);
   const hidden = getHiddenFilter(session);
 
   const prefs = readPrefs(db, session?.id ?? null);

@@ -2,7 +2,7 @@
   <details class="glass-panel downloads-advanced" data-testid="downloads-advanced">
     <summary class="downloads-advanced-summary">
       <span class="downloads-advanced-title">Advanced</span>
-      <span class="section-desc">Automatic sync schedules, YouTube access (cookies, proxy, speed), sponsor segments in videos, and music video clips.</span>
+      <span class="section-desc">Automatic sync schedules, YouTube access (cookies, proxy, speed), sponsor segments in videos, music video clips, and lyrics.</span>
     </summary>
 
     <div class="downloads-advanced-body">
@@ -73,6 +73,15 @@
         <label class="advanced-switch">
           <input type="checkbox" :checked="clipsEnabled" :disabled="togglingClips" data-testid="music-clips-toggle" @change="onClipsChange" />
           <span>{{ clipsEnabled ? 'On' : 'Off' }}</span>
+        </label>
+      </section>
+
+      <section>
+        <h3>Song lyrics</h3>
+        <p class="section-desc">Adds lyrics to the music player, following the song when their times are known. They come from lrclib.net, a free community database: the title, artist, album and length of a song are sent there when someone opens its lyrics, once per song.</p>
+        <label class="advanced-switch">
+          <input type="checkbox" :checked="lyricsEnabled" :disabled="togglingLyrics" data-testid="lyrics-toggle" @change="onLyricsChange" />
+          <span>{{ lyricsEnabled ? 'On' : 'Off' }}</span>
         </label>
       </section>
     </div>
@@ -220,7 +229,25 @@ async function onClipsChange(event: Event) {
   }
 }
 
+const { enabled: lyricsEnabled, ensureLoaded: loadLyrics } = useLyrics();
+const togglingLyrics = ref(false);
+
+async function onLyricsChange(event: Event) {
+  const input = event.target as HTMLInputElement;
+  togglingLyrics.value = true;
+  try {
+    lyricsEnabled.value = (await $fetch<{ enabled: boolean }>('/api/admin/settings/lyrics', { method: 'POST', body: { enabled: input.checked } })).enabled;
+    toast.success(lyricsEnabled.value ? 'The music player now offers lyrics.' : 'Lyrics are off.');
+  } catch (err: any) {
+    toast.error(err?.data?.statusMessage || 'Could not change the lyrics setting.');
+  } finally {
+    input.checked = lyricsEnabled.value;
+    togglingLyrics.value = false;
+  }
+}
+
 onMounted(() => {
+  loadLyrics();
   loadDearrow();
   loadSponsorBlock();
   loadClips();

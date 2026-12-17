@@ -2,6 +2,7 @@
   <div class="user-playlists-page">
     <header class="upl-header">
       <h1 class="page-title">{{ t('nav.playlists') }}</h1>
+      <button v-if="!showForm" type="button" class="btn btn-secondary upl-smart-btn" data-testid="new-smart-playlist" @click="showSmartModal = true">{{ t('smartPlaylist.new') }}</button>
       <button v-if="!showForm" type="button" class="btn btn-primary upl-new-btn" @click="openForm">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
         {{ t('music.userPlaylists.new') }}
@@ -53,9 +54,10 @@
       >
         <PlaylistCoverMosaic :urls="p.coverUrls" class="upl-cover" />
         <span class="upl-card-title">{{ p.title }}</span>
-        <span class="upl-card-meta">{{ t('music.songCount', { count: p.trackCount.toLocaleString(locale) }, p.trackCount) }}</span>
+        <span class="upl-card-meta"><template v-if="p.rules">{{ t('smartPlaylist.badge') }} · </template>{{ t('music.songCount', { count: p.trackCount.toLocaleString(locale) }, p.trackCount) }}</span>
       </NuxtLink>
     </div>
+    <SmartPlaylistModal :show="showSmartModal" kind="music" @close="showSmartModal = false" @saved="showSmartModal = false; load()" />
   </div>
 </template>
 
@@ -68,13 +70,14 @@ import { PLAYLIST_TITLE_MAX, PLAYLIST_DESCRIPTION_MAX } from '#shared/musicPlayl
 const { t, locale } = useI18n();
 useHead({ title: computed(() => t('music.head.playlists')) });
 
-interface PlaylistEntry { id: string; title: string; trackCount: number; coverUrls: string[] }
+interface PlaylistEntry { id: string; title: string; trackCount: number; coverUrls: string[]; rules?: unknown }
 
 const toast = useToast();
 const playlists = ref<PlaylistEntry[]>([]);
 const pending = ref(true);
 const loadError = ref(false);
 const showForm = ref(false);
+const showSmartModal = ref(false);
 const newTitle = ref('');
 const newDescription = ref('');
 const creating = ref(false);
@@ -138,6 +141,10 @@ onMounted(load);
 
 .upl-header .page-title {
   margin: 0;
+}
+
+.upl-smart-btn {
+  margin-left: auto;
 }
 
 .upl-new-btn {

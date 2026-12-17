@@ -6,6 +6,7 @@ import { loginLockStatus, recordFailedLoginAttempt, clearLoginAttemptsFor } from
 import { getClientIp, trustedProxyHops } from '../../utils/trustProxy';
 import { recordSecurityEvent, isKnownLoginIp } from '../../utils/securityLog';
 import { createTotpChallenge } from '../../utils/totpChallenge';
+import { readChildRules } from '../../utils/childAccounts';
 import { isTotpSetupRequired } from '../../utils/totp';
 
 export default defineEventHandler(async (event) => {
@@ -108,6 +109,7 @@ export default defineEventHandler(async (event) => {
       role: user.role,
       mustChangePassword: user.must_change_password === 1,
       totpEnabled: false,
+      child: readChildRules(user.child_rules),
       totpSetupRequired: isTotpSetupRequired(db, user.id),
     }
   };

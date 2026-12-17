@@ -699,6 +699,46 @@ export function openDatabase(dbPath: string): Database.Database {
     );
   `);
 
+  // How loud each file is (loudness.ts): kind is 'video', 'music' or 'podcast'.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS media_loudness (
+      kind TEXT NOT NULL,
+      media_id TEXT NOT NULL,
+      lufs REAL,
+      measured_at INTEGER NOT NULL,
+      PRIMARY KEY (kind, media_id)
+    );
+  `);
+
+  // Smart playlists: their rules as JSON, instead of a list of entries.
+  try { db.exec(`ALTER TABLE personal_playlists ADD COLUMN rules TEXT;`); } catch (e) {}
+  try { db.exec(`ALTER TABLE music_user_playlists ADD COLUMN rules TEXT;`); } catch (e) {}
+
+  // Child accounts (childAccounts.ts): their rules as JSON, NULL for everyone else.
+  try { db.exec(`ALTER TABLE users ADD COLUMN child_rules TEXT;`); } catch (e) {}
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS child_screen_time (
+      user_id TEXT NOT NULL,
+      day TEXT NOT NULL,
+      seconds INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, day),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+  `);
+
+  // Song lyrics already asked for (lyrics.ts). No text at all: none were found.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS music_lyrics (
+      track_id TEXT PRIMARY KEY,
+      synced TEXT,
+      plain TEXT,
+      instrumental INTEGER NOT NULL DEFAULT 0,
+      fetched_at INTEGER NOT NULL,
+      FOREIGN KEY (track_id) REFERENCES music_tracks(id) ON DELETE CASCADE
+    );
+  `);
+
   // What is said in the videos (subtitleIndex.ts). The index holds no text.
   db.exec(`
     CREATE TABLE IF NOT EXISTS subtitle_passages (

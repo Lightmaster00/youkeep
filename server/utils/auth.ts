@@ -2,6 +2,8 @@ import { H3Event, getCookie, getHeader, setCookie, deleteCookie, createError } f
 import crypto from 'crypto';
 import { bcryptHash, bcryptCompare } from './passwordWorker';
 import { getUserFromApiToken, purgeExpiredApiTokens } from './apiTokens';
+import { readChildRules } from './childAccounts';
+import type { ChildRules } from '../../shared/childRules';
 import { getForwardedProto } from './trustProxy';
 import { purgeSecurityEvents } from './securityLog';
 
@@ -12,6 +14,8 @@ export interface UserSession {
   mustChangePassword: boolean;
   /** How the request authenticated: a browser session cookie or an API token. */
   via: 'session' | 'token';
+  /** The limits of a child account; null for any other. */
+  child?: ChildRules | null;
 }
 
 export const SESSION_COOKIE_NAME = 'youkeep_session';
@@ -223,13 +227,13 @@ export async function getUserFromSession(event: H3Event): Promise<UserSession | 
 
   const db = getDb();
   const session = db.prepare(`
-    SELECT s.expires_at, s.last_seen_at, s.remember, u.id, u.username, u.role, u.must_change_password
+    SELECT s.expires_at, s.last_seen_at, s.remember, u.id, u.username, u.role, u.must_change_password, u.child_rules
     FROM sessions s
     JOIN users u ON s.user_id = u.id
     WHERE s.id = ?
   `).get(sessionId) as {
     expires_at: number; last_seen_at: number | null; remember: number;
-    id: string; username: string; role: 'admin' | 'user'; must_change_password: number;
+    id: string; username: string; role: 'admin' | 'user'; must_change_password: number; child_rules: string | null;
   } | undefined;
 
   if (!session) {
@@ -258,7 +262,8 @@ export async function getUserFromSession(event: H3Event): Promise<UserSession | 
     username: session.username,
     role: session.role,
     mustChangePassword: session.must_change_password === 1,
-    via: 'session'
+    via: 'session',
+    child: readChildRules(session.child_rules)
   };
 }
 
@@ -309,26 +314,35 @@ export async function requireAdmin(event: H3Event): Promise<UserSession> {
   return user;
 }
 
+function hasChannelGrant(db: ReturnType<typeof getDb>, userId: string, channelId: string): boolean {
+  return db.prepare('SELECT 1 FROM user_channel_access WHERE user_id = ? AND channel_id = ?').get(userId, channelId) !== undefined;
+}
+
 export async function canAccessVideo(videoId: string, event: any, token?: string): Promise<boolean> {
   const db = getDb();
   
   // Fetch the visibility of the video and of its channel
   const video = db.prepare(`
-    SELECT v.visibility as video_visibility, v.share_token, c.visibility as channel_visibility 
+    SELECT v.channel_id, v.visibility as video_visibility, v.share_token, c.visibility as channel_visibility 
     FROM videos v
     JOIN channels c ON v.channel_id = c.id
     WHERE v.id = ?
-  `).get(videoId) as { video_visibility: string; share_token: string | null; channel_visibility: string } | undefined;
+  `).get(videoId) as { channel_id: string; video_visibility: string; share_token: string | null; channel_visibility: string } | undefined;
 
   if (!video) return false;
+
+  const user = await getUserFromSession(event);
+
+  // A child account: only the channels picked for it, also when they are
+  // public, and never a video marked ultra private. Share links change nothing.
+  if (user?.child) {
+    return ['public', 'private'].includes(video.video_visibility ?? 'public') && hasChannelGrant(db, user.id, video.channel_id);
+  }
 
   // If the share token is valid, access is granted
   if (token && video.share_token && safeEqual(token, video.share_token)) {
     return true;
   }
-
-  // Fetch the user
-  const user = await getUserFromSession(event);
 
   // Determine the effective visibility (the more restrictive of the two)
   const visMap: Record<string, number> = { 'public': 0, 'private': 1, 'ultra_private': 2 };
@@ -376,6 +390,8 @@ export async function canAccessChannel(channelId: string, event: any): Promise<b
 
   const user = await getUserFromSession(event);
 
+  if (user?.child) return hasChannelGrant(db, user.id, channelId);
+
   if (channel.visibility === 'public') {
     return true;
   }
@@ -414,6 +430,7 @@ export async function canAccessMusicTrack(trackId: string, event: any): Promise<
   if (!track) return false;
 
   const user = await getUserFromSession(event);
+  if (user?.child && !user.child.music) return false;
 
   const visMap: Record<string, number> = { 'public': 0, 'private': 1, 'ultra_private': 2 };
   // Unlike canAccessVideo (which defaults an unrecognized value to public),
@@ -440,6 +457,7 @@ export async function canAccessMusicArtist(artistId: string, event: any): Promis
   if (!artist) return false;
 
   const user = await getUserFromSession(event);
+  if (user?.child && !user.child.music) return false;
 
   const visMap: Record<string, number> = { 'public': 0, 'private': 1, 'ultra_private': 2 };
   // Same fail-closed reasoning as canAccessMusicTrack: music_artists.visibility
@@ -465,6 +483,7 @@ export async function canAccessPodcastShow(showId: string, event: any): Promise<
   if (!show) return false;
 
   const user = await getUserFromSession(event);
+  if (user?.child && !user.child.podcasts) return false;
 
   const visMap: Record<string, number> = { 'public': 0, 'private': 1, 'ultra_private': 2 };
   // Fail closed, same reasoning as canAccessMusicArtist: podcast_shows.visibility
@@ -495,6 +514,7 @@ export async function canAccessPodcastEpisode(episodeId: string, event: any): Pr
   if (!episode) return false;
 
   const user = await getUserFromSession(event);
+  if (user?.child && !user.child.podcasts) return false;
 
   const visMap: Record<string, number> = { 'public': 0, 'private': 1, 'ultra_private': 2 };
   // Fail closed on an unrecognized visibility value — same reasoning as

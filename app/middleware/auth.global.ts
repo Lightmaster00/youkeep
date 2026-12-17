@@ -6,6 +6,7 @@ import { applyUserLanguage } from '~/plugins/uiLanguage';
 
 export default defineNuxtRouteMiddleware(async (to, from) => {
   const auth = useAuth();
+  const modules = useModules();
 
   // If running on server, or if user check hasn't run yet, fetch current session
   if (import.meta.server || auth.loading.value) {
@@ -21,8 +22,13 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   // 404 (a guest must not be sent to the login page for a typo).
   if (to.matched.length === 0) return;
 
-  // If not logged in and trying to reach a protected page
-  if (!auth.isLoggedIn.value && !isPublicRoute(to.path, to.query)) {
+  const { ensureLoaded, isEnabled, firstEnabledHome, loginRequired } = modules;
+  await ensureLoaded();
+
+  // If not logged in and trying to reach a protected page (every page but the
+  // login one when visitors must sign in; a share link keeps working)
+  const open = isPublicRoute(to.path, to.query) && (!loginRequired.value || to.path === '/login' || !!to.query.token);
+  if (!auth.isLoggedIn.value && !open) {
     // Come back here after signing in.
     const back = safeRedirectPath(to.fullPath);
     return navigateTo(back && back !== '/' ? { path: '/login', query: { redirect: back } } : '/login');
@@ -47,8 +53,6 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   // A disabled module is invisible to non-admins: send them to the first
   // enabled module's home. Cross-module pages (/search, /account, ...) belong
   // to no module and are never redirected.
-  const { ensureLoaded, isEnabled, firstEnabledHome } = useModules();
-  await ensureLoaded();
   const owner = moduleForPagePath(to.path);
   if (owner && !auth.isAdmin.value && !isEnabled(owner)) {
     return navigateTo(firstEnabledHome.value);

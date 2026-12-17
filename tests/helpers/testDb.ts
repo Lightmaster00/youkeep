@@ -42,6 +42,7 @@ export function createTestDb(): Database.Database {
       totp_secret_enc TEXT,
       totp_enabled INTEGER NOT NULL DEFAULT 0,
       totp_last_step INTEGER,
+      child_rules TEXT,
       created_at INTEGER NOT NULL
     );
 
@@ -195,6 +196,32 @@ export function createTestDb(): Database.Database {
       FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE child_screen_time (
+      user_id TEXT NOT NULL,
+      day TEXT NOT NULL,
+      seconds INTEGER NOT NULL DEFAULT 0,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, day),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE music_lyrics (
+      track_id TEXT PRIMARY KEY,
+      synced TEXT,
+      plain TEXT,
+      instrumental INTEGER NOT NULL DEFAULT 0,
+      fetched_at INTEGER NOT NULL,
+      FOREIGN KEY (track_id) REFERENCES music_tracks(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS media_loudness (
+      kind TEXT NOT NULL,
+      media_id TEXT NOT NULL,
+      lufs REAL,
+      measured_at INTEGER NOT NULL,
+      PRIMARY KEY (kind, media_id)
+    );
+
     CREATE TABLE video_checks (
       video_id TEXT PRIMARY KEY,
       file_state TEXT,
@@ -228,7 +255,8 @@ export function createTestDb(): Database.Database {
       user_id TEXT NOT NULL,
       visibility TEXT DEFAULT 'private' CHECK(visibility IN ('public', 'unlisted', 'private')),
       share_token TEXT UNIQUE,
-      created_at INTEGER NOT NULL
+      created_at INTEGER NOT NULL,
+      rules TEXT
     );
 
     CREATE TABLE personal_playlist_videos (
@@ -343,6 +371,7 @@ export function createTestDb(): Database.Database {
       description TEXT,
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL,
+      rules TEXT,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 

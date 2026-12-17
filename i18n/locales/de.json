@@ -949,5 +949,90 @@
     "shorts": "Shorts",
     "shows": "Serien & Shows",
     "trailers": "Trailer"
+  },
+  "sleepTimer": {
+    "title": "Einschlaf-Timer",
+    "turnOff": "Timer ausschalten",
+    "minutes": "{count} Minute | {count} Minuten",
+    "end": {
+      "video": "Am Ende des Videos",
+      "track": "Am Ende des Titels",
+      "episode": "Am Ende der Folge"
+    },
+    "stopsIn": "Einschlaf-Timer: stoppt in {count} Minute | Einschlaf-Timer: stoppt in {count} Minuten",
+    "stopsAtEnd": "Einschlaf-Timer: stoppt am Ende"
+  },
+  "lyrics": {
+    "title": "Songtext",
+    "none": "Für diesen Titel wurde kein Songtext gefunden.",
+    "instrumental": "Dieser Titel ist instrumental.",
+    "failed": "Der Songtext konnte nicht geladen werden.",
+    "source": "Songtext von"
+  },
+  "smartPlaylist": {
+    "badge": "Intelligent",
+    "new": "Neue intelligente Playlist",
+    "edit": "Regeln bearbeiten",
+    "intro": "Diese Playlist füllt sich von selbst mit allem, was zu den Regeln passt. Nur Sie können sie sehen.",
+    "channels": "Kanäle",
+    "anyChannel": "Alle Kanäle",
+    "categories": "Kategorien",
+    "anyCategory": "Alle Kategorien",
+    "artists": "Künstler",
+    "anyArtist": "Alle Künstler",
+    "genres": "Genres",
+    "anyGenre": "Alle Genres",
+    "addChoice": "Weitere hinzufügen…",
+    "removeChoice": "{name} entfernen",
+    "followedOnly": "Nur abonnierte Kanäle",
+    "likedOnly": "Nur Titel, die mir gefallen",
+    "words": "Wörter im Titel",
+    "watched": "Angesehen",
+    "watchedOption": {
+      "any": "Egal",
+      "unwatched": "Nicht zu Ende",
+      "started": "Angefangen",
+      "watched": "Zu Ende gesehen"
+    },
+    "kind": "Art",
+    "kindOption": {
+      "video": "Videos",
+      "short": "Shorts",
+      "all": "Beides"
+    },
+    "played": "Gehört",
+    "playedOption": {
+      "any": "Egal",
+      "never": "Nie gehört",
+      "notLately": "Nicht in den letzten {days} Tagen",
+      "played": "Mindestens einmal gehört"
+    },
+    "minMinutes": "Mindestens (Min.)",
+    "maxMinutes": "Höchstens (Min.)",
+    "publishedWithin": "Veröffentlicht seit (Tage)",
+    "addedWithin": "Hinzugefügt seit (Tage)",
+    "sort": "Reihenfolge",
+    "sortOption": {
+      "newest": "Neueste zuerst",
+      "oldest": "Älteste zuerst",
+      "added": "Zuletzt hinzugefügt",
+      "shortest": "Kürzeste zuerst",
+      "longest": "Längste zuerst",
+      "popular": "Meistgesehen",
+      "random": "Zufällig, täglich neu",
+      "mostPlayed": "Meistgehört",
+      "longUnheard": "Am längsten nicht gehört zuerst",
+      "title": "Titel"
+    },
+    "limit": "Höchstens",
+    "saveFailed": "Die Playlist konnte nicht gespeichert werden.",
+    "nothing": "Derzeit passt nichts zu den Regeln."
+  },
+  "child": {
+    "title": "Für heute ist Schluss",
+    "daily": "Deine Bildschirmzeit für heute ist aufgebraucht. Bis morgen!",
+    "closedTitle": "Jetzt ist nicht die Zeit",
+    "closed": "Ab {time} geht es weiter.",
+    "soon": "Noch 5 Minuten."
   }
 }

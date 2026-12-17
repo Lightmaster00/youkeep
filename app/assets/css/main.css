@@ -721,6 +721,8 @@ textarea.form-input {
 .modal-card {
   width: 460px;
   max-width: 90%;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   border-radius: var(--border-radius-lg);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
@@ -762,6 +764,7 @@ textarea.form-input {
 
 .modal-body {
   padding: 24px;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 16px;

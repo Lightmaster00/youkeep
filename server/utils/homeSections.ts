@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { smartPlaylistCard } from './smartPlaylists';
 import { videoVisibilitySql, type VideoViewer } from './videoAccess';
 import type { UserProfile } from './recommendScore';
 
@@ -168,9 +169,9 @@ export interface HomePlaylist {
  */
 export function queryHomePlaylists(db: Database.Database, viewer: VideoViewer, limit: number): HomePlaylist[] {
   const visible = videoVisibilitySql(viewer);
-  return db.prepare(`
+  const rows = db.prepare(`
     WITH mine AS (
-      SELECT id, title, visibility, created_at FROM personal_playlists
+      SELECT id, title, visibility, created_at, rules FROM personal_playlists
       WHERE user_id = ? ORDER BY created_at DESC, id LIMIT ?
     ),
     entries AS (
@@ -182,7 +183,7 @@ export function queryHomePlaylists(db: Database.Database, viewer: VideoViewer, l
       JOIN channels c ON c.id = v.channel_id
       WHERE ${visible.sql}
     )
-    SELECT m.id, m.title, m.visibility, m.created_at,
+    SELECT m.id, m.title, m.visibility, m.created_at, m.rules,
            COUNT(e.video_id) AS video_count,
            MAX(CASE WHEN e.rn = 1 THEN e.video_id END) AS cover_video_id,
            MAX(CASE WHEN e.rn = 1 THEN e.local_thumbnail_path END) AS thumbnail_path
@@ -190,7 +191,8 @@ export function queryHomePlaylists(db: Database.Database, viewer: VideoViewer, l
     LEFT JOIN entries e ON e.playlist_id = m.id
     GROUP BY m.id
     ORDER BY m.created_at DESC, m.id
-  `).all(viewer.id, Math.trunc(limit), ...visible.params) as HomePlaylist[];
+  `).all(viewer.id, Math.trunc(limit), ...visible.params) as (HomePlaylist & { rules: string | null })[];
+  return rows.map(({ rules, ...row }) => (rules === null ? row : { ...row, ...smartPlaylistCard(db, viewer, rules) }));
 }
 
 export interface DiscoverChannel {

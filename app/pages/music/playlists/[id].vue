@@ -58,6 +58,7 @@
         </template>
         <template #buttons>
           <button v-if="!editing" type="button" class="btn btn-secondary" @click="startEdit">{{ t('music.playlist.edit') }}</button>
+          <button v-if="playlist.rules" type="button" class="btn btn-secondary" data-testid="edit-rules" @click="showRules = true">{{ t('smartPlaylist.edit') }}</button>
           <button type="button" class="btn btn-danger-outline" @click="confirmingDelete = true">{{ t('music.playlist.delete') }}</button>
         </template>
       </MusicCollectionHeader>
@@ -66,7 +67,7 @@
         v-if="tracks.length === 0"
         icon="music"
         :title="t('music.playlist.emptyTitle')"
-        :description="t('music.playlist.emptyDesc')"
+        :description="playlist.rules ? t('smartPlaylist.nothing') : t('music.playlist.emptyDesc')"
       />
       <MusicTrackList
         v-else
@@ -74,7 +75,7 @@
         :active-id="currentTrack?.id"
         @play="(track) => playFrom(track, tracks)"
       >
-        <template #actions="{ track, index }">
+        <template v-if="!playlist.rules" #actions="{ track, index }">
           <button
             type="button"
             class="pd-row-btn"
@@ -109,6 +110,8 @@
       </MusicTrackList>
     </template>
 
+    <SmartPlaylistModal v-if="playlist?.rules" :show="showRules" kind="music" :playlist="playlist" @close="showRules = false" @saved="showRules = false; load()" />
+
     <BaseModal :show="confirmingDelete" :title="t('music.playlist.deleteTitle')" @close="confirmingDelete = false">
       <p class="pd-confirm-text">
         {{ t('music.playlist.deleteText', { title: playlist?.title ?? '' }) }}
@@ -129,7 +132,7 @@ import { useToast } from '~/composables/useToast';
 import { usePlayTrackList } from '~/composables/usePlayTrackList';
 import { PLAYLIST_TITLE_MAX, PLAYLIST_DESCRIPTION_MAX, moveItem } from '#shared/musicPlaylists';
 
-interface PlaylistInfo { id: string; title: string; description: string | null; trackCount: number; coverUrls: string[] }
+interface PlaylistInfo { id: string; title: string; description: string | null; trackCount: number; coverUrls: string[]; rules?: any }
 
 const route = useRoute();
 const router = useRouter();
@@ -153,6 +156,7 @@ const titleInput = ref<HTMLInputElement | null>(null);
 
 const reordering = ref(false);
 const confirmingDelete = ref(false);
+const showRules = ref(false);
 const deleting = ref(false);
 
 const countLabel = computed(() => t('music.songCount', { count: tracks.value.length.toLocaleString(locale.value) }, tracks.value.length));

@@ -123,7 +123,7 @@ describe('timing-safe token comparisons', () => {
   });
 
   it('personal playlist share tokens use crypto.timingSafeEqual and refuse array tokens', async () => {
-    db.prepare("INSERT INTO personal_playlists VALUES ('p1', 'T', NULL, 'u1', 'unlisted', 'pp-secret', 0)").run();
+    db.prepare("INSERT INTO personal_playlists (id, title, description, user_id, visibility, share_token, created_at) VALUES ('p1', 'T', NULL, 'u1', 'unlisted', 'pp-secret', 0)").run();
     const spy = vi.spyOn(crypto, 'timingSafeEqual');
     await expect(personalPlaylistGet(mockEvent(undefined, { path: '/api/playlists/personal/p1?token=pp-secret', params: { id: 'p1' } }))).resolves.toMatchObject({ playlist: { id: 'p1' } });
     expect(spy).toHaveBeenCalled();

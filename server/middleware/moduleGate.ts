@@ -8,6 +8,12 @@ export default defineEventHandler(async (event) => {
   const moduleId = moduleForPath(normalizeRequestPath(path));
   if (!moduleId) return;
 
+  // A child account without Music or Podcasts: as if the module were off.
+  const child = moduleId === 'video' ? null : (await getUserFromSession(event).catch(() => null))?.child;
+  if (child && moduleId !== 'video' && !child[moduleId]) {
+    throw createError({ statusCode: 404, statusMessage: `Cannot find any route matching ${path}.` });
+  }
+
   let enabled = true;
   try {
     enabled = isModuleEnabled(getDb(), moduleId);

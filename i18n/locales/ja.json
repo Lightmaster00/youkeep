@@ -949,5 +949,90 @@
     "shorts": "ショート",
     "shows": "番組",
     "trailers": "予告編"
+  },
+  "sleepTimer": {
+    "title": "スリープタイマー",
+    "turnOff": "タイマーをオフにする",
+    "minutes": "{count}分",
+    "end": {
+      "video": "この動画の終わり",
+      "track": "この曲の終わり",
+      "episode": "このエピソードの終わり"
+    },
+    "stopsIn": "スリープタイマー：あと{count}分で停止",
+    "stopsAtEnd": "スリープタイマー：終わりで停止"
+  },
+  "lyrics": {
+    "title": "歌詞",
+    "none": "この曲の歌詞は見つかりませんでした。",
+    "instrumental": "この曲はインストゥルメンタルです。",
+    "failed": "歌詞を読み込めませんでした。",
+    "source": "歌詞提供："
+  },
+  "smartPlaylist": {
+    "badge": "スマート",
+    "new": "新しいスマートプレイリスト",
+    "edit": "ルールを編集",
+    "intro": "このプレイリストには、ルールに合うものが自動で入ります。表示できるのは自分だけです。",
+    "channels": "チャンネル",
+    "anyChannel": "すべてのチャンネル",
+    "categories": "カテゴリ",
+    "anyCategory": "すべてのカテゴリ",
+    "artists": "アーティスト",
+    "anyArtist": "すべてのアーティスト",
+    "genres": "ジャンル",
+    "anyGenre": "すべてのジャンル",
+    "addChoice": "さらに追加…",
+    "removeChoice": "{name}を外す",
+    "followedOnly": "登録チャンネルのみ",
+    "likedOnly": "お気に入りの曲のみ",
+    "words": "タイトルの語句",
+    "watched": "視聴状況",
+    "watchedOption": {
+      "any": "指定なし",
+      "unwatched": "未視聴・視聴途中",
+      "started": "視聴途中",
+      "watched": "視聴済み"
+    },
+    "kind": "種類",
+    "kindOption": {
+      "video": "動画",
+      "short": "ショート",
+      "all": "両方"
+    },
+    "played": "再生状況",
+    "playedOption": {
+      "any": "指定なし",
+      "never": "未再生",
+      "notLately": "過去{days}日間に未再生",
+      "played": "1回以上再生"
+    },
+    "minMinutes": "最短（分）",
+    "maxMinutes": "最長（分）",
+    "publishedWithin": "公開からの日数（以内）",
+    "addedWithin": "追加からの日数（以内）",
+    "sort": "並び順",
+    "sortOption": {
+      "newest": "新しい順",
+      "oldest": "古い順",
+      "added": "追加日順",
+      "shortest": "短い順",
+      "longest": "長い順",
+      "popular": "視聴回数順",
+      "random": "ランダム（毎日変わる）",
+      "mostPlayed": "再生回数順",
+      "longUnheard": "長く聴いていない順",
+      "title": "タイトル順"
+    },
+    "limit": "最大件数",
+    "saveFailed": "プレイリストを保存できませんでした。",
+    "nothing": "現在、ルールに合うものはありません。"
+  },
+  "child": {
+    "title": "今日はここまで",
+    "daily": "今日の視聴時間を使い切りました。また明日！",
+    "closedTitle": "今は見られません",
+    "closed": "{time}からまた見たり聴いたりできます。",
+    "soon": "残り5分です。"
   }
 }

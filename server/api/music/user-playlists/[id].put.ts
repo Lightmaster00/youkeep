@@ -1,16 +1,20 @@
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3';
 import { requireUser } from '../../../utils/auth';
 import { getOwnedPlaylist, playlistSummary, updateUserPlaylist } from '../../../utils/musicUserPlaylists';
+import { readMusicRules } from '../../../utils/smartPlaylists';
 import { validatePlaylistFields } from '../../../../shared/musicPlaylists';
 
-// Rename and/or change the description.
+// Changes the name, the description, or the rules of a smart playlist.
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event);
   const db = getDb();
   const row = getOwnedPlaylist(db, getRouterParam(event, 'id'), user.id);
-  const result = validatePlaylistFields(await readBody(event), true);
+  const body = await readBody(event);
+  const result = validatePlaylistFields(body, true);
   if (!result.ok) {
     throw createError({ statusCode: 400, statusMessage: result.error });
   }
-  return playlistSummary(db, user, updateUserPlaylist(db, row, result.fields));
+  const rules = body?.rules === undefined || body.rules === null ? undefined : readMusicRules(body.rules);
+  if (rules && row.rules === null) throw createError({ statusCode: 400, statusMessage: 'This playlist has no rules.' });
+  return playlistSummary(db, user, updateUserPlaylist(db, row, result.fields, rules));
 });

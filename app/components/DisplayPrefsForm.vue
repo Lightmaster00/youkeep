@@ -87,6 +87,18 @@
 
     <div class="pref-block">
       <div class="pref-head">
+        <span class="form-label">Volume</span>
+        <a v-if="isOverridden('evenVolume')" href="#" class="reset-link" @click.prevent="resetKey('evenVolume')">{{ mode === 'user' ? 'Use the server default' : 'Reset to default' }}</a>
+      </div>
+      <label class="check-row">
+        <input type="checkbox" data-testid="even-volume-toggle" :checked="shown.evenVolume" :disabled="saving" @change="onEvenVolumeChange" />
+        <span>Play everything at about the same volume</span>
+      </label>
+      <p class="pref-hint">Loud videos, songs and episodes are lowered; quiet ones stay as they are. New downloads are measured at once, an existing library over the next nights. No effect on iPhone and iPad, where a page cannot set the volume.</p>
+    </div>
+
+    <div class="pref-block">
+      <div class="pref-head">
         <label class="form-label" :for="`${uid}-ranking`">How "Popular" is ranked</label>
         <a v-if="isOverridden('popularRanking')" href="#" class="reset-link" @click.prevent="resetKey('popularRanking')">{{ mode === 'user' ? 'Use the server default' : 'Reset to default' }}</a>
       </div>
@@ -241,6 +253,11 @@ function onHeroChange(event: Event) {
 function onAutoplayChange(event: Event) {
   const el = event.target as HTMLInputElement;
   commit({ autoplaySuggestions: el.checked }, () => { el.checked = shown.value.autoplaySuggestions; });
+}
+
+function onEvenVolumeChange(event: Event) {
+  const el = event.target as HTMLInputElement;
+  commit({ evenVolume: el.checked }, () => { el.checked = shown.value.evenVolume; });
 }
 
 function onRankingChange(event: Event) {
