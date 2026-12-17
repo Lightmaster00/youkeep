@@ -195,6 +195,16 @@ export function createTestDb(): Database.Database {
       FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE video_checks (
+      video_id TEXT PRIMARY KEY,
+      file_state TEXT,
+      file_checked_at INTEGER,
+      youtube_state TEXT,
+      youtube_checked_at INTEGER,
+      gone_since INTEGER,
+      gone_confirmed INTEGER NOT NULL DEFAULT 0,
+      FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
+    );
     CREATE TABLE video_dearrow (
       video_id TEXT PRIMARY KEY,
       title TEXT,

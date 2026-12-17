@@ -38,8 +38,9 @@ export interface RetentionPlanItem {
  *
  * Only completed videos count. Order is upload date, then added date. A video
  * is protected — never pruned, never counted — when it sits in a personal
- * playlist, was added by hand, or is being watched (started in the last 24 h
- * without being finished).
+ * playlist, was added by hand, is no longer on YouTube (it could not be
+ * downloaded again), or is being watched (started in the last 24 h without
+ * being finished).
  */
 export function planChannelPrune(db: Database.Database, channelId: string, now = Date.now(), settings: RetentionSettings | null = readRetentionSettings(db, channelId)): RetentionPlanItem[] {
   if (!settings) return [];
@@ -50,6 +51,7 @@ export function planChannelPrune(db: Database.Database, channelId: string, now =
     WHERE v.channel_id = ? AND v.download_status = 'completed'
       AND NOT (
         ${chosenByHandSql('v')}
+        OR EXISTS (SELECT 1 FROM video_checks k WHERE k.video_id = v.id AND k.gone_confirmed = 1)
         OR EXISTS (
           SELECT 1 FROM user_history h
           WHERE h.video_id = v.id AND h.watched_at >= ? AND ${inProgressSql('h', 'v')}

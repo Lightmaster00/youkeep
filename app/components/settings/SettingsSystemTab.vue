@@ -121,6 +121,8 @@
 
     <BackupsPanel />
 
+    <ArchiveCheckPanel v-if="modules.video" />
+
     <details class="config-section glass-panel" data-testid="system-tools" @toggle="onToolsToggle">
       <summary class="system-summary">
         <span class="system-chevron" aria-hidden="true"></span>
@@ -310,6 +312,7 @@ import AlbumMatchPanel from '~/components/settings/AlbumMatchPanel.vue';
 import VideoCategoriesPanel from '~/components/settings/VideoCategoriesPanel.vue';
 import ServerResponsivenessPanel from '~/components/settings/ServerResponsivenessPanel.vue';
 import NotificationsPanel from '~/components/settings/NotificationsPanel.vue';
+import ArchiveCheckPanel from '~/components/settings/ArchiveCheckPanel.vue';
 import BackupsPanel from '~/components/settings/BackupsPanel.vue';
 import SecurityLogPanel from '~/components/settings/SecurityLogPanel.vue';
 import DownloadsBlockedBanner from '~/components/settings/DownloadsBlockedBanner.vue';

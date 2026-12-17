@@ -13,7 +13,7 @@ import type Database from 'better-sqlite3';
 import { getDb } from './db';
 import { describeErrorForLog, maskSecret } from './redact';
 
-export const NOTIFICATION_EVENTS = ['new_video', 'download_failed', 'disk_low', 'ytdlp_broken', 'backup_failed'] as const;
+export const NOTIFICATION_EVENTS = ['new_video', 'download_failed', 'disk_low', 'ytdlp_broken', 'backup_failed', 'archive_problem'] as const;
 export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[number];
 
 export const NOTIFICATION_TYPES = ['ntfy', 'discord', 'webhook'] as const;
@@ -360,6 +360,7 @@ export function notificationTitle(event: NotificationEvent, count: number): stri
     case 'disk_low': return 'The download disk is almost full';
     case 'ytdlp_broken': return 'yt-dlp is not working';
     case 'backup_failed': return 'The database backup failed';
+    case 'archive_problem': return count === 1 ? 'A video needs attention' : `${count} videos need attention`;
   }
 }
 
@@ -456,5 +457,14 @@ export function notifyBackupFailed(reason: string): void {
     queueNotificationItem('backup_failed', { title: 'The database was not saved.', detail: reason.slice(0, 200) });
   } catch (err) {
     console.error('[notifications] Could not queue the backup notification:', err);
+  }
+}
+
+/** What a check of the archive found for the first time (archiveCheck.ts). */
+export function notifyArchiveProblem(titles: string[], detail: string): void {
+  try {
+    for (const title of titles) queueNotificationItem('archive_problem', { title, detail });
+  } catch (err) {
+    console.error('[notifications] Could not queue the archive notification:', err);
   }
 }
