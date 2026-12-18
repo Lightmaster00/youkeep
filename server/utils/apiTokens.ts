@@ -1,4 +1,5 @@
 import { readChildRules } from './childAccounts';
+import { DEVICE_IDLE_MS, isAppOnly } from './devices';
 import crypto from 'crypto';
 import { createError } from 'h3';
 import type { UserSession } from './auth';
@@ -15,6 +16,7 @@ export function hashApiToken(token: string): string {
 
 export type ApiTokenScope = 'full' | 'read';
 export const API_TOKEN_SCOPES: readonly ApiTokenScope[] = ['full', 'read'];
+export const API_TOKENS_OFF_MESSAGE = 'API tokens are turned off on this server.';
 export const API_TOKEN_READ_ONLY_MESSAGE = 'This API token is read-only.';
 /** last_used_at is written at most this often per token. */
 export const LAST_USED_WRITE_INTERVAL_MS = 60_000;
@@ -27,7 +29,7 @@ export const LAST_USED_WRITE_INTERVAL_MS = 60_000;
 export function createApiToken(
   userId: string,
   label: string,
-  opts: { scope?: ApiTokenScope; expiresAt?: number | null } = {}
+  opts: { scope?: ApiTokenScope; expiresAt?: number | null; kind?: 'token' | 'device'; platform?: string } = {}
 ): { id: string; token: string } {
   const db = getDb();
   const id = crypto.randomUUID();
@@ -35,9 +37,9 @@ export function createApiToken(
   const tokenHash = hashApiToken(token);
 
   db.prepare(`
-    INSERT INTO api_tokens (id, user_id, label, token_hash, created_at, last_used_at, expires_at, scope)
-    VALUES (?, ?, ?, ?, ?, NULL, ?, ?)
-  `).run(id, userId, label, tokenHash, Date.now(), opts.expiresAt ?? null, opts.scope ?? 'full');
+    INSERT INTO api_tokens (id, user_id, label, token_hash, created_at, last_used_at, expires_at, scope, kind, platform)
+    VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?)
+  `).run(id, userId, label, tokenHash, Date.now(), opts.expiresAt ?? null, opts.scope ?? 'full', opts.kind ?? 'token', opts.platform ?? null);
 
   return { id, token };
 }
@@ -56,7 +58,7 @@ export function listApiTokens(userId: string): ApiTokenListItem[] {
   const rows = db.prepare(`
     SELECT id, label, scope, created_at, expires_at, last_used_at
     FROM api_tokens
-    WHERE user_id = ?
+    WHERE user_id = ? AND kind = 'token'
     ORDER BY created_at DESC
   `).all(userId) as { id: string; label: string; scope: string; created_at: number; expires_at: number | null; last_used_at: number | null }[];
 
@@ -72,7 +74,7 @@ export function listApiTokens(userId: string): ApiTokenListItem[] {
 
 export function revokeApiToken(userId: string, tokenId: string): boolean {
   const db = getDb();
-  const result = db.prepare('DELETE FROM api_tokens WHERE id = ? AND user_id = ?').run(tokenId, userId);
+  const result = db.prepare('DELETE FROM api_tokens WHERE id = ? AND user_id = ? AND kind = \'token\'').run(tokenId, userId);
   return result.changes > 0;
 }
 
@@ -100,17 +102,21 @@ export function getUserFromApiToken(token: string, method?: string): UserSession
 
   const row = db.prepare(`
     SELECT u.id, u.username, u.role, u.must_change_password, u.child_rules,
-           a.id as token_id, a.scope, a.expires_at, a.last_used_at
+           a.id as token_id, a.scope, a.kind, a.expires_at, a.last_used_at
     FROM api_tokens a
     JOIN users u ON a.user_id = u.id
     WHERE a.token_hash = ?
   `).get(tokenHash) as {
     id: string; username: string; role: 'admin' | 'user'; must_change_password: number; child_rules: string | null;
-    token_id: string; scope: string; expires_at: number | null; last_used_at: number | null;
+    token_id: string; scope: string; kind: string; expires_at: number | null; last_used_at: number | null;
   } | undefined;
 
   if (!row) return null;
   if (row.expires_at !== null && row.expires_at <= now) return null;
+  const isDevice = row.kind === 'device';
+  if (!isDevice && isAppOnly(db)) {
+    throw createError({ statusCode: 403, statusMessage: API_TOKENS_OFF_MESSAGE });
+  }
   if (row.scope !== 'full' && method !== undefined && !READ_METHODS.has(method.toUpperCase())) {
     throw createError({ statusCode: 403, statusMessage: API_TOKEN_READ_ONLY_MESSAGE });
   }
@@ -118,7 +124,8 @@ export function getUserFromApiToken(token: string, method?: string): UserSession
   // Only write when the stored value is stale, so a busy client does not
   // cost one database write per request.
   if (row.last_used_at === null || row.last_used_at < now - LAST_USED_WRITE_INTERVAL_MS) {
-    db.prepare('UPDATE api_tokens SET last_used_at = ? WHERE id = ?').run(now, row.token_id);
+    // A phone stays connected as long as it is used.
+    db.prepare('UPDATE api_tokens SET last_used_at = ?, expires_at = ? WHERE id = ?').run(now, isDevice ? now + DEVICE_IDLE_MS : row.expires_at, row.token_id);
   }
 
   return {
@@ -127,6 +134,7 @@ export function getUserFromApiToken(token: string, method?: string): UserSession
     role: row.role,
     mustChangePassword: row.must_change_password === 1,
     via: 'token',
+    ...(isDevice ? { deviceId: row.token_id } : {}),
     child: readChildRules(row.child_rules)
   };
 }

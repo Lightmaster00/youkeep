@@ -259,6 +259,7 @@ function requireProof(): boolean {
 }
 </script>
 
+<style scoped src="~/assets/css/account-section.css"></style>
 <style scoped>
 .totp-box { margin-top: 24px; }
 .qr-holder { display: flex; justify-content: center; padding: 12px; background: #fff; border-radius: 8px; max-width: 200px; }

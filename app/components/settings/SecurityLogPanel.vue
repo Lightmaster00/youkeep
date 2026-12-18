@@ -64,6 +64,8 @@ const TYPE_LABELS: Record<string, string> = {
   totp_reset: 'Two-factor reset',
   token_created: 'API token created',
   token_revoked: 'API token revoked',
+  device_connected: 'Phone connected',
+  device_removed: 'Phone disconnected',
   user_created: 'User created',
   user_deleted: 'User deleted',
   user_role_changed: 'Role changed',
@@ -86,6 +88,7 @@ function describe(e: SecurityEvent): string {
   if (typeof d.from === 'string' && typeof d.to === 'string') parts.push(`${d.from} → ${d.to}`);
   if (typeof d.role === 'string') parts.push(d.role);
   if (typeof d.tokenLabel === 'string') parts.push(`"${d.tokenLabel}"`);
+  if (typeof d.deviceName === 'string') parts.push(`"${d.deviceName}"`);
   if (d.scope === 'read' || d.scope === 'full') parts.push(d.scope === 'read' ? 'read-only' : 'full access');
   if (d.by === 'admin') parts.push('by an admin');
   return parts.join(', ') || '—';

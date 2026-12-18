@@ -104,6 +104,10 @@ Point the backup folder at another disk (mount one in the container, for example
 
 Media folders can be re-downloaded but are usually worth backing up too.
 
+### Phones
+
+The mobile app (in development) connects to your server's address with a YouKeep account, or by scanning the QR code shown in Account → Phones. Each phone gets its own access, listed and removable on that page; it ends after 90 days unused, or when the password changes. A phone never reaches administration, even with an administrator's account. The routes the app uses are described in [docs/MOBILE_API.md](docs/MOBILE_API.md).
+
 ### API tokens
 
 Tokens created in Account give scripts and other clients access with the rights of their owner (an admin's token can manage channels, downloads and settings). Send one as `Authorization: Bearer yk_...`. The secret is shown once, at creation; only its hash is stored.
@@ -111,6 +115,8 @@ Tokens created in Account give scripts and other clients access with the rights 
 - **Scope.** *Read-only* (the default) tokens may only make `GET`/`HEAD` requests; any other method gets `403 This API token is read-only.`, admin routes included. *Full access* tokens can also change things. Tokens created before scopes existed keep full access.
 - **Expiry.** 30 days, 90 days (the default), 1 year or never. Expired tokens are refused at once and deleted by the hourly cleanup. Tokens created before expiry existed never expire.
 - The token list in Account shows each token's scope, expiry and when it was last used (updated at most once a minute).
+
+*Site and YouKeep app only* (Settings → System) turns these tokens off for the whole server.
 
 Create one token per client and revoke it when unused. A token can never manage accounts or credentials (create tokens, change passwords, manage users, search-platform keys), nor wipe the library, tidy it or change the downloads folder: those need a browser session.
 

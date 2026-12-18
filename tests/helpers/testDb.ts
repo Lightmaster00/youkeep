@@ -75,6 +75,8 @@ export function createTestDb(): Database.Database {
       last_used_at INTEGER,
       expires_at INTEGER,
       scope TEXT NOT NULL DEFAULT 'full',
+      kind TEXT NOT NULL DEFAULT 'token',
+      platform TEXT,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 

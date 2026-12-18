@@ -242,7 +242,7 @@
       </label>
     </div>
 
-    <InternetExposurePanel :login-required="requireLogin" />
+    <InternetExposurePanel :login-required="requireLogin" @login-required="requireLogin = $event" />
 
     <details class="config-section glass-panel" data-testid="system-security" @toggle="onSecurityToggle">
       <summary class="system-summary">
