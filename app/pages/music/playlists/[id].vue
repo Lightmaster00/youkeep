@@ -110,7 +110,7 @@
       </MusicTrackList>
     </template>
 
-    <SmartPlaylistModal v-if="playlist?.rules" :show="showRules" kind="music" :playlist="playlist" @close="showRules = false" @saved="showRules = false; load()" />
+    <SmartPlaylistModal v-if="playlist?.rules" :show="showRules" kind="music" :playlist="{ id: playlist.id, title: playlist.title, rules: playlist.rules }" @close="showRules = false" @saved="showRules = false; load()" />
 
     <BaseModal :show="confirmingDelete" :title="t('music.playlist.deleteTitle')" @close="confirmingDelete = false">
       <p class="pd-confirm-text">

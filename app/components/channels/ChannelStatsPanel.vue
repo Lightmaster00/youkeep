@@ -57,7 +57,7 @@
           <div class="summary-card-content">
             <div class="flex-align-between">
               <span>Regular videos:</span>
-              <strong>{{ singleChannelData.stats.completedVideosCount + singleChannelData.stats.pendingVideosCount + singleChannelData.stats.downloadingVideosCount + singleChannelData.stats.failedVideosCount }}</strong>
+              <strong>{{ singleChannelData.stats.completedVideosCount + singleChannelData.stats.pendingVideosCount + singleChannelData.stats.downloadingVideosCount + singleChannelData.stats.failedVideosCount - singleChannelData.stats.livesCount }}</strong>
             </div>
             <div class="flex-align-between">
               <span>Shorts :</span>
@@ -65,7 +65,7 @@
             </div>
             <div class="flex-align-between">
               <span>Live recordings:</span>
-              <strong>{{ singleChannelData.stats.completedShortsCount + singleChannelData.stats.pendingShortsCount + singleChannelData.stats.downloadingShortsCount + singleChannelData.stats.failedShortsCount }}</strong>
+              <strong>{{ singleChannelData.stats.livesCount }}</strong>
             </div>
           </div>
         </div>
@@ -76,7 +76,11 @@
           <div class="summary-card-content">
             <div class="flex-align-between">
               <span>Regular videos:</span>
-              <strong style="color: var(--accent-primary);">{{ singleChannelData.stats.completedVideosCount }}</strong>
+              <strong style="color: var(--accent-primary);">{{ singleChannelData.stats.completedVideosCount - singleChannelData.stats.completedLivesCount }}</strong>
+            </div>
+            <div class="flex-align-between">
+              <span>Live recordings:</span>
+              <strong style="color: var(--accent-primary);">{{ singleChannelData.stats.completedLivesCount }}</strong>
             </div>
             <div class="flex-align-between">
               <span>Archived shorts:</span>

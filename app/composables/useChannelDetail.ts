@@ -1,3 +1,27 @@
+// What GET /api/channels/:id answers (the list endpoint answers without stats).
+export interface ChannelStats {
+  totalCount: number;
+  completedCount: number;
+  completedVideosCount: number;
+  completedShortsCount: number;
+  pendingVideosCount: number;
+  pendingShortsCount: number;
+  downloadingVideosCount: number;
+  downloadingShortsCount: number;
+  failedVideosCount: number;
+  failedShortsCount: number;
+  livesCount: number;
+  completedLivesCount: number;
+  totalDuration: number;
+  totalViews: number;
+  totalSize: number;
+}
+
+export interface ChannelDetailResponse {
+  channel?: any;
+  stats?: ChannelStats;
+}
+
 export async function useChannelDetail() {
   // The channel's videos are loaded per tab, a page at a time, by
   // useChannelVideoPages (ChannelVideoGrid). useFetch forwards the viewer's
@@ -12,9 +36,10 @@ export async function useChannelDetail() {
     }
   });
 
-  const { data: singleChannelData, error: channelError, refresh: refreshSingleChannel } = await useFetch<any>(computed(() => {
-    return channelId.value ? `/api/channels/${encodeURIComponent(channelId.value)}` : '/api/channels';
-  }));
+  // A plain string URL (not Nitro's typed route union) keeps the type checker
+  // from expanding every API route, which made it give up on this call.
+  const url = computed<string>(() => channelId.value ? `/api/channels/${encodeURIComponent(channelId.value)}` : '/api/channels');
+  const { data: singleChannelData, error: channelError, refresh: refreshSingleChannel } = await useFetch<ChannelDetailResponse>(url as Ref<string>);
   const channel = computed(() => {
     if (!channelId.value) return null;
     return singleChannelData.value?.channel || null;

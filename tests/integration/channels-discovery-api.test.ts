@@ -259,3 +259,23 @@ describe('PUT /api/admin/channels/:id/categories', () => {
     expect(await status(put({ cookie: ADMIN }, { categories: ['X'] }, 'nope'))).toBe(404);
   });
 });
+
+describe('GET /api/channels/:id stats', () => {
+  it('counts live recordings on their own (they are long videos, never shorts)', async () => {
+    db.prepare("INSERT INTO channels (id, title, visibility, created_at) VALUES ('livech', 'Live Channel', 'public', 0)").run();
+    const video = db.prepare(`INSERT INTO videos (id, title, channel_id, visibility, download_status, is_short, was_live, created_at)
+      VALUES (?, ?, 'livech', 'public', ?, ?, ?, ?)`);
+    video.run('lv-video', 'Video', 'completed', 0, 0, NOW);
+    video.run('lv-short', 'Short', 'completed', 1, 0, NOW);
+    video.run('lv-live-done', 'Live done', 'completed', 0, 1, NOW);
+    video.run('lv-live-wait', 'Live waiting', 'pending', 0, 1, NOW);
+
+    const { stats } = await channelGet(mockEvent(ADMIN, { path: '/api/channels/livech', params: { id: 'livech' } })) as any;
+    expect(stats.livesCount).toBe(2);
+    expect(stats.completedLivesCount).toBe(1);
+    // The shorts count never includes lives, the video counts do.
+    expect(stats.completedShortsCount).toBe(1);
+    expect(stats.completedVideosCount).toBe(2);
+    expect(stats.pendingVideosCount).toBe(1);
+  });
+});

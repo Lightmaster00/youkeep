@@ -22,6 +22,6 @@ export default defineEventHandler(async (event) => {
   }
 
   const db = getDb();
-  const target = createNotificationTarget(db, { type, name: body.name, config, events: body.events });
+  const target = createNotificationTarget(db, { type, name: typeof body.name === 'string' ? body.name : '', config, events: body.events });
   return { target: maskTargetForApi(target) };
 });

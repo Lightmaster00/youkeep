@@ -120,9 +120,9 @@ const { channelId } = await useChannelDetail();
 // Shared with the video grids of this page, which drop these ids too.
 const hiddenIds = useState<string[]>('channel_hidden_video_ids', () => []);
 
-const { data: playlistsData, pending: playlistsPending, refresh: refreshPlaylists } = await useFetch<any>(computed(() => {
-  return channelId.value ? `/api/channels/${channelId.value}/playlists` : '/api/channels';
-}));
+// A plain string URL keeps the type checker from expanding every API route.
+const playlistsUrl = computed<string>(() => channelId.value ? `/api/channels/${encodeURIComponent(channelId.value)}/playlists` : '/api/channels');
+const { data: playlistsData, pending: playlistsPending, refresh: refreshPlaylists } = await useFetch<{ playlists?: any[] }>(playlistsUrl as Ref<string>);
 const channelPlaylists = computed(() => {
   if (!channelId.value) return [];
   return playlistsData.value?.playlists || [];

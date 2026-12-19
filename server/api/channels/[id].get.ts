@@ -56,6 +56,11 @@ export default defineEventHandler(async (event) => {
       SUM(CASE WHEN download_status = 'failed' AND is_short = 0 THEN 1 ELSE 0 END) as failed_videos_count,
       SUM(CASE WHEN download_status = 'failed' AND is_short = 1 THEN 1 ELSE 0 END) as failed_shorts_count,
 
+      -- Live recordings are long videos (is_short = 0) that were streamed live:
+      -- they are also in the video counts above.
+      SUM(CASE WHEN is_short = 0 AND was_live = 1 THEN 1 ELSE 0 END) as lives_count,
+      SUM(CASE WHEN download_status = 'completed' AND is_short = 0 AND was_live = 1 THEN 1 ELSE 0 END) as completed_lives_count,
+
       SUM(CASE WHEN download_status = 'completed' THEN duration ELSE 0 END) as total_duration,
       SUM(CASE WHEN download_status = 'completed' THEN view_count ELSE 0 END) as total_views,
       SUM(CASE WHEN download_status = 'completed' THEN size_bytes ELSE 0 END) as total_size
@@ -80,6 +85,9 @@ export default defineEventHandler(async (event) => {
       
       failedVideosCount: stats?.failed_videos_count || 0,
       failedShortsCount: stats?.failed_shorts_count || 0,
+
+      livesCount: stats?.lives_count || 0,
+      completedLivesCount: stats?.completed_lives_count || 0,
 
       totalDuration: stats?.total_duration || 0,
       totalViews: stats?.total_views || 0,
