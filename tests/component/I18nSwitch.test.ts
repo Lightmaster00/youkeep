@@ -41,8 +41,8 @@ async function mountOpenMenu() {
 
 describe('layout follows the UI language', () => {
   it.each([
-    ['en', ['Account', 'Settings', 'Log out'], ['Home', 'Subscriptions'], 'Search'],
-    ['fr', ['Compte', 'Paramètres', 'Se déconnecter'], ['Accueil', 'Abonnements'], 'Rechercher'],
+    ['en', ['Account', 'My stats', 'Settings', 'Log out'], ['Home', 'Subscriptions'], 'Search'],
+    ['fr', ['Compte', 'Mes statistiques', 'Paramètres', 'Se déconnecter'], ['Accueil', 'Abonnements'], 'Rechercher'],
   ] as const)('%s: user menu, sidebar and search label', async (lang, menu, sidebar, search) => {
     await setUp(lang);
     const w = await mountOpenMenu();

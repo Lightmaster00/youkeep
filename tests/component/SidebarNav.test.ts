@@ -41,7 +41,7 @@ describe('default layout sidebar', () => {
     expect(w.findAll('.sidebar-divider-title').map((t) => t.text())).toEqual(['Video', 'Music', 'Podcasts']);
     const hrefs = w.findAll('.sidebar-link').map((a) => a.attributes('href'));
     expect(hrefs).toEqual([
-      '/', '/shorts', '/channels', '/subscriptions', '/playlists',
+      '/', '/shorts', '/channels', '/subscriptions', '/playlists', '/playlists/watch-later',
       '/music', '/music/discover', '/music/liked', '/music/playlists', '/music/recent', '/music/history',
       '/podcasts', '/podcasts/discover', '/podcasts/subscribed', '/podcasts/recent', '/podcasts/history',
     ]);

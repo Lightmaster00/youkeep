@@ -216,6 +216,7 @@ const BOUND_LITERAL_ALLOWLIST: Array<{ file: string; text: string; reason: strin
   { file: 'app/spaces/index.ts', text: "Channels", reason: 'English text kept for non-Vue code next to labelKey; the UI renders t(labelKey)' },
   { file: 'app/spaces/index.ts', text: "Subscriptions", reason: 'English text kept for non-Vue code next to labelKey; the UI renders t(labelKey)' },
   { file: 'app/spaces/index.ts', text: "Playlists", reason: 'English text kept for non-Vue code next to labelKey; the UI renders t(labelKey)' },
+  { file: 'app/spaces/index.ts', text: "Watch later", reason: 'English text kept for non-Vue code next to labelKey; the UI renders t(labelKey)' },
   { file: 'app/spaces/index.ts', text: "Music", reason: 'English text kept for non-Vue code next to labelKey; the UI renders t(labelKey)' },
   { file: 'app/spaces/index.ts', text: "Library", reason: 'English text kept for non-Vue code next to labelKey; the UI renders t(labelKey)' },
   { file: 'app/spaces/index.ts', text: "Discover", reason: 'English text kept for non-Vue code next to labelKey; the UI renders t(labelKey)' },

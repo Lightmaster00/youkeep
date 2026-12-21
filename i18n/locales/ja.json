@@ -63,7 +63,8 @@
     "waitingPaused": "+{count}件が一時停止中のソースで待機中",
     "morePaused": "ほか{count}件が一時停止中のソースで待機中",
     "roleAdmin": "管理者",
-    "roleUser": "ユーザー"
+    "roleUser": "ユーザー",
+    "stats": "統計"
   },
   "nav": {
     "main": "メイン",
@@ -82,7 +83,8 @@
     "likedSongs": "お気に入りの曲",
     "recent": "最近追加",
     "history": "履歴",
-    "subscribed": "登録済み"
+    "subscribed": "登録済み",
+    "watchLater": "後で見る"
   },
   "login": {
     "title": "アーカイブにログイン",
@@ -1050,5 +1052,39 @@
     "closedTitle": "今は見られません",
     "closed": "{time}からまた見たり聴いたりできます。",
     "soon": "残り5分です。"
+  },
+  "watchLater": {
+    "add": "後で見る",
+    "remove": "「後で見る」から削除",
+    "added": "「後で見る」に追加しました。",
+    "removed": "「後で見る」から削除しました。",
+    "failed": "「後で見る」を更新できませんでした。",
+    "title": "後で見る",
+    "subtitle": "保存した動画（新しい順）。",
+    "emptyTitle": "保存した動画はありません",
+    "emptyDesc": "動画の ⋯ メニューで「後で見る」を選ぶと、ここに保存されます。"
+  },
+  "stats": {
+    "title": "統計",
+    "subtitle": "視聴・再生した内容。",
+    "period": "期間",
+    "periods": {
+      "7": "7日間",
+      "30": "30日間",
+      "365": "1年間",
+      "all": "すべて"
+    },
+    "videoTime": "{count}本の動画を視聴",
+    "musicTime": "{count}回再生",
+    "podcastTime": "{count}エピソード（{finished}件完了）",
+    "empty": "この期間に視聴・再生したものはありません。",
+    "topChannels": "よく見たチャンネル",
+    "topArtists": "よく聴いたアーティスト",
+    "topTracks": "よく聴いた曲",
+    "topShows": "よく聴いたポッドキャスト",
+    "plays": "{count}回再生",
+    "episodes": "{count}エピソード",
+    "hoursMinutes": "{h}時間{m}分",
+    "minutes": "{m}分"
   }
 }

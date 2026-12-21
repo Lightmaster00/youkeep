@@ -10,7 +10,7 @@ describe('buildSidebarGroups', () => {
     const groups = buildSidebarGroups(spaces, base);
     expect(groups.map((g) => g.id)).toEqual(['video', 'music', 'podcasts']);
     expect(groups.map((g) => g.label)).toEqual(['Video', 'Music', 'Podcasts']);
-    expect(groups[0]!.links.map((l) => l.to)).toEqual(['/', '/shorts', '/channels', '/subscriptions', '/playlists']);
+    expect(groups[0]!.links.map((l) => l.to)).toEqual(['/', '/shorts', '/channels', '/subscriptions', '/playlists', '/playlists/watch-later']);
     expect(groups[1]!.links.map((l) => [l.to, l.label])).toEqual([
       ['/music', 'Library'], ['/music/discover', 'Discover'], ['/music/liked', 'Liked songs'], ['/music/playlists', 'Playlists'], ['/music/recent', 'Recent'], ['/music/history', 'History'],
     ]);
@@ -37,7 +37,7 @@ describe('buildSidebarGroups', () => {
 
   it('drops hidden links but never Home', () => {
     const groups = buildSidebarGroups(spaces, { ...base, hiddenNavLinks: ['/shorts', '/'] });
-    expect(groups[0]!.links.map((l) => l.to)).toEqual(['/', '/channels', '/subscriptions', '/playlists']);
+    expect(groups[0]!.links.map((l) => l.to)).toEqual(['/', '/channels', '/subscriptions', '/playlists', '/playlists/watch-later']);
   });
 
   it('never hides the links of Music and Podcasts', () => {

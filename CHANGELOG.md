@@ -4,6 +4,7 @@ The merged pull requests of YouKeep, newest first. Each line links to its pull r
 
 ## December 2026
 
+- Watch later, and personal watching and listening statistics
 - Count live recordings on the channel page; check the notification name ([#41](https://github.com/Lightmaster00/youkeep/pull/41))
 - Connect phones to YouKeep for the mobile app ([#40](https://github.com/Lightmaster00/youkeep/pull/40))
 - Harden the server before it is opened to the internet ([#39](https://github.com/Lightmaster00/youkeep/pull/39))

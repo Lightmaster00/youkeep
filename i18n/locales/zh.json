@@ -63,7 +63,8 @@
     "waitingPaused": "另有 {count} 项在等待已暂停的来源",
     "morePaused": "还有 {count} 项在等待已暂停的来源",
     "roleAdmin": "管理员",
-    "roleUser": "用户"
+    "roleUser": "用户",
+    "stats": "我的统计"
   },
   "nav": {
     "main": "主要",
@@ -82,7 +83,8 @@
     "likedSongs": "喜欢的歌曲",
     "recent": "最近",
     "history": "历史记录",
-    "subscribed": "已订阅"
+    "subscribed": "已订阅",
+    "watchLater": "稍后观看"
   },
   "login": {
     "title": "登录你的存档",
@@ -1050,5 +1052,39 @@
     "closedTitle": "现在不是观看时间",
     "closed": "{time} 起可以继续观看和收听。",
     "soon": "还剩 5 分钟。"
+  },
+  "watchLater": {
+    "add": "稍后观看",
+    "remove": "从“稍后观看”中移除",
+    "added": "已添加到“稍后观看”。",
+    "removed": "已从“稍后观看”中移除。",
+    "failed": "无法更新“稍后观看”。",
+    "title": "稍后观看",
+    "subtitle": "你收藏的视频，最新的在前。",
+    "emptyTitle": "暂无收藏",
+    "emptyDesc": "在视频的 ⋯ 菜单中选择“稍后观看”，即可保存在这里。"
+  },
+  "stats": {
+    "title": "我的统计",
+    "subtitle": "你观看和收听的内容。",
+    "period": "时间段",
+    "periods": {
+      "7": "7 天",
+      "30": "30 天",
+      "365": "1 年",
+      "all": "全部"
+    },
+    "videoTime": "观看了 {count} 个视频",
+    "musicTime": "播放了 {count} 次歌曲",
+    "podcastTime": "{count} 集，已听完 {finished} 集",
+    "empty": "此时间段内没有观看或收听记录。",
+    "topChannels": "最常看的频道",
+    "topArtists": "最常听的艺人",
+    "topTracks": "最常听的歌曲",
+    "topShows": "最常听的播客",
+    "plays": "{count} 次播放",
+    "episodes": "{count} 集",
+    "hoursMinutes": "{h} 小时 {m} 分钟",
+    "minutes": "{m} 分钟"
   }
 }
