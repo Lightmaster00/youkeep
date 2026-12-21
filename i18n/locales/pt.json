@@ -63,7 +63,8 @@
     "waitingPaused": "+{count} aguardando fontes pausadas",
     "morePaused": "mais {count} aguardando fontes pausadas",
     "roleAdmin": "admin",
-    "roleUser": "usuário"
+    "roleUser": "usuário",
+    "stats": "Minhas estatísticas"
   },
   "nav": {
     "main": "Principal",
@@ -82,7 +83,8 @@
     "likedSongs": "Músicas curtidas",
     "recent": "Recentes",
     "history": "Histórico",
-    "subscribed": "Inscrito"
+    "subscribed": "Inscrito",
+    "watchLater": "Ver mais tarde"
   },
   "login": {
     "title": "Entre no seu arquivo",
@@ -1050,5 +1052,39 @@
     "closedTitle": "Não é a hora",
     "closed": "Você pode voltar a ver e ouvir a partir das {time}.",
     "soon": "Faltam 5 minutos."
+  },
+  "watchLater": {
+    "add": "Ver mais tarde",
+    "remove": "Remover de Ver mais tarde",
+    "added": "Adicionado a Ver mais tarde.",
+    "removed": "Removido de Ver mais tarde.",
+    "failed": "Não foi possível atualizar Ver mais tarde.",
+    "title": "Ver mais tarde",
+    "subtitle": "Os vídeos que você guardou, os mais recentes primeiro.",
+    "emptyTitle": "Nada guardado",
+    "emptyDesc": "Escolha “Ver mais tarde” no menu ⋯ de um vídeo para guardá-lo aqui."
+  },
+  "stats": {
+    "title": "Minhas estatísticas",
+    "subtitle": "O que você assistiu e ouviu.",
+    "period": "Período",
+    "periods": {
+      "7": "7 dias",
+      "30": "30 dias",
+      "365": "1 ano",
+      "all": "Tudo"
+    },
+    "videoTime": "{count} vídeo assistido | {count} vídeos assistidos",
+    "musicTime": "{count} música ouvida | {count} músicas ouvidas",
+    "podcastTime": "{count} episódio, {finished} concluído(s) | {count} episódios, {finished} concluído(s)",
+    "empty": "Nada assistido ou ouvido neste período.",
+    "topChannels": "Canais mais assistidos",
+    "topArtists": "Artistas mais ouvidos",
+    "topTracks": "Músicas mais ouvidas",
+    "topShows": "Podcasts mais ouvidos",
+    "plays": "{count} reprodução | {count} reproduções",
+    "episodes": "{count} episódio | {count} episódios",
+    "hoursMinutes": "{h} h {m} min",
+    "minutes": "{m} min"
   }
 }

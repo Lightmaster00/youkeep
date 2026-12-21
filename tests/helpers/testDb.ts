@@ -269,6 +269,15 @@ export function createTestDb(): Database.Database {
       FOREIGN KEY (playlist_id) REFERENCES personal_playlists(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE watch_later (
+      user_id TEXT NOT NULL,
+      video_id TEXT NOT NULL,
+      added_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, video_id),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (video_id) REFERENCES videos(id) ON DELETE CASCADE
+    );
+
     CREATE TABLE user_hidden_videos (
       user_id TEXT NOT NULL,
       video_id TEXT NOT NULL,

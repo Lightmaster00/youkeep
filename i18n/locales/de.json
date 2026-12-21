@@ -63,7 +63,8 @@
     "waitingPaused": "+{count} warten auf pausierte Quellen",
     "morePaused": "{count} weitere warten auf pausierte Quellen",
     "roleAdmin": "Admin",
-    "roleUser": "Nutzer"
+    "roleUser": "Nutzer",
+    "stats": "Meine Statistik"
   },
   "nav": {
     "main": "Hauptmenü",
@@ -82,7 +83,8 @@
     "likedSongs": "Gefällt mir",
     "recent": "Zuletzt",
     "history": "Verlauf",
-    "subscribed": "Abonniert"
+    "subscribed": "Abonniert",
+    "watchLater": "Später ansehen"
   },
   "login": {
     "title": "Melde dich bei deinem Archiv an",
@@ -1050,5 +1052,39 @@
     "closedTitle": "Jetzt ist nicht die Zeit",
     "closed": "Ab {time} geht es weiter.",
     "soon": "Noch 5 Minuten."
+  },
+  "watchLater": {
+    "add": "Später ansehen",
+    "remove": "Aus „Später ansehen“ entfernen",
+    "added": "Zu „Später ansehen“ hinzugefügt.",
+    "removed": "Aus „Später ansehen“ entfernt.",
+    "failed": "„Später ansehen“ konnte nicht aktualisiert werden.",
+    "title": "Später ansehen",
+    "subtitle": "Zurückgelegte Videos, die neuesten zuerst.",
+    "emptyTitle": "Nichts zurückgelegt",
+    "emptyDesc": "Wähle „Später ansehen“ im ⋯-Menü eines Videos, um es hier zu behalten."
+  },
+  "stats": {
+    "title": "Meine Statistik",
+    "subtitle": "Was du angesehen und angehört hast.",
+    "period": "Zeitraum",
+    "periods": {
+      "7": "7 Tage",
+      "30": "30 Tage",
+      "365": "1 Jahr",
+      "all": "Gesamt"
+    },
+    "videoTime": "{count} Video angesehen | {count} Videos angesehen",
+    "musicTime": "{count} Titel gespielt | {count} Titel gespielt",
+    "podcastTime": "{count} Folge, {finished} beendet | {count} Folgen, {finished} beendet",
+    "empty": "In diesem Zeitraum nichts angesehen oder angehört.",
+    "topChannels": "Meistgesehene Kanäle",
+    "topArtists": "Meistgehörte Künstler",
+    "topTracks": "Meistgehörte Titel",
+    "topShows": "Meistgehörte Podcasts",
+    "plays": "{count} Wiedergabe | {count} Wiedergaben",
+    "episodes": "{count} Folge | {count} Folgen",
+    "hoursMinutes": "{h} Std. {m} Min.",
+    "minutes": "{m} Min."
   }
 }

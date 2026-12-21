@@ -63,7 +63,8 @@
     "waitingPaused": "+{count} waiting on paused sources",
     "morePaused": "{count} more waiting on paused sources",
     "roleAdmin": "admin",
-    "roleUser": "user"
+    "roleUser": "user",
+    "stats": "My stats"
   },
   "nav": {
     "main": "Main",
@@ -82,7 +83,8 @@
     "likedSongs": "Liked songs",
     "recent": "Recent",
     "history": "History",
-    "subscribed": "Subscribed"
+    "subscribed": "Subscribed",
+    "watchLater": "Watch later"
   },
   "login": {
     "title": "Login to your archive",
@@ -1050,5 +1052,39 @@
     "closedTitle": "It's not the time",
     "closed": "You can watch and listen again from {time}.",
     "soon": "5 minutes left."
+  },
+  "watchLater": {
+    "add": "Watch later",
+    "remove": "Remove from Watch later",
+    "added": "Added to Watch later.",
+    "removed": "Removed from Watch later.",
+    "failed": "Couldn't update Watch later.",
+    "title": "Watch later",
+    "subtitle": "Videos you set aside, newest first.",
+    "emptyTitle": "Nothing set aside",
+    "emptyDesc": "Choose “Watch later” in a video's ⋯ menu to keep it here."
+  },
+  "stats": {
+    "title": "My stats",
+    "subtitle": "What you watched and listened to.",
+    "period": "Period",
+    "periods": {
+      "7": "7 days",
+      "30": "30 days",
+      "365": "1 year",
+      "all": "All time"
+    },
+    "videoTime": "{count} video watched | {count} videos watched",
+    "musicTime": "{count} song played | {count} songs played",
+    "podcastTime": "{count} episode, {finished} finished | {count} episodes, {finished} finished",
+    "empty": "Nothing watched or listened to in this period.",
+    "topChannels": "Top channels",
+    "topArtists": "Top artists",
+    "topTracks": "Top songs",
+    "topShows": "Top podcasts",
+    "plays": "{count} play | {count} plays",
+    "episodes": "{count} episode | {count} episodes",
+    "hoursMinutes": "{h} h {m} min",
+    "minutes": "{m} min"
   }
 }

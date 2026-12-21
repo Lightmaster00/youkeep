@@ -18,6 +18,10 @@
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="15" y1="10" x2="9" y2="10"/></svg>
           {{ t('common.save') }}
         </button>
+        <button v-if="isLoggedIn" type="button" role="menuitem" class="dropdown-item" data-testid="watch-later-toggle" @click="toggleWatchLater">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          {{ watchLater.has(video.id) ? t('watchLater.remove') : t('watchLater.add') }}
+        </button>
         <button v-if="video?.local_video_path" type="button" role="menuitem" class="dropdown-item" @click="downloadVideo">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           {{ t('common.download') }}
@@ -57,6 +61,7 @@ import { useToast } from '~/composables/useToast';
 import { useAuth } from '~/composables/useAuth';
 import SaveToPlaylistModal from '~/components/SaveToPlaylistModal.vue';
 import ReportVideoModal from '~/components/ReportVideoModal.vue';
+import { useWatchLater } from '~/composables/useWatchLater';
 
 const props = defineProps<{
   video: { id: string; title?: string; local_video_path?: string }
@@ -66,6 +71,7 @@ defineEmits(['hidden']);
 const toast = useToast();
 const { t } = useI18n();
 const { isLoggedIn } = useAuth();
+const watchLater = useWatchLater();
 
 const isOpen = ref(false);
 const isPlaylistModalOpen = ref(false);
@@ -77,6 +83,12 @@ const hasActions = computed(() => isLoggedIn.value || !!props.video?.local_video
 
 const toggleMenu = () => {
   isOpen.value = !isOpen.value;
+  if (isOpen.value && isLoggedIn.value) watchLater.ensureLoaded();
+};
+
+const toggleWatchLater = () => {
+  watchLater.toggle(props.video.id);
+  isOpen.value = false;
 };
 
 const closeMenu = (refocus = false) => {

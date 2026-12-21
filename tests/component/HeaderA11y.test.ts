@@ -56,13 +56,13 @@ describe('header account menu (#9)', () => {
     await flushPromises();
     expect(btn.attributes('aria-expanded')).toBe('true');
     const items = w.findAll('[role="menuitem"]');
-    expect(items.map((i) => i.text().trim().split(/\s+/)[0])).toEqual(['Account', 'Settings', 'Log']);
+    expect(items.map((i) => i.text().trim().split(/\s+/)[0])).toEqual(['Account', 'My', 'Settings', 'Log']);
     expect(document.activeElement).toBe(items[0]!.element);
 
     await w.find('[data-testid="user-menu"]').trigger('keydown', { key: 'ArrowDown' });
     expect(document.activeElement).toBe(items[1]!.element);
     await w.find('[data-testid="user-menu"]').trigger('keydown', { key: 'End' });
-    expect(document.activeElement).toBe(items[2]!.element);
+    expect(document.activeElement).toBe(items[items.length - 1]!.element);
 
     await w.find('[data-testid="user-menu"]').trigger('keydown', { key: 'Escape' });
     await flushPromises();

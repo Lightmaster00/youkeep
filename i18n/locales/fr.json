@@ -63,7 +63,8 @@
     "waitingPaused": "+{count} en attente de sources en pause",
     "morePaused": "{count} de plus en attente de sources en pause",
     "roleAdmin": "admin",
-    "roleUser": "utilisateur"
+    "roleUser": "utilisateur",
+    "stats": "Mes statistiques"
   },
   "nav": {
     "main": "Principal",
@@ -82,7 +83,8 @@
     "likedSongs": "Titres likés",
     "recent": "Récents",
     "history": "Historique",
-    "subscribed": "Abonné"
+    "subscribed": "Abonné",
+    "watchLater": "À regarder plus tard"
   },
   "login": {
     "title": "Connectez-vous à votre archive",
@@ -1050,5 +1052,39 @@
     "closedTitle": "Ce n'est pas l'heure",
     "closed": "Tu pourras regarder et écouter à partir de {time}.",
     "soon": "Il reste 5 minutes."
+  },
+  "watchLater": {
+    "add": "À regarder plus tard",
+    "remove": "Retirer de « À regarder plus tard »",
+    "added": "Ajoutée à « À regarder plus tard ».",
+    "removed": "Retirée de « À regarder plus tard ».",
+    "failed": "Impossible de mettre à jour « À regarder plus tard ».",
+    "title": "À regarder plus tard",
+    "subtitle": "Les vidéos mises de côté, les plus récentes d'abord.",
+    "emptyTitle": "Rien de mis de côté",
+    "emptyDesc": "Choisissez « À regarder plus tard » dans le menu ⋯ d'une vidéo pour la garder ici."
+  },
+  "stats": {
+    "title": "Mes statistiques",
+    "subtitle": "Ce que vous avez regardé et écouté.",
+    "period": "Période",
+    "periods": {
+      "7": "7 jours",
+      "30": "30 jours",
+      "365": "1 an",
+      "all": "Depuis le début"
+    },
+    "videoTime": "{count} vidéo regardée | {count} vidéos regardées",
+    "musicTime": "{count} titre écouté | {count} titres écoutés",
+    "podcastTime": "{count} épisode, {finished} terminé(s) | {count} épisodes, {finished} terminé(s)",
+    "empty": "Rien de regardé ni d'écouté sur cette période.",
+    "topChannels": "Chaînes les plus regardées",
+    "topArtists": "Artistes les plus écoutés",
+    "topTracks": "Titres les plus écoutés",
+    "topShows": "Podcasts les plus écoutés",
+    "plays": "{count} écoute | {count} écoutes",
+    "episodes": "{count} épisode | {count} épisodes",
+    "hoursMinutes": "{h} h {m} min",
+    "minutes": "{m} min"
   }
 }
