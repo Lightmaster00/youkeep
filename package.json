@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@nuxt/test-utils": "^4.5.0",
-    "@types/better-sqlite3": "^7.6.13",
+    "@types/better-sqlite3": "^9.6.0",
     "@vitest/coverage-v8": "^4.1.12",
     "@vue/test-utils": "^2.4.11",
     "happy-dom": "^21.0.4",
