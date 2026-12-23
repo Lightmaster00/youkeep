@@ -153,7 +153,7 @@
     "passwordsMismatch": "两次输入的密码不一致。",
     "passwordChanged": "你的密码已成功更改。",
     "passwordChangeFailed": "更改密码失败。",
-    "phones": "手机",
+    "phones": "手机和电视",
     "phonesDesc": "通过 YouKeep 应用连接到您账户的手机。90 天未使用的手机将断开连接。",
     "phonesSoon": "该应用正在开发中，尚未推出。",
     "phoneConnect": "连接手机",
@@ -220,7 +220,8 @@
     "totpDisabledMsg": "双因素认证已停用。",
     "totpPasswordWrong": "密码不正确。",
     "totpProofRequired": "请先在下方输入密码和验证码。",
-    "totpSetupRequired": "你的管理员要求启用双因素认证。请设置后继续。"
+    "totpSetupRequired": "你的管理员要求启用双因素认证。请设置后继续。",
+    "tvLinkHint": "连接电视：打开 {page} 页面，输入电视上显示的代码。"
   },
   "video": {
     "views": "{views} 次观看",
@@ -1086,5 +1087,21 @@
     "episodes": "{count} 集",
     "hoursMinutes": "{h} 小时 {m} 分钟",
     "minutes": "{m} 分钟"
+  },
+  "tv": {
+    "title": "连接电视",
+    "intro": "输入电视上显示的代码，或用手机扫描电视上的二维码。",
+    "codeLabel": "电视代码",
+    "continue": "继续",
+    "confirm": "这台电视请求连接到你的账户：",
+    "warning": "只有当这个代码此刻显示在你的电视上时才确认。",
+    "approve": "连接",
+    "refuse": "拒绝",
+    "approved": "{name} 已连接，几秒内会自动打开。",
+    "refused": "已拒绝该请求。",
+    "another": "连接另一台电视",
+    "notFound": "没有电视在用这个代码等待。请核对电视上的代码，或在电视上显示新代码。",
+    "failed": "无法回应电视。",
+    "twoFactor": "已开启两步验证：请用验证码重新登录网站，然后再连接电视。"
   }
 }

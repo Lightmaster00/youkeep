@@ -5,6 +5,9 @@
       <div>
         <h4>{{ t('account.phones') }}</h4>
         <p class="section-desc mb-0">{{ t('account.phonesDesc') }} {{ t('account.phonesSoon') }}</p>
+        <i18n-t keypath="account.tvLinkHint" tag="p" class="section-desc mb-0" data-testid="tv-link-hint">
+          <template #page><NuxtLink to="/tv">/tv</NuxtLink></template>
+        </i18n-t>
       </div>
     </div>
 
@@ -33,7 +36,7 @@
         <div class="device-info">
           <strong>{{ device.name }}</strong>
           <span class="section-desc">
-            {{ device.platform === 'ios' ? 'iPhone' : 'Android' }} · {{ t('account.created', { date: date(device.createdAt) }) }} ·
+            {{ platformLabel(device.platform) }} · {{ t('account.created', { date: date(device.createdAt) }) }} ·
             {{ device.lastUsedAt ? t('account.lastUsed', { date: date(device.lastUsedAt) }) : t('account.neverUsed') }}
           </span>
         </div>
@@ -48,7 +51,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import qrcode from 'qrcode-generator';
 import { confirmAction } from '~/composables/useConfirm';
 import { apiErrorMessage } from '~/utils/apiError';
-import { pairingLink, type ConnectedDevice } from '../../../shared/mobileApi';
+import { pairingLink, platformLabel, type ConnectedDevice } from '../../../shared/mobileApi';
 
 const { t, locale } = useI18n();
 

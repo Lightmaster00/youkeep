@@ -153,7 +153,7 @@
     "passwordsMismatch": "Las contraseñas no coinciden.",
     "passwordChanged": "Tu contraseña se ha cambiado correctamente.",
     "passwordChangeFailed": "No se pudo cambiar la contraseña.",
-    "phones": "Teléfonos",
+    "phones": "Móviles y TV",
     "phonesDesc": "Teléfonos conectados a su cuenta con la aplicación YouKeep. Un teléfono sin usar durante 90 días se desconecta.",
     "phonesSoon": "La aplicación está en desarrollo y aún no está disponible.",
     "phoneConnect": "Conectar un teléfono",
@@ -220,7 +220,8 @@
     "totpDisabledMsg": "La autenticación en dos pasos está desactivada.",
     "totpPasswordWrong": "La contraseña no es correcta.",
     "totpProofRequired": "Introduce primero tu contraseña y un código abajo.",
-    "totpSetupRequired": "Tu administrador requiere la autenticación en dos pasos. Configúrala para continuar."
+    "totpSetupRequired": "Tu administrador requiere la autenticación en dos pasos. Configúrala para continuar.",
+    "tvLinkHint": "Para una TV: abre la página {page} y escribe el código que muestra."
   },
   "video": {
     "views": "{views} visualizaciones",
@@ -1086,5 +1087,21 @@
     "episodes": "{count} episodio | {count} episodios",
     "hoursMinutes": "{h} h {m} min",
     "minutes": "{m} min"
+  },
+  "tv": {
+    "title": "Conectar una TV",
+    "intro": "Escribe el código que muestra la TV o escanea su código QR con el móvil.",
+    "codeLabel": "Código de la TV",
+    "continue": "Continuar",
+    "confirm": "Esta TV pide conectarse a tu cuenta:",
+    "warning": "Confirma solo si este código aparece ahora mismo en tu TV.",
+    "approve": "Conectar",
+    "refuse": "Rechazar",
+    "approved": "{name} está conectada. Se abrirá sola en unos segundos.",
+    "refused": "Se rechazó la solicitud.",
+    "another": "Conectar otra TV",
+    "notFound": "Ninguna TV espera con este código. Revisa el código en la TV o muestra uno nuevo.",
+    "failed": "No se pudo responder a la TV.",
+    "twoFactor": "La verificación en dos pasos está activada: vuelve a iniciar sesión en el sitio con tu código y luego conecta la TV."
   }
 }

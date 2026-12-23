@@ -153,7 +153,7 @@
     "passwordsMismatch": "Les mots de passe ne correspondent pas.",
     "passwordChanged": "Votre mot de passe a bien été modifié.",
     "passwordChangeFailed": "Échec du changement de mot de passe.",
-    "phones": "Téléphones",
+    "phones": "Téléphones et TV",
     "phonesDesc": "Les téléphones connectés à votre compte avec l'application YouKeep. Un téléphone inutilisé pendant 90 jours est déconnecté.",
     "phonesSoon": "L'application est en développement et n'est pas encore disponible.",
     "phoneConnect": "Connecter un téléphone",
@@ -220,7 +220,8 @@
     "totpDisabledMsg": "L'authentification à deux facteurs est désactivée.",
     "totpPasswordWrong": "Le mot de passe est incorrect.",
     "totpProofRequired": "Saisissez d'abord votre mot de passe et un code ci-dessous.",
-    "totpSetupRequired": "Votre administrateur exige l'authentification à deux facteurs. Veuillez la configurer pour continuer."
+    "totpSetupRequired": "Votre administrateur exige l'authentification à deux facteurs. Veuillez la configurer pour continuer.",
+    "tvLinkHint": "Pour une TV : ouvrez la page {page} et saisissez le code qu'elle affiche."
   },
   "video": {
     "views": "{views} vues",
@@ -1086,5 +1087,21 @@
     "episodes": "{count} épisode | {count} épisodes",
     "hoursMinutes": "{h} h {m} min",
     "minutes": "{m} min"
+  },
+  "tv": {
+    "title": "Connecter une TV",
+    "intro": "Saisissez le code affiché sur la TV, ou scannez son QR code avec votre téléphone.",
+    "codeLabel": "Code de la TV",
+    "continue": "Continuer",
+    "confirm": "Cette TV demande à se connecter à votre compte :",
+    "warning": "Ne confirmez que si ce code est affiché en ce moment sur votre TV.",
+    "approve": "Connecter",
+    "refuse": "Refuser",
+    "approved": "{name} est connectée. Elle s'ouvre d'elle-même dans quelques secondes.",
+    "refused": "La demande a été refusée.",
+    "another": "Connecter une autre TV",
+    "notFound": "Aucune TV n'attend avec ce code. Vérifiez le code sur la TV, ou affichez-en un nouveau.",
+    "failed": "Impossible de répondre à la TV.",
+    "twoFactor": "Le code à deux facteurs est activé : reconnectez-vous au site avec votre code, puis connectez la TV."
   }
 }

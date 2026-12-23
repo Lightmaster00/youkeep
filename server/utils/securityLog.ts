@@ -24,6 +24,8 @@ export type SecurityEventType =
   | 'token_revoked'
   | 'device_connected'
   | 'device_removed'
+  | 'tv_link_approved'
+  | 'tv_link_refused'
   | 'user_created'
   | 'user_deleted'
   | 'user_role_changed'

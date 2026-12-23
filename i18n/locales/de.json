@@ -153,7 +153,7 @@
     "passwordsMismatch": "Die Passwörter stimmen nicht überein.",
     "passwordChanged": "Dein Passwort wurde erfolgreich geändert.",
     "passwordChangeFailed": "Das Passwort konnte nicht geändert werden.",
-    "phones": "Telefone",
+    "phones": "Handys und Fernseher",
     "phonesDesc": "Telefone, die mit der YouKeep-App mit Ihrem Konto verbunden sind. Ein 90 Tage lang unbenutztes Telefon wird getrennt.",
     "phonesSoon": "Die App ist in Entwicklung und noch nicht verfügbar.",
     "phoneConnect": "Telefon verbinden",
@@ -220,7 +220,8 @@
     "totpDisabledMsg": "Zwei-Faktor-Authentifizierung ist deaktiviert.",
     "totpPasswordWrong": "Das Passwort ist nicht korrekt.",
     "totpProofRequired": "Geben Sie unten zuerst Ihr Passwort und einen Code ein.",
-    "totpSetupRequired": "Ihr Administrator verlangt Zwei-Faktor-Authentifizierung. Bitte richten Sie sie ein, um fortzufahren."
+    "totpSetupRequired": "Ihr Administrator verlangt Zwei-Faktor-Authentifizierung. Bitte richten Sie sie ein, um fortzufahren.",
+    "tvLinkHint": "Für einen Fernseher: Öffne die Seite {page} und gib den angezeigten Code ein."
   },
   "video": {
     "views": "{views} Aufrufe",
@@ -1086,5 +1087,21 @@
     "episodes": "{count} Folge | {count} Folgen",
     "hoursMinutes": "{h} Std. {m} Min.",
     "minutes": "{m} Min."
+  },
+  "tv": {
+    "title": "Fernseher verbinden",
+    "intro": "Gib den Code ein, der auf dem Fernseher angezeigt wird, oder scanne seinen QR-Code mit dem Handy.",
+    "codeLabel": "Code des Fernsehers",
+    "continue": "Weiter",
+    "confirm": "Dieser Fernseher möchte sich mit deinem Konto verbinden:",
+    "warning": "Bestätige nur, wenn dieser Code gerade auf deinem Fernseher angezeigt wird.",
+    "approve": "Verbinden",
+    "refuse": "Ablehnen",
+    "approved": "{name} ist verbunden und öffnet sich in wenigen Sekunden von selbst.",
+    "refused": "Die Anfrage wurde abgelehnt.",
+    "another": "Weiteren Fernseher verbinden",
+    "notFound": "Kein Fernseher wartet mit diesem Code. Prüfe den Code auf dem Fernseher oder lass dort einen neuen anzeigen.",
+    "failed": "Antwort an den Fernseher nicht möglich.",
+    "twoFactor": "Die Zwei-Faktor-Anmeldung ist aktiv: Melde dich mit deinem Code erneut auf der Website an und verbinde dann den Fernseher."
   }
 }

@@ -1,0 +1,145 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import bcrypt from 'bcryptjs';
+import type Database from 'better-sqlite3';
+import start from '../../server/api/auth/tv/start.post';
+import poll from '../../server/api/auth/tv/poll.post';
+import describeRoute from '../../server/api/account/tv-link/index.get';
+import answer from '../../server/api/account/tv-link/index.post';
+import me from '../../server/api/auth/me.get';
+import listDevicesRoute from '../../server/api/account/devices/index.get';
+import requireLoginGate from '../../server/middleware/requireLogin';
+import * as auth from '../../server/utils/auth';
+import { resetAllRateLimits } from '../../server/utils/rateLimit';
+import { TV_LINK_TTL_MS, clearTvLinks, startTvLink } from '../../server/utils/tvLink';
+import { formatTvCode, normalizeTvCode, platformLabel } from '../../shared/mobileApi';
+import { assertInTmp, insertSession, insertUser, mockEvent, sessionCookie } from '../helpers/testDb';
+
+vi.setConfig({ testTimeout: 30_000 });
+const { openDatabase } = await vi.importActual<typeof import('../../server/utils/db')>('../../server/utils/db');
+const TV = { name: 'Salon', platform: 'android-tv' };
+let db: Database.Database;
+let dir: string;
+
+beforeEach(() => {
+  vi.spyOn(console, 'log').mockImplementation(() => {});
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'yk-tv-'));
+  assertInTmp(dir);
+  db = openDatabase(path.join(dir, 'youkeep.db'));
+  Object.assign(globalThis, { getDb: () => db, ...auth });
+  resetAllRateLimits();
+  clearTvLinks();
+  for (const [id, role] of [['boss', 'admin'], ['ann', 'user']] as const) {
+    insertUser(db, { id, role });
+    insertSession(db, { id: `s-${id}`, userId: id });
+    db.prepare('UPDATE users SET username = ?, password_hash = ? WHERE id = ?').run(id, bcrypt.hashSync('right-password', 4), id);
+  }
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  db.close();
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+const event = (opts: any = {}) => mockEvent(opts.sid && sessionCookie(opts.sid), { method: opts.body === undefined ? 'GET' : 'POST', ...opts, headers: opts.token ? { authorization: `Bearer ${opts.token}` } : {} }) as any;
+const status = (p: any) => Promise.resolve(p).then(() => 200, (e: any) => e.statusCode);
+const begin = () => start(event({ body: { device: TV } })) as Promise<any>;
+const ask = (deviceCode: string) => {
+  const e = event({ body: { deviceCode } });
+  return Promise.resolve(poll(e)).then((r: any) => ({ status: e.node.res.statusCode ?? 200, body: r }), (err: any) => ({ status: err.statusCode, body: null }));
+};
+
+describe('connecting a TV with a code', () => {
+  it('the TV gets a short code to show and a secret to keep', async () => {
+    const link = await begin();
+    expect(link).toEqual({ userCode: expect.stringMatching(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/), deviceCode: expect.any(String), expiresAt: expect.any(Number), interval: 5, page: '/tv' });
+    expect(link.deviceCode.length).toBeGreaterThanOrEqual(40);
+    // Both routes work before anyone signs in, also when visitors must sign in.
+    db.prepare("INSERT INTO settings (key, value) VALUES ('require_login', '1')").run();
+    await (requireLoginGate as any)(event({ path: '/api/auth/tv/start' }));
+    await (requireLoginGate as any)(event({ path: '/api/auth/tv/poll' }));
+  });
+
+  it('waits, then gets its own device token once someone signed in says yes', async () => {
+    const link = await begin();
+    expect(await ask(link.deviceCode)).toEqual({ status: 202, body: { pending: true } });
+
+    // The /tv page shows which TV asks, from the code typed in any form.
+    const typed = link.userCode.toLowerCase().replace('-', ' ');
+    expect(await describeRoute(event({ sid: 's-ann', path: `/api/account/tv-link?code=${encodeURIComponent(typed)}` }))).toEqual({ device: TV, expiresAt: link.expiresAt });
+    expect(await answer(event({ sid: 's-ann', body: { code: typed, approve: true } }))).toEqual({ success: true, device: TV });
+
+    const done = await ask(link.deviceCode);
+    expect(done.status).toBe(200);
+    expect(done.body).toMatchObject({ success: true, token: expect.stringMatching(/^yk_/), user: { id: 'ann' } });
+    expect(((await me(event({ token: done.body.token }))) as any).user).toMatchObject({ id: 'ann', deviceId: expect.any(String) });
+    expect(((await listDevicesRoute(event({ sid: 's-ann' }))) as any).devices).toEqual([expect.objectContaining({ name: 'Salon', platform: 'android-tv' })]);
+
+    // Used up: the secret gets nothing more, and the code names nothing.
+    expect((await ask(link.deviceCode)).status).toBe(410);
+    expect(await status(describeRoute(event({ sid: 's-ann', path: `/api/account/tv-link?code=${encodeURIComponent(link.userCode)}` })))).toBe(404);
+  });
+
+  it('a refusal ends the link', async () => {
+    const link = await begin();
+    await answer(event({ sid: 's-ann', body: { code: link.userCode, approve: false } }));
+    expect((await ask(link.deviceCode)).status).toBe(410);
+    expect(await status(answer(event({ sid: 's-ann', body: { code: link.userCode, approve: true } })))).toBe(404);
+  });
+
+  it('only someone signed in on the site can answer, and the short code alone opens nothing', async () => {
+    const link = await begin();
+    expect(await status(describeRoute(event({ path: `/api/account/tv-link?code=${encodeURIComponent(link.userCode)}` })))).toBe(401);
+    expect(await status(answer(event({ body: { code: link.userCode, approve: true } })))).toBe(401);
+    // A phone or an API token cannot approve: only a browser session.
+    const phone: any = await (await import('../../server/api/auth/login.post')).default(event({ body: { username: 'ann', password: 'right-password', device: { name: 'Pixel', platform: 'android' } } }));
+    expect(await status(answer(event({ token: phone.token, body: { code: link.userCode, approve: true } })))).toBe(403);
+    // The TV's question with the short code instead of the secret: nothing.
+    expect((await ask(link.userCode)).status).toBe(410);
+    expect((await ask(link.deviceCode)).status).toBe(202);
+  });
+
+  it('an account that must first change its password is told so on the site, and the link stays usable', async () => {
+    db.prepare('UPDATE users SET must_change_password = 1 WHERE id = ?').run('ann');
+    const link = await begin();
+    expect(await status(answer(event({ sid: 's-ann', body: { code: link.userCode, approve: true } })))).toBe(403);
+    expect(await answer(event({ sid: 's-boss', body: { code: link.userCode, approve: true } }))).toMatchObject({ success: true });
+  });
+
+  it('codes expire after ten minutes', async () => {
+    vi.useFakeTimers({ now: 1_000_000, toFake: ['Date'] });
+    const link = await begin();
+    vi.setSystemTime(1_000_000 + TV_LINK_TTL_MS + 1);
+    expect(await status(describeRoute(event({ sid: 's-ann', path: `/api/account/tv-link?code=${encodeURIComponent(link.userCode)}` })))).toBe(404);
+    expect((await ask(link.deviceCode)).status).toBe(410);
+  });
+
+  it('one place cannot keep many TVs waiting', async () => {
+    for (let i = 0; i < 5; i++) expect(startTvLink(TV as any, 'here').ok).toBe(true);
+    expect(startTvLink(TV as any, 'here')).toEqual({ ok: false, reason: 'busy' });
+    expect(startTvLink(TV as any, 'elsewhere').ok).toBe(true);
+  });
+
+  it('refuses a device without a name or with an unknown platform', async () => {
+    expect(await status(start(event({ body: { device: { name: 'X', platform: 'toaster' } } })))).toBe(400);
+    expect(await status(start(event({ body: {} })))).toBe(400);
+  });
+});
+
+describe('TV codes', () => {
+  it('are read the way people type them', () => {
+    expect(normalizeTvCode('bcdf-ghjk')).toBe('BCDFGHJK');
+    expect(normalizeTvCode(' BCDF GHJK ')).toBe('BCDFGHJK');
+    expect(normalizeTvCode('BCDF-GHJ')).toBeNull();
+    expect(normalizeTvCode('BCDF-GHJ0')).toBeNull(); // 0 and O are left out: easy to mix up
+    expect(normalizeTvCode(42)).toBeNull();
+    expect(formatTvCode('BCDFGHJK')).toBe('BCDF-GHJK');
+  });
+
+  it('platforms read well on the account page', () => {
+    expect(['android', 'ios', 'android-tv', 'apple-tv', 'samsung-tv', 'lg-tv', null].map((p) => platformLabel(p as any))).toEqual(['Android', 'iPhone', 'Android TV', 'Apple TV', 'Samsung TV', 'LG TV', 'Android']);
+  });
+});
