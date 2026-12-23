@@ -153,7 +153,7 @@
     "passwordsMismatch": "Passwords do not match.",
     "passwordChanged": "Your password has been changed successfully.",
     "passwordChangeFailed": "Changing the password failed.",
-    "phones": "Phones",
+    "phones": "Phones and TVs",
     "phonesDesc": "Phones connected to your account with the YouKeep app. A phone unused for 90 days is disconnected.",
     "phonesSoon": "The app is in development and not available yet.",
     "phoneConnect": "Connect a phone",
@@ -220,7 +220,8 @@
     "totpDisabledMsg": "Two-factor authentication is off.",
     "totpPasswordWrong": "The password is not correct.",
     "totpProofRequired": "Enter your password and a code below first.",
-    "totpSetupRequired": "Your administrator requires two-factor authentication. Please set it up to continue."
+    "totpSetupRequired": "Your administrator requires two-factor authentication. Please set it up to continue.",
+    "tvLinkHint": "For a TV: open the {page} page and type the code it shows."
   },
   "video": {
     "views": "{views} views",
@@ -1086,5 +1087,21 @@
     "episodes": "{count} episode | {count} episodes",
     "hoursMinutes": "{h} h {m} min",
     "minutes": "{m} min"
+  },
+  "tv": {
+    "title": "Connect a TV",
+    "intro": "Type the code shown on the TV, or scan its QR code with your phone.",
+    "codeLabel": "TV code",
+    "continue": "Continue",
+    "confirm": "This TV asks to connect to your account:",
+    "warning": "Only confirm if this code is on your TV screen right now.",
+    "approve": "Connect",
+    "refuse": "Refuse",
+    "approved": "{name} is connected. It opens by itself within a few seconds.",
+    "refused": "The request was refused.",
+    "another": "Connect another TV",
+    "notFound": "No TV is waiting with this code. Check the code on the TV, or show a new one there.",
+    "failed": "Could not answer the TV.",
+    "twoFactor": "Two-factor is on: sign in to the site again with your code, then connect the TV."
   }
 }

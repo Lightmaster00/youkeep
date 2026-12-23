@@ -153,7 +153,7 @@
     "passwordsMismatch": "As senhas não coincidem.",
     "passwordChanged": "Sua senha foi alterada com sucesso.",
     "passwordChangeFailed": "Falha ao alterar a senha.",
-    "phones": "Celulares",
+    "phones": "Telemóveis e TV",
     "phonesDesc": "Celulares conectados à sua conta com o aplicativo YouKeep. Um celular sem uso por 90 dias é desconectado.",
     "phonesSoon": "O aplicativo está em desenvolvimento e ainda não está disponível.",
     "phoneConnect": "Conectar um celular",
@@ -220,7 +220,8 @@
     "totpDisabledMsg": "A autenticação de dois fatores está desativada.",
     "totpPasswordWrong": "A senha não está correta.",
     "totpProofRequired": "Digite primeiro a sua senha e um código abaixo.",
-    "totpSetupRequired": "Seu administrador exige autenticação de dois fatores. Configure-a para continuar."
+    "totpSetupRequired": "Seu administrador exige autenticação de dois fatores. Configure-a para continuar.",
+    "tvLinkHint": "Para uma TV: abra a página {page} e escreva o código que ela mostra."
   },
   "video": {
     "views": "{views} visualizações",
@@ -1086,5 +1087,21 @@
     "episodes": "{count} episódio | {count} episódios",
     "hoursMinutes": "{h} h {m} min",
     "minutes": "{m} min"
+  },
+  "tv": {
+    "title": "Ligar uma TV",
+    "intro": "Escreva o código mostrado na TV ou digitalize o código QR dela com o telemóvel.",
+    "codeLabel": "Código da TV",
+    "continue": "Continuar",
+    "confirm": "Esta TV pede para se ligar à sua conta:",
+    "warning": "Confirme apenas se este código estiver agora no ecrã da sua TV.",
+    "approve": "Ligar",
+    "refuse": "Recusar",
+    "approved": "{name} está ligada. Abre sozinha dentro de alguns segundos.",
+    "refused": "O pedido foi recusado.",
+    "another": "Ligar outra TV",
+    "notFound": "Nenhuma TV está à espera com este código. Verifique o código na TV ou mostre um novo.",
+    "failed": "Não foi possível responder à TV.",
+    "twoFactor": "A autenticação de dois fatores está ativa: inicie sessão de novo no site com o seu código e depois ligue a TV."
   }
 }

@@ -66,6 +66,8 @@ const TYPE_LABELS: Record<string, string> = {
   token_revoked: 'API token revoked',
   device_connected: 'Phone connected',
   device_removed: 'Phone disconnected',
+  tv_link_approved: 'TV connected',
+  tv_link_refused: 'TV connection refused',
   user_created: 'User created',
   user_deleted: 'User deleted',
   user_role_changed: 'Role changed',

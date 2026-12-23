@@ -153,7 +153,7 @@
     "passwordsMismatch": "Le password non coincidono.",
     "passwordChanged": "La tua password è stata cambiata.",
     "passwordChangeFailed": "Cambio della password non riuscito.",
-    "phones": "Telefoni",
+    "phones": "Telefoni e TV",
     "phonesDesc": "I telefoni collegati al tuo account con l'app YouKeep. Un telefono inutilizzato per 90 giorni viene scollegato.",
     "phonesSoon": "L'app è in sviluppo e non è ancora disponibile.",
     "phoneConnect": "Collega un telefono",
@@ -220,7 +220,8 @@
     "totpDisabledMsg": "L'autenticazione a due fattori è disattivata.",
     "totpPasswordWrong": "La password non è corretta.",
     "totpProofRequired": "Inserisci prima la password e un codice qui sotto.",
-    "totpSetupRequired": "Il tuo amministratore richiede l'autenticazione a due fattori. Configurala per continuare."
+    "totpSetupRequired": "Il tuo amministratore richiede l'autenticazione a due fattori. Configurala per continuare.",
+    "tvLinkHint": "Per una TV: apri la pagina {page} e inserisci il codice che mostra."
   },
   "video": {
     "views": "{views} visualizzazioni",
@@ -1086,5 +1087,21 @@
     "episodes": "{count} episodio | {count} episodi",
     "hoursMinutes": "{h} h {m} min",
     "minutes": "{m} min"
+  },
+  "tv": {
+    "title": "Collega una TV",
+    "intro": "Inserisci il codice mostrato sulla TV oppure scansiona il suo codice QR con il telefono.",
+    "codeLabel": "Codice della TV",
+    "continue": "Continua",
+    "confirm": "Questa TV chiede di collegarsi al tuo account:",
+    "warning": "Conferma solo se questo codice è visibile in questo momento sulla tua TV.",
+    "approve": "Collega",
+    "refuse": "Rifiuta",
+    "approved": "{name} è collegata. Si aprirà da sola tra pochi secondi.",
+    "refused": "La richiesta è stata rifiutata.",
+    "another": "Collega un'altra TV",
+    "notFound": "Nessuna TV è in attesa con questo codice. Controlla il codice sulla TV o mostrane uno nuovo.",
+    "failed": "Impossibile rispondere alla TV.",
+    "twoFactor": "L'autenticazione a due fattori è attiva: accedi di nuovo al sito con il tuo codice, poi collega la TV."
   }
 }
