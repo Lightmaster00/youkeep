@@ -203,7 +203,7 @@ const inSearch = computed(() => !!searchQuery.value);
 const { data: searchData, pending: searchPending } = await useAsyncData<{ videos: any[]; pagination: any } | null>(
   'home-search',
   () => (searchQuery.value
-    ? requestFetch<any, string>('/api/videos', { params: { page: page.value, limit: 24, q: searchQuery.value, status: 'completed', seed: feedSeed, type: 'video' } })
+    ? requestFetch<any>('/api/videos', { params: { page: page.value, limit: 24, q: searchQuery.value, status: 'completed', seed: feedSeed, type: 'video' } })
     : Promise.resolve(null)),
   { watch: [searchQuery, page] }
 );
@@ -213,7 +213,7 @@ const { data: searchData, pending: searchPending } = await useAsyncData<{ videos
 const { data: searchShortsData } = await useAsyncData<any[]>(
   'home-search-shorts',
   async () => (searchQuery.value
-    ? ((await requestFetch<any, string>('/api/videos', { params: { limit: 12, q: searchQuery.value, status: 'completed', seed: feedSeed, type: 'short' } }).catch(() => null))?.videos || [])
+    ? ((await requestFetch<any>('/api/videos', { params: { limit: 12, q: searchQuery.value, status: 'completed', seed: feedSeed, type: 'short' } }).catch(() => null))?.videos || [])
     : []),
   { watch: [searchQuery], default: () => [] }
 );

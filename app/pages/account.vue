@@ -291,7 +291,7 @@ const profileSuccess = ref(true);
 
 const fetchProfile = async () => {
   try {
-    const data = await $fetch('/api/account/profile');
+    const data = await $fetch<{ firstName: string; lastName: string; email: string; phone: string; dob: string }>('/api/account/profile');
     profile.firstName = data.firstName;
     profile.lastName = data.lastName;
     profile.email = data.email;

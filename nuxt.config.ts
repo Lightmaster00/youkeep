@@ -29,6 +29,18 @@ export default defineNuxtConfig({
     compilation: { strictMessage: false }
   },
   css: ['~/assets/css/main.css'],
+  hooks: {
+    // Nitro types the answer of every internal route (231 of them) for
+    // $fetch/useFetch. With that many, TypeScript gives up on calls like
+    // `$fetch('/api/videos')` (TS2589, "type instantiation is excessively
+    // deep"), and at different places from one run to the next. The site
+    // gives its own types to what it fetches, so the route table is left out.
+    'nitro:init'(nitro) {
+      nitro.hooks.hook('types:extend', (types) => {
+        types.routes = {};
+      });
+    },
+  },
   runtimeConfig: {
     public: {
       buildId
