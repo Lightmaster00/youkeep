@@ -122,10 +122,10 @@ const noSpoken = (): SpokenResults => ({ results: [], hasMore: false });
 
 const [videosState, shortsState, spokenState, tracksState, episodesState] = await Promise.all([
   section('videos', () => isEnabled('video'), async () =>
-    ((await requestFetch<any>('/api/videos', { params: { q: query.value, status: 'completed', limit: 10, seed, type: 'video' } }))?.videos || [])),
+    ((await requestFetch<any, string>('/api/videos', { params: { q: query.value, status: 'completed', limit: 10, seed, type: 'video' } }))?.videos || [])),
   // A Shorts failure only hides that section: the long videos still show.
   section('shorts', () => isEnabled('video'), async () =>
-    ((await requestFetch<any>('/api/videos', { params: { q: query.value, status: 'completed', limit: 12, seed, type: 'short' } }).catch(() => null))?.videos || [])),
+    ((await requestFetch<any, string>('/api/videos', { params: { q: query.value, status: 'completed', limit: 12, seed, type: 'short' } }).catch(() => null))?.videos || [])),
   // Same for the subtitles: without them the section is simply not there.
   useAsyncData<SpokenResults>(
     () => `search-spoken:${query.value}`,

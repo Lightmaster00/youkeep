@@ -7,7 +7,7 @@ export async function useAdminChannels() {
   // Nuxt instance in scope and throw "composable called outside of a plugin,
   // Nuxt hook, ... or Vue setup function".
   const nuxtApp = useNuxtApp();
-  const { data: stats, refresh: refreshStats } = await useFetch<any>('/api/admin/stats');
+  const { data: stats, refresh: refreshStats } = await useFetch<any, any, string>('/api/admin/stats');
   const { data: channelsData, refresh: refreshChannels } = await nuxtApp.runWithContext(() =>
     useFetch<{ channels: any[] }>('/api/channels')
   );

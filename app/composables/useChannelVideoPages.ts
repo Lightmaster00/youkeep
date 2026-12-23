@@ -48,7 +48,7 @@ export async function useChannelVideoPages(opts: {
     key,
     async () => {
       if (!opts.channelId.value) return { videos: [], total: 0 };
-      const res = await requestFetch<any>('/api/videos', { params: params(0, CHANNEL_PAGE_SIZE) });
+      const res = await requestFetch<any, string>('/api/videos', { params: params(0, CHANNEL_PAGE_SIZE) });
       return { videos: res?.videos || [], total: res?.pagination?.total ?? 0 };
     },
   );
@@ -68,7 +68,7 @@ export async function useChannelVideoPages(opts: {
     loadingMore.value = true;
     const forKey = key.value;
     try {
-      const res = await $fetch<any>('/api/videos', { params: params(videos.value.length, CHANNEL_PAGE_SIZE) });
+      const res = await $fetch<any, string>('/api/videos', { params: params(videos.value.length, CHANNEL_PAGE_SIZE) });
       if (forKey !== key.value || !data.value) return;
       data.value = {
         videos: merge([...data.value.videos], res?.videos || []),
@@ -88,7 +88,7 @@ export async function useChannelVideoPages(opts: {
     const next: any[] = [];
     let latestTotal = total.value;
     while (next.length < want) {
-      const res = await $fetch<any>('/api/videos', { params: params(next.length, Math.min(MAX_REQUEST, want - next.length)) });
+      const res = await $fetch<any, string>('/api/videos', { params: params(next.length, Math.min(MAX_REQUEST, want - next.length)) });
       const batch = res?.videos || [];
       latestTotal = res?.pagination?.total ?? latestTotal;
       merge(next, batch);
