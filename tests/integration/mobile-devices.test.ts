@@ -63,7 +63,7 @@ const signIn = (username: string, extra: object = {}) => login(event({ body: { u
 
 describe('signing in from a phone', () => {
   it('the server introduces itself without an account, even when visitors must sign in', async () => {
-    expect(await serverInfo(event())).toEqual({ app: 'youkeep', apiVersion: 1, features: ['deviceLogin', 'devicePairing', 'tvLink', 'mediaLinks'] });
+    expect(await serverInfo(event())).toEqual({ app: 'youkeep', apiVersion: 1, features: ['deviceLogin', 'devicePairing', 'tvLink', 'mediaLinks', 'tvLinkApp'] });
     db.prepare("INSERT INTO settings (key, value) VALUES ('require_login', '1')").run();
     await (requireLoginGate as any)(event({ path: '/api/server' }));
     await expect((requireLoginGate as any)(event({ path: '/api/servers' }))).rejects.toMatchObject({ statusCode: 401 });

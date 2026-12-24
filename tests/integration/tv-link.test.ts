@@ -46,6 +46,10 @@ afterEach(() => {
 
 const event = (opts: any = {}) => mockEvent(opts.sid && sessionCookie(opts.sid), { method: opts.body === undefined ? 'GET' : 'POST', ...opts, headers: opts.token ? { authorization: `Bearer ${opts.token}` } : {} }) as any;
 const status = (p: any) => Promise.resolve(p).then(() => 200, (e: any) => e.statusCode);
+const login = async () => (await import('../../server/api/auth/login.post')).default;
+/** The mobile app on a phone, signed in as [user]: its device token. */
+const phoneOf = async (user: string, platform = 'android') =>
+  ((await (await login())(event({ body: { username: user, password: 'right-password', device: { name: `Phone of ${user}`, platform } } }))) as any).token as string;
 const begin = () => start(event({ body: { device: TV } })) as Promise<any>;
 const ask = (deviceCode: string) => {
   const e = event({ body: { deviceCode } });
@@ -63,57 +67,71 @@ describe('connecting a TV with a code', () => {
     await (requireLoginGate as any)(event({ path: '/api/auth/tv/poll' }));
   });
 
-  it('waits, then gets its own device token once someone signed in says yes', async () => {
+  it('waits, then gets its own device token once the mobile app says yes', async () => {
+    const ann = await phoneOf('ann');
     const link = await begin();
     expect(await ask(link.deviceCode)).toEqual({ status: 202, body: { pending: true } });
 
-    // The /tv page shows which TV asks, from the code typed in any form.
+    // The app shows which TV asks, from the code typed in any form.
     const typed = link.userCode.toLowerCase().replace('-', ' ');
-    expect(await describeRoute(event({ sid: 's-ann', path: `/api/account/tv-link?code=${encodeURIComponent(typed)}` }))).toEqual({ device: TV, expiresAt: link.expiresAt });
-    expect(await answer(event({ sid: 's-ann', body: { code: typed, approve: true } }))).toEqual({ success: true, device: TV });
+    expect(await describeRoute(event({ token: ann, path: `/api/account/tv-link?code=${encodeURIComponent(typed)}` }))).toEqual({ device: TV, expiresAt: link.expiresAt });
+    expect(await answer(event({ token: ann, body: { code: typed, approve: true } }))).toEqual({ success: true, device: TV });
 
     const done = await ask(link.deviceCode);
     expect(done.status).toBe(200);
     expect(done.body).toMatchObject({ success: true, token: expect.stringMatching(/^yk_/), user: { id: 'ann' } });
     expect(((await me(event({ token: done.body.token }))) as any).user).toMatchObject({ id: 'ann', deviceId: expect.any(String) });
-    expect(((await listDevicesRoute(event({ sid: 's-ann' }))) as any).devices).toEqual([expect.objectContaining({ name: 'Salon', platform: 'android-tv' })]);
+    expect(((await listDevicesRoute(event({ sid: 's-ann' }))) as any).devices).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'Salon', platform: 'android-tv' })]));
 
     // Used up: the secret gets nothing more, and the code names nothing.
     expect((await ask(link.deviceCode)).status).toBe(410);
-    expect(await status(describeRoute(event({ sid: 's-ann', path: `/api/account/tv-link?code=${encodeURIComponent(link.userCode)}` })))).toBe(404);
+    expect(await status(describeRoute(event({ token: ann, path: `/api/account/tv-link?code=${encodeURIComponent(link.userCode)}` })))).toBe(404);
+  });
+
+  it('an iPhone can say yes too', async () => {
+    const link = await begin();
+    expect(await answer(event({ token: await phoneOf('ann', 'ios'), body: { code: link.userCode, approve: true } }))).toMatchObject({ success: true });
   });
 
   it('a refusal ends the link', async () => {
+    const ann = await phoneOf('ann');
     const link = await begin();
-    await answer(event({ sid: 's-ann', body: { code: link.userCode, approve: false } }));
+    await answer(event({ token: ann, body: { code: link.userCode, approve: false } }));
     expect((await ask(link.deviceCode)).status).toBe(410);
-    expect(await status(answer(event({ sid: 's-ann', body: { code: link.userCode, approve: true } })))).toBe(404);
+    expect(await status(answer(event({ token: ann, body: { code: link.userCode, approve: true } })))).toBe(404);
   });
 
-  it('only someone signed in on the site can answer, and the short code alone opens nothing', async () => {
+  it('only the mobile app on a phone can answer, and the short code alone opens nothing', async () => {
     const link = await begin();
     expect(await status(describeRoute(event({ path: `/api/account/tv-link?code=${encodeURIComponent(link.userCode)}` })))).toBe(401);
     expect(await status(answer(event({ body: { code: link.userCode, approve: true } })))).toBe(401);
-    // A phone or an API token cannot approve: only a browser session.
-    const phone: any = await (await import('../../server/api/auth/login.post')).default(event({ body: { username: 'ann', password: 'right-password', device: { name: 'Pixel', platform: 'android' } } }));
-    expect(await status(answer(event({ token: phone.token, body: { code: link.userCode, approve: true } })))).toBe(403);
+    // Not the site, not another TV, not an API token: the TV apps are free, the mobile app connects them.
+    expect(await status(describeRoute(event({ sid: 's-ann', path: `/api/account/tv-link?code=${encodeURIComponent(link.userCode)}` })))).toBe(403);
+    expect(await status(answer(event({ sid: 's-ann', body: { code: link.userCode, approve: true } })))).toBe(403);
+    const otherTv = await phoneOf('ann', 'samsung-tv');
+    expect(await status(answer(event({ token: otherTv, body: { code: link.userCode, approve: true } })))).toBe(403);
+    const { createApiToken } = await import('../../server/utils/apiTokens');
+    const apiToken = createApiToken('ann', 'script', { scope: 'full' }).token;
+    expect(await status(answer(event({ token: apiToken, body: { code: link.userCode, approve: true } })))).toBe(403);
     // The TV's question with the short code instead of the secret: nothing.
     expect((await ask(link.userCode)).status).toBe(410);
     expect((await ask(link.deviceCode)).status).toBe(202);
   });
 
-  it('an account that must first change its password is told so on the site, and the link stays usable', async () => {
+  it('an account that must first change its password is told so, and the link stays usable', async () => {
+    const ann = await phoneOf('ann');
     db.prepare('UPDATE users SET must_change_password = 1 WHERE id = ?').run('ann');
     const link = await begin();
-    expect(await status(answer(event({ sid: 's-ann', body: { code: link.userCode, approve: true } })))).toBe(403);
-    expect(await answer(event({ sid: 's-boss', body: { code: link.userCode, approve: true } }))).toMatchObject({ success: true });
+    expect(await status(answer(event({ token: ann, body: { code: link.userCode, approve: true } })))).toBe(403);
+    expect(await answer(event({ token: await phoneOf('boss'), body: { code: link.userCode, approve: true } }))).toMatchObject({ success: true });
   });
 
   it('codes expire after ten minutes', async () => {
-    vi.useFakeTimers({ now: 1_000_000, toFake: ['Date'] });
+    const ann = await phoneOf('ann');
+    vi.useFakeTimers({ now: Date.now(), toFake: ['Date'] });
     const link = await begin();
-    vi.setSystemTime(1_000_000 + TV_LINK_TTL_MS + 1);
-    expect(await status(describeRoute(event({ sid: 's-ann', path: `/api/account/tv-link?code=${encodeURIComponent(link.userCode)}` })))).toBe(404);
+    vi.setSystemTime(Date.now() + TV_LINK_TTL_MS + 1);
+    expect(await status(describeRoute(event({ token: ann, path: `/api/account/tv-link?code=${encodeURIComponent(link.userCode)}` })))).toBe(404);
     expect((await ask(link.deviceCode)).status).toBe(410);
   });
 

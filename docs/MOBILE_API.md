@@ -9,7 +9,7 @@ Changes: an addition adds a name to `features` in `GET /api/server`. Changing or
 `GET /api/server`, without an account:
 
 ```json
-{ "app": "youkeep", "apiVersion": 1, "features": ["deviceLogin", "devicePairing", "tvLink", "mediaLinks"] }
+{ "app": "youkeep", "apiVersion": 1, "features": ["deviceLogin", "devicePairing", "tvLink", "mediaLinks", "tvLinkApp"] }
 ```
 
 ## Signing in
@@ -26,7 +26,7 @@ The token is given once. Send it as `Authorization: Bearer yk_…` on `/api` and
 - **QR code:** it contains `youkeep://pair?server=<address>&code=<code>`. Send `{ code, device }` to `POST /api/auth/device/pair`. A code works once, within five minutes.
 - **TV code** (`tvLink`), for a TV where typing a password with the remote is a chore:
   1. `POST /api/auth/tv/start` with `{ device }` answers `{ userCode: "BCDF-GHJK", deviceCode, expiresAt, interval: 5, page: "/tv" }`. Show the code, and a QR code of `<address>/tv?code=<userCode>`. Keep `deviceCode` to yourself: it is the only thing that gets the token.
-  2. Someone signed in on the site opens `/tv`, sees the TV's name and says yes or no.
+  2. The mobile app on a phone (`tvLinkApp`) scans that QR code (or takes the typed code), asks `GET /api/account/tv-link?code=<userCode>` for `{ device, expiresAt }`, shows the TV's name, and answers `POST /api/account/tv-link` with `{ code, approve: true | false }`. Only a phone's device token (`android` or `ios`) may: the site, API tokens and other TVs get **403**. The TV apps are free; the mobile app is what connects them. The `/tv` page, where a phone's camera lands, explains this and offers `youkeep://tv?server=<address>&code=<userCode>` to open the app on the code.
   3. Every `interval` seconds, `POST /api/auth/tv/poll` with `{ deviceCode }`: **202** `{ pending: true }` while waiting, **410** once refused or expired (ten minutes; show a new code), and the answer above, with the token, once approved. The link is then used up.
   A place can keep five TVs waiting at a time (429 beyond).
 

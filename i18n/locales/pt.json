@@ -221,7 +221,7 @@
     "totpPasswordWrong": "A senha não está correta.",
     "totpProofRequired": "Digite primeiro a sua senha e um código abaixo.",
     "totpSetupRequired": "Seu administrador exige autenticação de dois fatores. Configure-a para continuar.",
-    "tvLinkHint": "Para uma TV: abra a página {page} e escreva o código que ela mostra."
+    "tvLinkHint": "Para uma TV: abra a app YouKeep no telemóvel, escolha Ligar uma TV e leia o código QR mostrado na TV."
   },
   "video": {
     "views": "{views} visualizações",
@@ -1090,18 +1090,11 @@
   },
   "tv": {
     "title": "Ligar uma TV",
-    "intro": "Escreva o código mostrado na TV ou digitalize o código QR dela com o telemóvel.",
-    "codeLabel": "Código da TV",
-    "continue": "Continuar",
-    "confirm": "Esta TV pede para se ligar à sua conta:",
-    "warning": "Confirme apenas se este código estiver agora no ecrã da sua TV.",
-    "approve": "Ligar",
-    "refuse": "Recusar",
-    "approved": "{name} está ligada. Abre sozinha dentro de alguns segundos.",
-    "refused": "O pedido foi recusado.",
-    "another": "Ligar outra TV",
-    "notFound": "Nenhuma TV está à espera com este código. Verifique o código na TV ou mostre um novo.",
-    "failed": "Não foi possível responder à TV.",
-    "twoFactor": "A autenticação de dois fatores está ativa: inicie sessão de novo no site com o seu código e depois ligue a TV."
+    "intro": "As TVs ligam-se com a app YouKeep do seu telemóvel.",
+    "step1": "Abra a app YouKeep no telemóvel, ligada a este servidor.",
+    "step2": "Em Definições, escolha Ligar uma TV.",
+    "step3": "Leia o código QR mostrado na TV e confirme.",
+    "codeShown": "Código mostrado na TV",
+    "openApp": "Abrir na app YouKeep"
   }
 }
