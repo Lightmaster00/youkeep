@@ -9,7 +9,7 @@ Changes: an addition adds a name to `features` in `GET /api/server`. Changing or
 `GET /api/server`, without an account:
 
 ```json
-{ "app": "youkeep", "apiVersion": 1, "features": ["deviceLogin", "devicePairing", "tvLink"] }
+{ "app": "youkeep", "apiVersion": 1, "features": ["deviceLogin", "devicePairing", "tvLink", "mediaLinks"] }
 ```
 
 ## Signing in
@@ -35,6 +35,10 @@ The token is given once. Send it as `Authorization: Bearer yk_…` on `/api` and
 | 401 | Wrong user name or password, wrong two-factor code, or used or expired QR code. `data.restartLogin`: start again from the password |
 | 403 | `data.reason` is `passwordChange` or `twoFactorSetup`: something to finish on the site first |
 | 429 | Too many attempts |
+
+## Signed media links
+
+A player that cannot send the token (the `<video>` of a TV web app, a cast receiver) asks for signed links (`mediaLinks`): `POST /api/media/links` with `{ "paths": ["/downloads/…/x.mp4", …] }` (1 to 100 files of the server, from a connected device only) answers `{ "links": [...], "expiresAt": … }`, in the same order. A link opens that one file, for reading, for six hours, as the device that asked; it stops working as soon as the device is disconnected from the site.
 
 ## Staying connected
 

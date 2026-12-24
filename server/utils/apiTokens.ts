@@ -138,3 +138,27 @@ export function getUserFromApiToken(token: string, method?: string): UserSession
     child: readChildRules(row.child_rules)
   };
 }
+
+/**
+ * The account behind a device token, found by the token's id (as signed into
+ * a media link): null once the device was disconnected or has expired.
+ */
+export function getUserFromDeviceTokenId(tokenId: string): UserSession | null {
+  const row = getDb().prepare(`
+    SELECT u.id, u.username, u.role, u.must_change_password, u.child_rules, a.id as token_id, a.expires_at
+    FROM api_tokens a JOIN users u ON a.user_id = u.id
+    WHERE a.id = ? AND a.kind = 'device'
+  `).get(tokenId) as {
+    id: string; username: string; role: 'admin' | 'user'; must_change_password: number; child_rules: string | null; token_id: string; expires_at: number | null;
+  } | undefined;
+  if (!row || (row.expires_at !== null && row.expires_at <= Date.now())) return null;
+  return {
+    id: row.id,
+    username: row.username,
+    role: row.role,
+    mustChangePassword: row.must_change_password === 1,
+    via: 'token',
+    deviceId: row.token_id,
+    child: readChildRules(row.child_rules),
+  };
+}

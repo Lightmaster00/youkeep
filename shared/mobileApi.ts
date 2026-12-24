@@ -5,7 +5,7 @@
  * Described in docs/MOBILE_API.md.
  */
 export const API_VERSION = 1;
-export const API_FEATURES = ['deviceLogin', 'devicePairing', 'tvLink'] as const;
+export const API_FEATURES = ['deviceLogin', 'devicePairing', 'tvLink', 'mediaLinks'] as const;
 
 export const DEVICE_PLATFORMS = ['android', 'ios', 'android-tv', 'apple-tv', 'samsung-tv', 'lg-tv'] as const;
 export type DevicePlatform = typeof DEVICE_PLATFORMS[number];
