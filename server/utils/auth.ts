@@ -1,3 +1,4 @@
+import { getUserFromMediaLink } from './mediaLinks';
 import { H3Event, getCookie, getHeader, setCookie, deleteCookie, createError } from 'h3';
 import crypto from 'crypto';
 import { bcryptHash, bcryptCompare } from './passwordWorker';
@@ -215,7 +216,8 @@ function getUserFromBearer(event: H3Event): UserSession | null {
   // RFC 7235: the auth scheme is case-insensitive.
   const bearer = authHeader?.match(/^Bearer\s+(.+)$/i);
   const token = bearer?.[1]?.trim();
-  if (!token) return null;
+  // No token: perhaps a signed media link (a TV's <video> cannot send one).
+  if (!token) return getUserFromMediaLink(event);
   return getUserFromApiToken(token, event.method ?? event.node?.req?.method ?? 'GET');
 }
 
