@@ -5,7 +5,7 @@
  * Described in docs/MOBILE_API.md.
  */
 export const API_VERSION = 1;
-export const API_FEATURES = ['deviceLogin', 'devicePairing', 'tvLink', 'mediaLinks'] as const;
+export const API_FEATURES = ['deviceLogin', 'devicePairing', 'tvLink', 'mediaLinks', 'tvLinkApp'] as const;
 
 export const DEVICE_PLATFORMS = ['android', 'ios', 'android-tv', 'apple-tv', 'samsung-tv', 'lg-tv'] as const;
 export type DevicePlatform = typeof DEVICE_PLATFORMS[number];
@@ -22,6 +22,11 @@ export interface ConnectedDevice {
 /** The link in the QR code the site shows; the app reads both parts from it. */
 export function pairingLink(server: string, code: string): string {
   return `youkeep://pair?server=${encodeURIComponent(server)}&code=${encodeURIComponent(code)}`;
+}
+
+/** Opens the mobile app on the question "connect this TV?" (the TV's QR code leads to /tv?code=, which offers it). */
+export function tvAppLink(server: string, code: string): string {
+  return `youkeep://tv?server=${encodeURIComponent(server)}&code=${encodeURIComponent(code)}`;
 }
 
 /** TVs show a short code; someone signed in types or scans it on the site's /tv page. */

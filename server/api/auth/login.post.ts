@@ -7,7 +7,7 @@ import { getClientIp, trustedProxyHops } from '../../utils/trustProxy';
 import { recordSecurityEvent, recordLockedLogin, isKnownLoginIp } from '../../utils/securityLog';
 import { createTotpChallenge } from '../../utils/totpChallenge';
 import { isRememberedDevice } from '../../utils/deviceCookie';
-import { readDeviceInfo } from '../../utils/devices';
+import { readPhoneInfo } from '../../utils/devices';
 import { finishSignIn } from '../../utils/signIn';
 
 export default defineEventHandler(async (event) => {
@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
   const rawUsername = body.username;
   const password = body.password;
   // The mobile app names its phone and gets a token instead of a cookie.
-  const device = readDeviceInfo(body.device);
+  const device = readPhoneInfo(body.device);
 
   if (typeof rawUsername !== 'string' || typeof password !== 'string' || !rawUsername || !password) {
     throw createError({

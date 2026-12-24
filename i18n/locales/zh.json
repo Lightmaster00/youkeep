@@ -221,7 +221,7 @@
     "totpPasswordWrong": "密码不正确。",
     "totpProofRequired": "请先在下方输入密码和验证码。",
     "totpSetupRequired": "你的管理员要求启用双因素认证。请设置后继续。",
-    "tvLinkHint": "连接电视：打开 {page} 页面，输入电视上显示的代码。"
+    "tvLinkHint": "连接电视：在手机上打开 YouKeep 应用，选择“连接电视”，然后扫描电视上显示的二维码。"
   },
   "video": {
     "views": "{views} 次观看",
@@ -1090,18 +1090,11 @@
   },
   "tv": {
     "title": "连接电视",
-    "intro": "输入电视上显示的代码，或用手机扫描电视上的二维码。",
-    "codeLabel": "电视代码",
-    "continue": "继续",
-    "confirm": "这台电视请求连接到你的账户：",
-    "warning": "只有当这个代码此刻显示在你的电视上时才确认。",
-    "approve": "连接",
-    "refuse": "拒绝",
-    "approved": "{name} 已连接，几秒内会自动打开。",
-    "refused": "已拒绝该请求。",
-    "another": "连接另一台电视",
-    "notFound": "没有电视在用这个代码等待。请核对电视上的代码，或在电视上显示新代码。",
-    "failed": "无法回应电视。",
-    "twoFactor": "已开启两步验证：请用验证码重新登录网站，然后再连接电视。"
+    "intro": "电视通过手机上的 YouKeep 应用连接。",
+    "step1": "在手机上打开已登录此服务器的 YouKeep 应用。",
+    "step2": "在设置中选择“连接电视”。",
+    "step3": "扫描电视上显示的二维码，然后确认。",
+    "codeShown": "电视上显示的代码",
+    "openApp": "在 YouKeep 应用中打开"
   }
 }

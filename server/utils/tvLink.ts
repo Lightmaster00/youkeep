@@ -8,8 +8,9 @@ import type { DeviceInfo } from './devices';
  *
  * 1. The TV asks for a link: it gets a short code to show (BCDF-GHJK) and a
  *    long secret to keep.
- * 2. Someone signed in on the site opens /tv, types or scans the short code,
- *    sees the TV's name and says yes (or no).
+ * 2. Someone signed in with the YouKeep app on their phone scans the TV's QR
+ *    code (or types the short code), sees the TV's name and says yes (or no).
+ *    Only the mobile app can: the TV apps are free, the paid app connects them.
  * 3. The TV asks, every few seconds, with its secret; once approved it gets
  *    its own device token, like a phone.
  *

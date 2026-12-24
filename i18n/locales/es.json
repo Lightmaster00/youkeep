@@ -221,7 +221,7 @@
     "totpPasswordWrong": "La contraseña no es correcta.",
     "totpProofRequired": "Introduce primero tu contraseña y un código abajo.",
     "totpSetupRequired": "Tu administrador requiere la autenticación en dos pasos. Configúrala para continuar.",
-    "tvLinkHint": "Para una TV: abre la página {page} y escribe el código que muestra."
+    "tvLinkHint": "Para un televisor: abre la app YouKeep en tu móvil, elige Conectar un televisor y escanea el código QR que muestra."
   },
   "video": {
     "views": "{views} visualizaciones",
@@ -1089,19 +1089,12 @@
     "minutes": "{m} min"
   },
   "tv": {
-    "title": "Conectar una TV",
-    "intro": "Escribe el código que muestra la TV o escanea su código QR con el móvil.",
-    "codeLabel": "Código de la TV",
-    "continue": "Continuar",
-    "confirm": "Esta TV pide conectarse a tu cuenta:",
-    "warning": "Confirma solo si este código aparece ahora mismo en tu TV.",
-    "approve": "Conectar",
-    "refuse": "Rechazar",
-    "approved": "{name} está conectada. Se abrirá sola en unos segundos.",
-    "refused": "Se rechazó la solicitud.",
-    "another": "Conectar otra TV",
-    "notFound": "Ninguna TV espera con este código. Revisa el código en la TV o muestra uno nuevo.",
-    "failed": "No se pudo responder a la TV.",
-    "twoFactor": "La verificación en dos pasos está activada: vuelve a iniciar sesión en el sitio con tu código y luego conecta la TV."
+    "title": "Conectar un televisor",
+    "intro": "Los televisores se conectan con la app YouKeep de tu móvil.",
+    "step1": "Abre la app YouKeep en tu móvil, conectada a este servidor.",
+    "step2": "En Ajustes, elige Conectar un televisor.",
+    "step3": "Escanea el código QR del televisor y confirma.",
+    "codeShown": "Código en el televisor",
+    "openApp": "Abrir en la app YouKeep"
   }
 }

@@ -221,7 +221,7 @@
     "totpPasswordWrong": "Das Passwort ist nicht korrekt.",
     "totpProofRequired": "Geben Sie unten zuerst Ihr Passwort und einen Code ein.",
     "totpSetupRequired": "Ihr Administrator verlangt Zwei-Faktor-Authentifizierung. Bitte richten Sie sie ein, um fortzufahren.",
-    "tvLinkHint": "Für einen Fernseher: Öffne die Seite {page} und gib den angezeigten Code ein."
+    "tvLinkHint": "Für einen Fernseher: Öffne die YouKeep-App auf deinem Handy, wähle „Fernseher verbinden“ und scanne den QR-Code auf dem Fernseher."
   },
   "video": {
     "views": "{views} Aufrufe",
@@ -1090,18 +1090,11 @@
   },
   "tv": {
     "title": "Fernseher verbinden",
-    "intro": "Gib den Code ein, der auf dem Fernseher angezeigt wird, oder scanne seinen QR-Code mit dem Handy.",
-    "codeLabel": "Code des Fernsehers",
-    "continue": "Weiter",
-    "confirm": "Dieser Fernseher möchte sich mit deinem Konto verbinden:",
-    "warning": "Bestätige nur, wenn dieser Code gerade auf deinem Fernseher angezeigt wird.",
-    "approve": "Verbinden",
-    "refuse": "Ablehnen",
-    "approved": "{name} ist verbunden und öffnet sich in wenigen Sekunden von selbst.",
-    "refused": "Die Anfrage wurde abgelehnt.",
-    "another": "Weiteren Fernseher verbinden",
-    "notFound": "Kein Fernseher wartet mit diesem Code. Prüfe den Code auf dem Fernseher oder lass dort einen neuen anzeigen.",
-    "failed": "Antwort an den Fernseher nicht möglich.",
-    "twoFactor": "Die Zwei-Faktor-Anmeldung ist aktiv: Melde dich mit deinem Code erneut auf der Website an und verbinde dann den Fernseher."
+    "intro": "Fernseher werden mit der YouKeep-App auf deinem Handy verbunden.",
+    "step1": "Öffne die YouKeep-App auf deinem Handy, angemeldet bei diesem Server.",
+    "step2": "Wähle in den Einstellungen „Fernseher verbinden“.",
+    "step3": "Scanne den QR-Code auf dem Fernseher und bestätige.",
+    "codeShown": "Code auf dem Fernseher",
+    "openApp": "In der YouKeep-App öffnen"
   }
 }

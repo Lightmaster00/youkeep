@@ -36,8 +36,6 @@ export const EXACT_MESSAGES: Record<string, string> = {
   'That code is not correct.': 'account.totpEnableFailed',
   'This login attempt has expired. Start again.': 'errors.loginAttemptExpired',
   'Two-factor is on: sign in to the site again with your code, then show the QR code.': 'account.phoneTwoFactor',
-  'Two-factor is on: sign in to the site again with your code, then connect the TV.': 'tv.twoFactor',
-  'No TV is waiting with this code. Check the code on the TV, or show a new one there.': 'tv.notFound',
   'Too many reports. Try again later.': 'errors.tooManyReports',
 };
 

@@ -221,7 +221,7 @@
     "totpPasswordWrong": "The password is not correct.",
     "totpProofRequired": "Enter your password and a code below first.",
     "totpSetupRequired": "Your administrator requires two-factor authentication. Please set it up to continue.",
-    "tvLinkHint": "For a TV: open the {page} page and type the code it shows."
+    "tvLinkHint": "For a TV: open the YouKeep app on your phone, choose Connect a TV and scan the QR code the TV shows."
   },
   "video": {
     "views": "{views} views",
@@ -1090,18 +1090,11 @@
   },
   "tv": {
     "title": "Connect a TV",
-    "intro": "Type the code shown on the TV, or scan its QR code with your phone.",
-    "codeLabel": "TV code",
-    "continue": "Continue",
-    "confirm": "This TV asks to connect to your account:",
-    "warning": "Only confirm if this code is on your TV screen right now.",
-    "approve": "Connect",
-    "refuse": "Refuse",
-    "approved": "{name} is connected. It opens by itself within a few seconds.",
-    "refused": "The request was refused.",
-    "another": "Connect another TV",
-    "notFound": "No TV is waiting with this code. Check the code on the TV, or show a new one there.",
-    "failed": "Could not answer the TV.",
-    "twoFactor": "Two-factor is on: sign in to the site again with your code, then connect the TV."
+    "intro": "TVs connect with the YouKeep app on your phone.",
+    "step1": "Open the YouKeep app on your phone, signed in to this server.",
+    "step2": "In Settings, choose Connect a TV.",
+    "step3": "Scan the QR code shown on the TV, then confirm.",
+    "codeShown": "Code shown on the TV",
+    "openApp": "Open in the YouKeep app"
   }
 }

@@ -25,6 +25,18 @@ export function readDeviceInfo(value: unknown): DeviceInfo | undefined {
   return { name: clean, platform: platform as DevicePlatform };
 }
 
+/**
+ * The `device` of a sign-in with a password or the site's QR code: phones
+ * only. TVs sign in with a code that the mobile app approves (tv/start).
+ */
+export function readPhoneInfo(value: unknown): DeviceInfo | undefined {
+  const device = readDeviceInfo(value);
+  if (device && !PHONE_PLATFORMS.includes(device.platform)) {
+    throw createError({ statusCode: 403, statusMessage: TV_APP_ONLY_MESSAGE });
+  }
+  return device;
+}
+
 /** Connects a phone and returns its token, shown to it only once. The longest unused phones make room past the limit. */
 export function connectDevice(db: Database.Database, userId: string, device: DeviceInfo): { id: string; token: string } {
   return db.transaction(() => {
@@ -115,4 +127,20 @@ export function isAppOnly(db: Database.Database): boolean {
 
 export function setAppOnly(db: Database.Database, on: boolean): void {
   db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(APP_ONLY, on ? '1' : '0');
+}
+
+/** Phones: the devices with the mobile app, the only ones that can connect a TV. */
+export const PHONE_PLATFORMS: readonly DevicePlatform[] = ['android', 'ios'];
+export const TV_APP_ONLY_MESSAGE = 'TVs connect with the YouKeep app on your phone: open it and scan the QR code shown on the TV.';
+
+/** Only the mobile app on a phone may answer a TV: not the site, an API token or another TV. */
+export function assertPhone(db: Database.Database, user: { deviceId?: string }): void {
+  const row = user.deviceId
+    ? db.prepare("SELECT platform FROM api_tokens WHERE id = ? AND kind = 'device'").get(user.deviceId) as { platform: string | null } | undefined
+    : undefined;
+  // Phones connected before platforms were recorded were all Android ones.
+  const platform = row ? (row.platform ?? 'android') : null;
+  if (!platform || !PHONE_PLATFORMS.includes(platform as DevicePlatform)) {
+    throw createError({ statusCode: 403, statusMessage: TV_APP_ONLY_MESSAGE });
+  }
 }

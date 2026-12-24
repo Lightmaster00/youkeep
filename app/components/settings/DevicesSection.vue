@@ -5,9 +5,7 @@
       <div>
         <h4>{{ t('account.phones') }}</h4>
         <p class="section-desc mb-0">{{ t('account.phonesDesc') }} {{ t('account.phonesSoon') }}</p>
-        <i18n-t keypath="account.tvLinkHint" tag="p" class="section-desc mb-0" data-testid="tv-link-hint">
-          <template #page><NuxtLink to="/tv">/tv</NuxtLink></template>
-        </i18n-t>
+        <p class="section-desc mb-0" data-testid="tv-link-hint">{{ t('account.tvLinkHint') }}</p>
       </div>
     </div>
 

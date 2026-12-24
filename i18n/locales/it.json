@@ -221,7 +221,7 @@
     "totpPasswordWrong": "La password non è corretta.",
     "totpProofRequired": "Inserisci prima la password e un codice qui sotto.",
     "totpSetupRequired": "Il tuo amministratore richiede l'autenticazione a due fattori. Configurala per continuare.",
-    "tvLinkHint": "Per una TV: apri la pagina {page} e inserisci il codice che mostra."
+    "tvLinkHint": "Per una TV: apri l'app YouKeep sul telefono, scegli Collega una TV e scansiona il codice QR mostrato sulla TV."
   },
   "video": {
     "views": "{views} visualizzazioni",
@@ -1090,18 +1090,11 @@
   },
   "tv": {
     "title": "Collega una TV",
-    "intro": "Inserisci il codice mostrato sulla TV oppure scansiona il suo codice QR con il telefono.",
-    "codeLabel": "Codice della TV",
-    "continue": "Continua",
-    "confirm": "Questa TV chiede di collegarsi al tuo account:",
-    "warning": "Conferma solo se questo codice è visibile in questo momento sulla tua TV.",
-    "approve": "Collega",
-    "refuse": "Rifiuta",
-    "approved": "{name} è collegata. Si aprirà da sola tra pochi secondi.",
-    "refused": "La richiesta è stata rifiutata.",
-    "another": "Collega un'altra TV",
-    "notFound": "Nessuna TV è in attesa con questo codice. Controlla il codice sulla TV o mostrane uno nuovo.",
-    "failed": "Impossibile rispondere alla TV.",
-    "twoFactor": "L'autenticazione a due fattori è attiva: accedi di nuovo al sito con il tuo codice, poi collega la TV."
+    "intro": "Le TV si collegano con l'app YouKeep sul telefono.",
+    "step1": "Apri l'app YouKeep sul telefono, collegata a questo server.",
+    "step2": "In Impostazioni, scegli Collega una TV.",
+    "step3": "Scansiona il codice QR mostrato sulla TV e conferma.",
+    "codeShown": "Codice mostrato sulla TV",
+    "openApp": "Apri nell'app YouKeep"
   }
 }
