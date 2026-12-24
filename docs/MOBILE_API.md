@@ -14,7 +14,7 @@ Changes: an addition adds a name to `features` in `GET /api/server`. Changing or
 
 ## Signing in
 
-Every sign-in names the device: `"device": { "name": "Pixel 9", "platform": "android" }` (`android`, `ios`, `android-tv`, `apple-tv`, `samsung-tv` or `lg-tv`). It answers:
+Every sign-in names the device: `"device": { "name": "Pixel 9", "platform": "android" }` (`android`, `ios`, `android-tv`, `apple-tv`, `samsung-tv` or `lg-tv`). A password or the site's QR code signs in phones only (`android`, `ios`; a TV gets **403**): TVs sign in with a TV code that the mobile app approves. It answers:
 
 ```json
 { "success": true, "token": "yk_…", "user": { "id": "…", "username": "…", "role": "user", "mustChangePassword": false, "totpEnabled": false, "totpSetupRequired": false, "child": null } }

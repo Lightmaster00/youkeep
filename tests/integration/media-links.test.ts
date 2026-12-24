@@ -4,7 +4,7 @@ import os from 'os';
 import path from 'path';
 import bcrypt from 'bcryptjs';
 import type Database from 'better-sqlite3';
-import login from '../../server/api/auth/login.post';
+import { connectDevice } from '../../server/utils/devices';
 import links from '../../server/api/media/links.post';
 import removeDeviceRoute from '../../server/api/account/devices/[id].delete';
 import requireLoginGate from '../../server/middleware/requireLogin';
@@ -39,7 +39,8 @@ afterEach(() => {
 
 const event = (opts: any = {}) => mockEvent(opts.sid && sessionCookie(opts.sid), { method: opts.body === undefined ? (opts.method ?? 'GET') : 'POST', ...opts, headers: opts.token ? { authorization: `Bearer ${opts.token}` } : {} }) as any;
 const status = (p: any) => Promise.resolve(p).then(() => 200, (e: any) => e.statusCode);
-const tv = async () => ((await login(event({ body: { username: 'ann', password: 'right-password', device: { name: 'Salon', platform: 'samsung-tv' } } }))) as any).token as string;
+// A connected TV (TVs connect with a code the mobile app approves: tv-link.test.ts).
+const tv = async () => connectDevice(db, 'ann', { name: 'Salon', platform: 'samsung-tv' }).token;
 const gate = (url: string, method = 'GET') => status((requireLoginGate as any)(event({ path: url, method })));
 
 describe('signed media links', () => {

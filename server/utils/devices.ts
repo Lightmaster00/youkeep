@@ -25,6 +25,18 @@ export function readDeviceInfo(value: unknown): DeviceInfo | undefined {
   return { name: clean, platform: platform as DevicePlatform };
 }
 
+/**
+ * The `device` of a sign-in with a password or the site's QR code: phones
+ * only. TVs sign in with a code that the mobile app approves (tv/start).
+ */
+export function readPhoneInfo(value: unknown): DeviceInfo | undefined {
+  const device = readDeviceInfo(value);
+  if (device && !PHONE_PLATFORMS.includes(device.platform)) {
+    throw createError({ statusCode: 403, statusMessage: TV_APP_ONLY_MESSAGE });
+  }
+  return device;
+}
+
 /** Connects a phone and returns its token, shown to it only once. The longest unused phones make room past the limit. */
 export function connectDevice(db: Database.Database, userId: string, device: DeviceInfo): { id: string; token: string } {
   return db.transaction(() => {

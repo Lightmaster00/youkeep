@@ -4,7 +4,7 @@ import { readJsonObject } from '../../../utils/validation';
 import { totpLockStatus, recordFailedTotpAttempt, clearTotpAttemptsFor } from '../../../utils/rateLimit';
 import { getClientIp } from '../../../utils/trustProxy';
 import { recordSecurityEvent, recordLockedLogin } from '../../../utils/securityLog';
-import { readDeviceInfo } from '../../../utils/devices';
+import { readPhoneInfo } from '../../../utils/devices';
 import { finishSignIn, type AccountRow } from '../../../utils/signIn';
 import { verifyTotpChallenge } from '../../../utils/totpChallenge';
 import { decryptTotpSecret, verifyTotp, useRecoveryCode } from '../../../utils/totp';
@@ -22,7 +22,7 @@ function expiredLogin() {
 export default defineEventHandler(async (event) => {
   const body = await readJsonObject(event);
   const ip = getClientIp(event);
-  const device = readDeviceInfo(body.device);
+  const device = readPhoneInfo(body.device);
 
   // The challenge binds the account and the address; five minutes, no more.
   const challenge = verifyTotpChallenge(body.challenge);

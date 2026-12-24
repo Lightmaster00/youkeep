@@ -108,7 +108,8 @@ describe('connecting a TV with a code', () => {
     // Not the site, not another TV, not an API token: the TV apps are free, the mobile app connects them.
     expect(await status(describeRoute(event({ sid: 's-ann', path: `/api/account/tv-link?code=${encodeURIComponent(link.userCode)}` })))).toBe(403);
     expect(await status(answer(event({ sid: 's-ann', body: { code: link.userCode, approve: true } })))).toBe(403);
-    const otherTv = await phoneOf('ann', 'samsung-tv');
+    const { connectDevice } = await import('../../server/utils/devices');
+    const otherTv = connectDevice(db, 'ann', { name: 'Chambre', platform: 'samsung-tv' }).token;
     expect(await status(answer(event({ token: otherTv, body: { code: link.userCode, approve: true } })))).toBe(403);
     const { createApiToken } = await import('../../server/utils/apiTokens');
     const apiToken = createApiToken('ann', 'script', { scope: 'full' }).token;
@@ -124,6 +125,16 @@ describe('connecting a TV with a code', () => {
     const link = await begin();
     expect(await status(answer(event({ token: ann, body: { code: link.userCode, approve: true } })))).toBe(403);
     expect(await answer(event({ token: await phoneOf('boss'), body: { code: link.userCode, approve: true } }))).toMatchObject({ success: true });
+  });
+
+  it('a TV cannot sign in with a password or the site\'s QR code: only with a code the app approves', async () => {
+    for (const platform of ['android-tv', 'apple-tv', 'samsung-tv', 'lg-tv']) {
+      expect(await status((await login())(event({ body: { username: 'ann', password: 'right-password', device: { name: 'TV', platform } } })))).toBe(403);
+      const pair = (await import('../../server/api/auth/device/pair.post')).default;
+      expect(await status(pair(event({ body: { code: 'x'.repeat(32), device: { name: 'TV', platform } } })))).toBe(403);
+    }
+    // A browser (no device) and phones still sign in as before.
+    expect(await phoneOf('ann', 'ios')).toMatch(/^yk_/);
   });
 
   it('codes expire after ten minutes', async () => {
