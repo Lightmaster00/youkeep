@@ -25,7 +25,7 @@ export default defineEventHandler((event) => {
   if (event.method === 'OPTIONS') {
     setHeader(event, 'Access-Control-Allow-Methods', 'GET, HEAD, POST, PUT, DELETE');
     setHeader(event, 'Access-Control-Allow-Headers', 'Authorization, Content-Type, Range');
-    setHeader(event, 'Access-Control-Max-Age', '600');
+    setHeader(event, 'Access-Control-Max-Age', 600);
     setResponseStatus(event, 204);
     return '';
   }
