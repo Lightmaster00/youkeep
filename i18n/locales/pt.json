@@ -55,7 +55,6 @@
     "clearRecent": "Limpar pesquisas recentes",
     "suggestions": "Sugestões",
     "recentSearches": "Pesquisas recentes",
-    "accountMenuFor": "Menu da conta de {name}",
     "account": "Conta",
     "settings": "Configurações",
     "logOut": "Sair",
@@ -64,7 +63,8 @@
     "morePaused": "mais {count} aguardando fontes pausadas",
     "roleAdmin": "admin",
     "roleUser": "usuário",
-    "stats": "Minhas estatísticas"
+    "stats": "Minhas estatísticas",
+    "logo": "YouKeep, início"
   },
   "nav": {
     "main": "Principal",
@@ -292,7 +292,8 @@
       "public": "Público",
       "unlisted": "Não listado",
       "playlist": "Playlist"
-    }
+    },
+    "searchEverywhere": "Buscar em todo o YouKeep"
   },
   "subscriptions": {
     "title": "Inscrições",
@@ -413,29 +414,25 @@
       "failed": "Falhou"
     },
     "reasonBecauseWatch": "Porque você assiste a {name}",
-    "reasonPopular": "Popular na biblioteca"
+    "reasonPopular": "Popular na biblioteca",
+    "editVisibility": "Editar visibilidade"
   },
   "search": {
     "title": "Pesquisar",
     "resultsFor": "Resultados para \"{query}\"",
     "videos": "Vídeos",
     "loadVideosFailed": "Falha ao carregar os vídeos.",
-    "noVideos": "Nenhum vídeo",
-    "noLongDesc": "Nenhum vídeo longo corresponde a esta pesquisa; os Shorts correspondentes estão abaixo.",
-    "noVideosDesc": "Nenhum vídeo corresponde a esta pesquisa.",
     "seeMoreVideos": "Ver mais vídeos",
     "spoken": "Dito nos vídeos",
     "shorts": "Shorts",
     "music": "Música",
     "loadMusicFailed": "Falha ao carregar as músicas.",
-    "noTracks": "Nenhuma faixa",
-    "noTracksDesc": "Nenhuma faixa corresponde a esta pesquisa.",
     "seeMoreMusic": "Ver mais músicas",
     "podcasts": "Podcasts",
     "loadPodcastsFailed": "Falha ao carregar os podcasts.",
-    "noEpisodes": "Nenhum episódio",
-    "noEpisodesDesc": "Nenhum episódio corresponde a esta pesquisa.",
-    "seeMorePodcasts": "Ver mais podcasts"
+    "seeMorePodcasts": "Ver mais podcasts",
+    "nothingTitle": "Nada encontrado",
+    "nothingDesc": "Nenhum vídeo, música ou episódio corresponde a «{query}». Tente outras palavras ou menos palavras."
   },
   "report": {
     "title": "Denunciar vídeo",
@@ -1096,5 +1093,55 @@
     "step3": "Leia o código QR mostrado na TV e confirme.",
     "codeShown": "Código mostrado na TV",
     "openApp": "Abrir na app YouKeep"
+  },
+  "prefs": {
+    "density": "Densidade da grade",
+    "useServerDefault": "Usar o padrão do servidor",
+    "resetDefault": "Restaurar padrão",
+    "densityCompact": "Compacta (mais colunas)",
+    "densityNormal": "Normal",
+    "densitySpacious": "Espaçosa (menos colunas)",
+    "navHide": "Links de navegação a ocultar",
+    "navHint": "O início e as bibliotecas não podem ser ocultados. Uma página oculta ainda abre pelo endereço.",
+    "landing": "Espaço exibido ao iniciar",
+    "landingAuto": "Automático (primeiro espaço ativo)",
+    "homeSections": "Seções do início",
+    "moduleOff": "(módulo desativado)",
+    "moveUp": "Mover {name} para cima",
+    "moveDown": "Mover {name} para baixo",
+    "sectionsHint": "Visitantes sem sessão veem apenas Populares, Navegar por categoria, Shorts e as linhas de música e podcasts. As linhas de música e podcasts só aparecem com o módulo ativo. Linhas vazias não são mostradas.",
+    "hero": "Bloco em destaque",
+    "heroToggle": "Mostrar o bloco grande no topo do início",
+    "autoplay": "Reprodução automática",
+    "autoplayToggle": "Reproduzir o primeiro vídeo sugerido ao terminar um",
+    "autoplayHint": "Fora de uma playlist, o próximo vídeo é a primeira sugestão da barra lateral. Dentro de uma playlist, segue-se sempre a ordem dela.",
+    "volume": "Volume",
+    "volumeToggle": "Reproduzir tudo com volume parecido",
+    "volumeHint": "Vídeos, músicas e episódios altos são abaixados; os baixos ficam como estão. Novos downloads são medidos na hora, uma biblioteca existente nas noites seguintes. Sem efeito no iPhone e iPad, onde uma página não pode definir o volume.",
+    "ranking": "Como «Populares» é ordenado",
+    "rankLocal": "Espectadores locais",
+    "rankYoutube": "Visualizações no YouTube",
+    "rankTrending": "Em alta (7 dias)",
+    "rankWatchTime": "Tempo assistido",
+    "rowSize": "Itens por linha",
+    "subChannels": "Canais seguidos exibidos",
+    "saveFailed": "Não foi possível salvar as preferências de exibição."
+  },
+  "settingsPage": {
+    "title": "Configurações",
+    "closedTitle": "A administração só abre a partir da rede local.",
+    "closedText": "Abra esta página de casa ou pela sua VPN. O resto do YouKeep funciona normalmente daqui.",
+    "sections": "Seções das configurações",
+    "overview": "Visão geral",
+    "library": "Biblioteca",
+    "downloads": "Downloads",
+    "users": "Usuários",
+    "system": "Sistema"
+  },
+  "channelStats": {
+    "archivedVideos": "Vídeos arquivados",
+    "archivedDuration": "Duração arquivada",
+    "totalViews": "Visualizações totais",
+    "diskSpace": "Espaço em disco"
   }
 }

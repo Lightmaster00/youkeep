@@ -3,21 +3,21 @@
     <!-- Density -->
     <div class="pref-block">
       <div class="pref-head">
-        <label class="form-label" :for="`${uid}-density`">Grid density</label>
-        <a v-if="isOverridden('density')" href="#" class="reset-link" @click.prevent="resetKey('density')">{{ mode === 'user' ? 'Use the server default' : 'Reset to default' }}</a>
+        <label class="form-label" :for="`${uid}-density`">{{ t('prefs.density') }}</label>
+        <a v-if="isOverridden('density')" href="#" class="reset-link" @click.prevent="resetKey('density')">{{ mode === 'user' ? t('prefs.useServerDefault') : t('prefs.resetDefault') }}</a>
       </div>
       <select :id="`${uid}-density`" class="form-input" :value="shown.density" :disabled="saving" @change="onDensityChange">
-        <option value="compact">Compact (more columns)</option>
-        <option value="comfortable">Normal</option>
-        <option value="spacious">Spacious (fewer columns)</option>
+        <option value="compact">{{ t('prefs.densityCompact') }}</option>
+        <option value="comfortable">{{ t('prefs.densityNormal') }}</option>
+        <option value="spacious">{{ t('prefs.densitySpacious') }}</option>
       </select>
     </div>
 
     <!-- Navigation -->
     <div class="pref-block">
       <div class="pref-head">
-        <span class="form-label">Navigation links to hide</span>
-        <a v-if="isOverridden('hiddenNavLinks')" href="#" class="reset-link" @click.prevent="resetKey('hiddenNavLinks')">{{ mode === 'user' ? 'Use the server default' : 'Reset to default' }}</a>
+        <span class="form-label">{{ t('prefs.navHide') }}</span>
+        <a v-if="isOverridden('hiddenNavLinks')" href="#" class="reset-link" @click.prevent="resetKey('hiddenNavLinks')">{{ mode === 'user' ? t('prefs.useServerDefault') : t('prefs.resetDefault') }}</a>
       </div>
       <label v-for="link in navOptions" :key="link.to" class="check-row">
         <input
@@ -28,17 +28,17 @@
         />
         <span>{{ link.label }}</span>
       </label>
-      <p class="pref-hint">Home and the libraries can't be hidden. A hidden page can still be opened from its address.</p>
+      <p class="pref-hint">{{ t('prefs.navHint') }}</p>
     </div>
 
     <!-- Landing space -->
     <div class="pref-block">
       <div class="pref-head">
-        <label class="form-label" :for="`${uid}-landing`">Space shown at start</label>
-        <a v-if="isOverridden('landingSpace')" href="#" class="reset-link" @click.prevent="resetKey('landingSpace')">{{ mode === 'user' ? 'Use the server default' : 'Reset to default' }}</a>
+        <label class="form-label" :for="`${uid}-landing`">{{ t('prefs.landing') }}</label>
+        <a v-if="isOverridden('landingSpace')" href="#" class="reset-link" @click.prevent="resetKey('landingSpace')">{{ mode === 'user' ? t('prefs.useServerDefault') : t('prefs.resetDefault') }}</a>
       </div>
       <select :id="`${uid}-landing`" class="form-input" :value="shown.landingSpace" :disabled="saving" @change="onLandingChange">
-        <option value="auto">Automatic (first space that is on)</option>
+        <option value="auto">{{ t('prefs.landingAuto') }}</option>
         <option v-for="space in landingOptions" :key="space.id" :value="space.id">{{ space.label }}</option>
       </select>
     </div>
@@ -46,61 +46,61 @@
     <!-- Home page -->
     <div class="pref-block">
       <div class="pref-head">
-        <span class="form-label">Home sections</span>
-        <a v-if="isOverridden('homeSections')" href="#" class="reset-link" @click.prevent="resetKey('homeSections')">{{ mode === 'user' ? 'Use the server default' : 'Reset to default' }}</a>
+        <span class="form-label">{{ t('prefs.homeSections') }}</span>
+        <a v-if="isOverridden('homeSections')" href="#" class="reset-link" @click.prevent="resetKey('homeSections')">{{ mode === 'user' ? t('prefs.useServerDefault') : t('prefs.resetDefault') }}</a>
       </div>
       <div v-for="(row, index) in sectionRows" :key="row.id" class="section-row" :data-testid="`section-row-${row.id}`">
         <label class="check-row">
           <input type="checkbox" :checked="row.visible" :disabled="saving" @change="onSectionToggle(row.id, $event)" />
-          <span>{{ SECTION_LABELS[row.id] }}<span v-if="row.moduleOff" class="pref-off"> (module off)</span></span>
+          <span>{{ sectionLabel(row.id) }}<span v-if="row.moduleOff" class="pref-off"> {{ t('prefs.moduleOff') }}</span></span>
         </label>
         <span class="move-buttons">
-          <button type="button" class="move-btn" :data-testid="`up-${row.id}`" :disabled="saving || !row.visible || index === 0" :aria-label="`Move ${SECTION_LABELS[row.id]} up`" @click="moveSection(row.id, -1)">↑</button>
-          <button type="button" class="move-btn" :data-testid="`down-${row.id}`" :disabled="saving || !row.visible || index === visibleCount - 1" :aria-label="`Move ${SECTION_LABELS[row.id]} down`" @click="moveSection(row.id, 1)">↓</button>
+          <button type="button" class="move-btn" :data-testid="`up-${row.id}`" :disabled="saving || !row.visible || index === 0" :aria-label="t('prefs.moveUp', { name: sectionLabel(row.id) })" @click="moveSection(row.id, -1)">↑</button>
+          <button type="button" class="move-btn" :data-testid="`down-${row.id}`" :disabled="saving || !row.visible || index === visibleCount - 1" :aria-label="t('prefs.moveDown', { name: sectionLabel(row.id) })" @click="moveSection(row.id, 1)">↓</button>
         </span>
       </div>
-      <p class="pref-hint">Only Popular, Browse by category, Shorts and the music and podcast rows appear for visitors who are not signed in. Music and podcast rows only appear while their module is on. A row with nothing to show is left out.</p>
+      <p class="pref-hint">{{ t('prefs.sectionsHint') }}</p>
     </div>
 
     <div class="pref-block">
       <div class="pref-head">
-        <span class="form-label">Featured block</span>
-        <a v-if="isOverridden('homeHero')" href="#" class="reset-link" @click.prevent="resetKey('homeHero')">{{ mode === 'user' ? 'Use the server default' : 'Reset to default' }}</a>
+        <span class="form-label">{{ t('prefs.hero') }}</span>
+        <a v-if="isOverridden('homeHero')" href="#" class="reset-link" @click.prevent="resetKey('homeHero')">{{ mode === 'user' ? t('prefs.useServerDefault') : t('prefs.resetDefault') }}</a>
       </div>
       <label class="check-row">
         <input type="checkbox" data-testid="hero-toggle" :checked="shown.homeHero" :disabled="saving" @change="onHeroChange" />
-        <span>Show the large block at the top of Home</span>
+        <span>{{ t('prefs.heroToggle') }}</span>
       </label>
     </div>
 
     <div class="pref-block">
       <div class="pref-head">
-        <span class="form-label">Autoplay</span>
-        <a v-if="isOverridden('autoplaySuggestions')" href="#" class="reset-link" @click.prevent="resetKey('autoplaySuggestions')">{{ mode === 'user' ? 'Use the server default' : 'Reset to default' }}</a>
+        <span class="form-label">{{ t('prefs.autoplay') }}</span>
+        <a v-if="isOverridden('autoplaySuggestions')" href="#" class="reset-link" @click.prevent="resetKey('autoplaySuggestions')">{{ mode === 'user' ? t('prefs.useServerDefault') : t('prefs.resetDefault') }}</a>
       </div>
       <label class="check-row">
         <input type="checkbox" data-testid="autoplay-toggle" :checked="shown.autoplaySuggestions" :disabled="saving" @change="onAutoplayChange" />
-        <span>Play the first suggested video when one ends</span>
+        <span>{{ t('prefs.autoplayToggle') }}</span>
       </label>
-      <p class="pref-hint">Outside a playlist, the next video is the first suggestion in the sidebar. Inside a playlist, playback always follows the playlist order.</p>
+      <p class="pref-hint">{{ t('prefs.autoplayHint') }}</p>
     </div>
 
     <div class="pref-block">
       <div class="pref-head">
-        <span class="form-label">Volume</span>
-        <a v-if="isOverridden('evenVolume')" href="#" class="reset-link" @click.prevent="resetKey('evenVolume')">{{ mode === 'user' ? 'Use the server default' : 'Reset to default' }}</a>
+        <span class="form-label">{{ t('prefs.volume') }}</span>
+        <a v-if="isOverridden('evenVolume')" href="#" class="reset-link" @click.prevent="resetKey('evenVolume')">{{ mode === 'user' ? t('prefs.useServerDefault') : t('prefs.resetDefault') }}</a>
       </div>
       <label class="check-row">
         <input type="checkbox" data-testid="even-volume-toggle" :checked="shown.evenVolume" :disabled="saving" @change="onEvenVolumeChange" />
-        <span>Play everything at about the same volume</span>
+        <span>{{ t('prefs.volumeToggle') }}</span>
       </label>
-      <p class="pref-hint">Loud videos, songs and episodes are lowered; quiet ones stay as they are. New downloads are measured at once, an existing library over the next nights. No effect on iPhone and iPad, where a page cannot set the volume.</p>
+      <p class="pref-hint">{{ t('prefs.volumeHint') }}</p>
     </div>
 
     <div class="pref-block">
       <div class="pref-head">
-        <label class="form-label" :for="`${uid}-ranking`">How "Popular" is ranked</label>
-        <a v-if="isOverridden('popularRanking')" href="#" class="reset-link" @click.prevent="resetKey('popularRanking')">{{ mode === 'user' ? 'Use the server default' : 'Reset to default' }}</a>
+        <label class="form-label" :for="`${uid}-ranking`">{{ t('prefs.ranking') }}</label>
+        <a v-if="isOverridden('popularRanking')" href="#" class="reset-link" @click.prevent="resetKey('popularRanking')">{{ mode === 'user' ? t('prefs.useServerDefault') : t('prefs.resetDefault') }}</a>
       </div>
       <select :id="`${uid}-ranking`" class="form-input" :value="shown.popularRanking" :disabled="saving" @change="onRankingChange">
         <option v-for="opt in RANKING_OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
@@ -109,8 +109,8 @@
 
     <div class="pref-block">
       <div class="pref-head">
-        <label class="form-label" :for="`${uid}-rowsize`">Items per row</label>
-        <a v-if="isOverridden('rowSize')" href="#" class="reset-link" @click.prevent="resetKey('rowSize')">{{ mode === 'user' ? 'Use the server default' : 'Reset to default' }}</a>
+        <label class="form-label" :for="`${uid}-rowsize`">{{ t('prefs.rowSize') }}</label>
+        <a v-if="isOverridden('rowSize')" href="#" class="reset-link" @click.prevent="resetKey('rowSize')">{{ mode === 'user' ? t('prefs.useServerDefault') : t('prefs.resetDefault') }}</a>
       </div>
       <select :id="`${uid}-rowsize`" class="form-input" :value="String(shown.rowSize)" :disabled="saving" @change="onNumberChange('rowSize', $event)">
         <option v-for="n in ROW_SIZES" :key="n" :value="String(n)">{{ n }}</option>
@@ -119,8 +119,8 @@
 
     <div class="pref-block">
       <div class="pref-head">
-        <label class="form-label" :for="`${uid}-subchannels`">Followed channels shown</label>
-        <a v-if="isOverridden('subscriptionChannels')" href="#" class="reset-link" @click.prevent="resetKey('subscriptionChannels')">{{ mode === 'user' ? 'Use the server default' : 'Reset to default' }}</a>
+        <label class="form-label" :for="`${uid}-subchannels`">{{ t('prefs.subChannels') }}</label>
+        <a v-if="isOverridden('subscriptionChannels')" href="#" class="reset-link" @click.prevent="resetKey('subscriptionChannels')">{{ mode === 'user' ? t('prefs.useServerDefault') : t('prefs.resetDefault') }}</a>
       </div>
       <select :id="`${uid}-subchannels`" class="form-input" :value="String(shown.subscriptionChannels)" :disabled="saving" @change="onNumberChange('subscriptionChannels', $event)">
         <option v-for="n in SUBSCRIPTION_CHANNEL_COUNTS" :key="n" :value="String(n)">{{ n }}</option>
@@ -137,6 +137,7 @@ import type { DisplayPrefs, HomeSectionId, PrefKey } from '#shared/displayPrefs'
 import { HOME_SECTION_LABELS } from '~/utils/homeSectionLabels';
 
 const props = defineProps<{ mode: 'user' | 'admin' }>();
+const { t, te } = useI18n();
 
 const toast = useToast();
 const { view, saveOverrides, saveAdminDefaults, refresh } = useDisplayPrefs();
@@ -155,16 +156,16 @@ const isOverridden = (key: PrefKey): boolean => {
   return !!level && key in level;
 };
 
-const navOptions = [
-  { to: '/shorts', label: 'Shorts' },
-  { to: '/channels', label: 'Channels' },
-  { to: '/subscriptions', label: 'Subscriptions' },
-  { to: '/playlists', label: 'Playlists' },
-];
+const navOptions = computed(() => [
+  { to: '/shorts', label: t('nav.shorts') },
+  { to: '/channels', label: t('nav.channels') },
+  { to: '/subscriptions', label: t('nav.subscriptions') },
+  { to: '/playlists', label: t('nav.playlists') },
+]);
 
-const SPACE_LABELS: Record<string, string> = { video: 'Videos', music: 'Music', podcasts: 'Podcasts' };
+const SPACE_KEYS: Record<string, string> = { video: 'nav.video', music: 'nav.music', podcasts: 'nav.podcasts' };
 const landingOptions = computed(() =>
-  enabledModules.value.map((id) => ({ id, label: SPACE_LABELS[id] ?? id }))
+  enabledModules.value.map((id) => ({ id, label: SPACE_KEYS[id] ? t(SPACE_KEYS[id]!) : id }))
 );
 
 const save = (partial: Record<string, unknown>) =>
@@ -178,7 +179,7 @@ async function commit(partial: Record<string, unknown>, resync: () => void) {
   try {
     await save(partial);
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not save the display settings.');
+    toast.error(err?.data?.statusMessage || t('prefs.saveFailed'));
     await refresh();
   } finally {
     saving.value = false;
@@ -202,17 +203,21 @@ function onNavChange(to: string, event: Event) {
   if (el.checked) current.add(to);
   else current.delete(to);
   // Keep the canonical order of the options so the stored array is stable.
-  const next = navOptions.map((o) => o.to).filter((t) => current.has(t));
+  const next = navOptions.value.map((o) => o.to).filter((t) => current.has(t));
   commit({ hiddenNavLinks: next }, () => { el.checked = shown.value.hiddenNavLinks.includes(to); });
 }
 
-const SECTION_LABELS = HOME_SECTION_LABELS;
-const RANKING_OPTIONS = [
-  { value: 'localViewers', label: 'Local viewers' },
-  { value: 'youtubeViews', label: 'YouTube views' },
-  { value: 'trending7d', label: 'Trending (7 days)' },
-  { value: 'watchTime', label: 'Watch time' },
-];
+// The row names as the home shows them, in the reader's language.
+const sectionLabel = (id: HomeSectionId): string => {
+  const key = `home.sections.${id}`;
+  return te(key) ? t(key) : HOME_SECTION_LABELS[id];
+};
+const RANKING_OPTIONS = computed(() => [
+  { value: 'localViewers', label: t('prefs.rankLocal') },
+  { value: 'youtubeViews', label: t('prefs.rankYoutube') },
+  { value: 'trending7d', label: t('prefs.rankTrending') },
+  { value: 'watchTime', label: t('prefs.rankWatchTime') },
+]);
 
 // Visible sections in their configured order, then the hidden ones.
 const sectionRows = computed(() => {

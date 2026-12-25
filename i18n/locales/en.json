@@ -55,7 +55,6 @@
     "clearRecent": "Clear recent searches",
     "suggestions": "Suggestions",
     "recentSearches": "Recent searches",
-    "accountMenuFor": "Account menu for {name}",
     "account": "Account",
     "settings": "Settings",
     "logOut": "Log out",
@@ -64,7 +63,8 @@
     "morePaused": "{count} more waiting on paused sources",
     "roleAdmin": "admin",
     "roleUser": "user",
-    "stats": "My stats"
+    "stats": "My stats",
+    "logo": "YouKeep, home"
   },
   "nav": {
     "main": "Main",
@@ -292,7 +292,8 @@
       "public": "Public",
       "unlisted": "Unlisted",
       "playlist": "Playlist"
-    }
+    },
+    "searchEverywhere": "Search all of YouKeep"
   },
   "subscriptions": {
     "title": "Subscriptions",
@@ -413,29 +414,25 @@
       "failed": "Failed"
     },
     "reasonBecauseWatch": "Because you watch {name}",
-    "reasonPopular": "Popular in the library"
+    "reasonPopular": "Popular in the library",
+    "editVisibility": "Edit visibility"
   },
   "search": {
     "title": "Search",
     "resultsFor": "Results for \"{query}\"",
     "videos": "Videos",
     "loadVideosFailed": "Failed to load videos.",
-    "noVideos": "No videos",
-    "noLongDesc": "No long videos match this search; matching Shorts are below.",
-    "noVideosDesc": "No videos match this search.",
     "seeMoreVideos": "See more videos",
     "spoken": "Said in the videos",
     "shorts": "Shorts",
     "music": "Music",
     "loadMusicFailed": "Failed to load music.",
-    "noTracks": "No tracks",
-    "noTracksDesc": "No tracks match this search.",
     "seeMoreMusic": "See more music",
     "podcasts": "Podcasts",
     "loadPodcastsFailed": "Failed to load podcasts.",
-    "noEpisodes": "No episodes",
-    "noEpisodesDesc": "No episodes match this search.",
-    "seeMorePodcasts": "See more podcasts"
+    "seeMorePodcasts": "See more podcasts",
+    "nothingTitle": "Nothing found",
+    "nothingDesc": "No video, song or episode matches \"{query}\". Try other or fewer words."
   },
   "report": {
     "title": "Report video",
@@ -1096,5 +1093,55 @@
     "step3": "Scan the QR code shown on the TV, then confirm.",
     "codeShown": "Code shown on the TV",
     "openApp": "Open in the YouKeep app"
+  },
+  "prefs": {
+    "density": "Grid density",
+    "useServerDefault": "Use the server default",
+    "resetDefault": "Reset to default",
+    "densityCompact": "Compact (more columns)",
+    "densityNormal": "Normal",
+    "densitySpacious": "Spacious (fewer columns)",
+    "navHide": "Navigation links to hide",
+    "navHint": "Home and the libraries can't be hidden. A hidden page can still be opened from its address.",
+    "landing": "Space shown at start",
+    "landingAuto": "Automatic (first space that is on)",
+    "homeSections": "Home sections",
+    "moduleOff": "(module off)",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "sectionsHint": "Only Popular, Browse by category, Shorts and the music and podcast rows appear for visitors who are not signed in. Music and podcast rows only appear while their module is on. A row with nothing to show is left out.",
+    "hero": "Featured block",
+    "heroToggle": "Show the large block at the top of Home",
+    "autoplay": "Autoplay",
+    "autoplayToggle": "Play the first suggested video when one ends",
+    "autoplayHint": "Outside a playlist, the next video is the first suggestion in the sidebar. Inside a playlist, playback always follows the playlist order.",
+    "volume": "Volume",
+    "volumeToggle": "Play everything at about the same volume",
+    "volumeHint": "Loud videos, songs and episodes are lowered; quiet ones stay as they are. New downloads are measured at once, an existing library over the next nights. No effect on iPhone and iPad, where a page cannot set the volume.",
+    "ranking": "How \"Popular\" is ranked",
+    "rankLocal": "Local viewers",
+    "rankYoutube": "YouTube views",
+    "rankTrending": "Trending (7 days)",
+    "rankWatchTime": "Watch time",
+    "rowSize": "Items per row",
+    "subChannels": "Followed channels shown",
+    "saveFailed": "Could not save the display settings."
+  },
+  "settingsPage": {
+    "title": "Settings",
+    "closedTitle": "Administration is only open from the local network.",
+    "closedText": "Open this page from home or through your VPN. The rest of YouKeep works normally from here.",
+    "sections": "Settings sections",
+    "overview": "Overview",
+    "library": "Library",
+    "downloads": "Downloads",
+    "users": "Users",
+    "system": "System"
+  },
+  "channelStats": {
+    "archivedVideos": "Archived videos",
+    "archivedDuration": "Archived duration",
+    "totalViews": "Total views",
+    "diskSpace": "Disk space"
   }
 }

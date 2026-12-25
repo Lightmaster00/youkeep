@@ -112,7 +112,8 @@ describe('album page in French', () => {
     expect(t).toContain('2015 · 2 titres');
     expect(t).toContain('Lire');
     expect(t).toContain('Lecture aléatoire');
-    expect(w.find('.mtl-row').attributes('aria-label')).toBe('Lire Song 1');
+    expect(w.find('.mtl-row button.mtl-text .sr-only').text()).toBe('Lire');
+    expect(w.find('.mtl-row button.mtl-text .mtl-title').text()).toBe('Song 1');
     // The title and the artist are data.
     expect(w.find('h1').text()).toBe('Record');
     expect(w.find('[data-testid="album-artist-link"]').text()).toBe('Band');

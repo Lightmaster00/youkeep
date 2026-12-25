@@ -55,7 +55,6 @@
     "clearRecent": "最近の検索を消去",
     "suggestions": "候補",
     "recentSearches": "最近の検索",
-    "accountMenuFor": "{name}のアカウントメニュー",
     "account": "アカウント",
     "settings": "設定",
     "logOut": "ログアウト",
@@ -64,7 +63,8 @@
     "morePaused": "ほか{count}件が一時停止中のソースで待機中",
     "roleAdmin": "管理者",
     "roleUser": "ユーザー",
-    "stats": "統計"
+    "stats": "統計",
+    "logo": "YouKeep、ホーム"
   },
   "nav": {
     "main": "メイン",
@@ -292,7 +292,8 @@
       "public": "公開",
       "unlisted": "限定公開",
       "playlist": "プレイリスト"
-    }
+    },
+    "searchEverywhere": "YouKeep 全体を検索"
   },
   "subscriptions": {
     "title": "登録チャンネル",
@@ -413,29 +414,25 @@
       "failed": "失敗"
     },
     "reasonBecauseWatch": "「{name}」を視聴しているため",
-    "reasonPopular": "ライブラリで人気"
+    "reasonPopular": "ライブラリで人気",
+    "editVisibility": "公開範囲を編集"
   },
   "search": {
     "title": "検索",
     "resultsFor": "「{query}」の検索結果",
     "videos": "動画",
     "loadVideosFailed": "動画を読み込めませんでした。",
-    "noVideos": "動画なし",
-    "noLongDesc": "この検索に一致する長尺動画はありません。一致するShortsは下に表示されます。",
-    "noVideosDesc": "この検索に一致する動画はありません。",
     "seeMoreVideos": "動画をもっと見る",
     "spoken": "動画内の発言",
     "shorts": "Shorts",
     "music": "音楽",
     "loadMusicFailed": "音楽を読み込めませんでした。",
-    "noTracks": "曲なし",
-    "noTracksDesc": "この検索に一致する曲はありません。",
     "seeMoreMusic": "音楽をもっと見る",
     "podcasts": "ポッドキャスト",
     "loadPodcastsFailed": "ポッドキャストを読み込めませんでした。",
-    "noEpisodes": "エピソードなし",
-    "noEpisodesDesc": "この検索に一致するエピソードはありません。",
-    "seeMorePodcasts": "ポッドキャストをもっと見る"
+    "seeMorePodcasts": "ポッドキャストをもっと見る",
+    "nothingTitle": "見つかりませんでした",
+    "nothingDesc": "「{query}」に一致する動画・曲・エピソードはありません。別の言葉や少ない言葉で試してください。"
   },
   "report": {
     "title": "動画を報告",
@@ -1096,5 +1093,55 @@
     "step3": "テレビに表示された QR コードを読み取り、確認します。",
     "codeShown": "テレビに表示されたコード",
     "openApp": "YouKeep アプリで開く"
+  },
+  "prefs": {
+    "density": "グリッドの密度",
+    "useServerDefault": "サーバーの既定値を使う",
+    "resetDefault": "既定値に戻す",
+    "densityCompact": "コンパクト（列が多い）",
+    "densityNormal": "標準",
+    "densitySpacious": "ゆったり（列が少ない）",
+    "navHide": "非表示にするメニュー",
+    "navHint": "ホームとライブラリは非表示にできません。非表示のページもアドレスから開けます。",
+    "landing": "起動時に表示するスペース",
+    "landingAuto": "自動（最初に有効なスペース）",
+    "homeSections": "ホームのセクション",
+    "moduleOff": "（モジュール無効）",
+    "moveUp": "{name}を上へ",
+    "moveDown": "{name}を下へ",
+    "sectionsHint": "ログインしていない訪問者には人気、カテゴリ別、ショート、音楽とポッドキャストの行のみ表示されます。音楽とポッドキャストの行はモジュールが有効な場合のみ表示されます。空の行は表示されません。",
+    "hero": "注目ブロック",
+    "heroToggle": "ホームの上部に大きなブロックを表示",
+    "autoplay": "自動再生",
+    "autoplayToggle": "終了後に最初のおすすめ動画を再生",
+    "autoplayHint": "プレイリスト外では、サイドバーの最初のおすすめが次に再生されます。プレイリスト内では常にその順番に従います。",
+    "volume": "音量",
+    "volumeToggle": "すべてをほぼ同じ音量で再生",
+    "volumeHint": "大きすぎる動画・曲・エピソードは音量が下げられ、静かなものはそのままです。新しいダウンロードはすぐに、既存のライブラリは数晩かけて測定されます。ページが音量を設定できない iPhone と iPad では効果がありません。",
+    "ranking": "「人気」の並び順",
+    "rankLocal": "ローカルの視聴者",
+    "rankYoutube": "YouTube の再生回数",
+    "rankTrending": "急上昇（7日間）",
+    "rankWatchTime": "視聴時間",
+    "rowSize": "1行のアイテム数",
+    "subChannels": "表示する登録チャンネル数",
+    "saveFailed": "表示設定を保存できませんでした。"
+  },
+  "settingsPage": {
+    "title": "設定",
+    "closedTitle": "管理画面はローカルネットワークからのみ開けます。",
+    "closedText": "自宅または VPN 経由でこのページを開いてください。YouKeep のその他の機能はここから普通に使えます。",
+    "sections": "設定のセクション",
+    "overview": "概要",
+    "library": "ライブラリ",
+    "downloads": "ダウンロード",
+    "users": "ユーザー",
+    "system": "システム"
+  },
+  "channelStats": {
+    "archivedVideos": "アーカイブ済みの動画",
+    "archivedDuration": "アーカイブの長さ",
+    "totalViews": "総再生回数",
+    "diskSpace": "ディスク容量"
   }
 }

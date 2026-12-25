@@ -380,7 +380,14 @@ const toast = useToast();
 const sleepTimer = useSleepTimer();
 const { isLoggedIn, isAdmin } = useAuth();
 
-const videoId = computed(() => String(route.params.id));
+// While the page is being left the route has no id any more: keep the last one
+// so nothing asks the server for /api/videos/undefined on the way out.
+let lastVideoId = String(route.params.id ?? '');
+const videoId = computed(() => {
+  const id = route.params.id;
+  if (id) lastVideoId = String(id);
+  return lastVideoId;
+});
 const token = computed(() => route.query.token ? String(route.query.token) : '');
 
 const descriptionExpanded = ref(false);
@@ -832,6 +839,7 @@ function toggleMiniPlayerPlayback() {
   transform: translateY(-5px);
 }
 .watch-container {
+  width: 100%;
   max-width: 1400px;
   margin: 0 auto;
 }

@@ -160,15 +160,14 @@ describe('channels directory in French', () => {
 });
 
 describe('search page in French', () => {
-  it('words the section titles and empty states in French', async () => {
+  it('words the title and the empty state in French', async () => {
     useState<any>('auth_user').value = { id: 'u1', username: 'alice', role: 'user' };
     vi.stubGlobal('$fetch', vi.fn(async () => ({ videos: [], tracks: [], episodes: [] })));
     const w = await mountSuspended(SearchPage, { route: { path: '/search', query: { q: 'jazz' } } });
     await flushPromises();
     expect(w.find('h1').text()).toBe('Résultats pour « jazz »');
-    expect(w.find('[data-testid="search-videos"]').text()).toContain('Aucune vidéo');
-    expect(w.text()).toContain('Aucun titre');
-    expect(w.text()).toContain('Aucun épisode');
+    expect(w.find('[data-testid="search-nothing"]').text()).toContain('Aucun résultat');
+    expect(w.find('[data-testid="search-nothing"]').text()).toContain('« jazz »');
     w.unmount();
   });
 });

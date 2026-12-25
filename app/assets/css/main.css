@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+/* Fonts ship with the app (no call to Google, and the CSP allows only 'self'). */
 
 :root {
   /* Color Tokens */
@@ -62,8 +62,8 @@
   --duration-slow: 350ms;
 
   /* Fonts */
-  --font-title: 'Outfit', 'Inter', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --font-title: 'Outfit Variable', 'Inter Variable', system-ui, sans-serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
 }
 
 /* Display density (see DisplayPrefs). Pages fold these into their own grid and
@@ -994,4 +994,23 @@ textarea.form-input {
 }
 @media (max-width: 640px) {
   .video-shorts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+
+/* The main area is a flex column: a page centred with auto margins would
+   shrink to its content. Pages take the full width, up to their own max. */
+.content-area > * {
+  width: 100%;
+}
+
+/* Read by screen readers, not shown. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

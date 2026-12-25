@@ -55,7 +55,6 @@
     "clearRecent": "Letzte Suchen löschen",
     "suggestions": "Vorschläge",
     "recentSearches": "Letzte Suchen",
-    "accountMenuFor": "Kontomenü von {name}",
     "account": "Konto",
     "settings": "Einstellungen",
     "logOut": "Abmelden",
@@ -64,7 +63,8 @@
     "morePaused": "{count} weitere warten auf pausierte Quellen",
     "roleAdmin": "Admin",
     "roleUser": "Nutzer",
-    "stats": "Meine Statistik"
+    "stats": "Meine Statistik",
+    "logo": "YouKeep, Startseite"
   },
   "nav": {
     "main": "Hauptmenü",
@@ -292,7 +292,8 @@
       "public": "Öffentlich",
       "unlisted": "Nicht gelistet",
       "playlist": "Playlist"
-    }
+    },
+    "searchEverywhere": "In ganz YouKeep suchen"
   },
   "subscriptions": {
     "title": "Abos",
@@ -413,29 +414,25 @@
       "failed": "Fehlgeschlagen"
     },
     "reasonBecauseWatch": "Weil du {name} schaust",
-    "reasonPopular": "Beliebt in der Mediathek"
+    "reasonPopular": "Beliebt in der Mediathek",
+    "editVisibility": "Sichtbarkeit ändern"
   },
   "search": {
     "title": "Suche",
     "resultsFor": "Ergebnisse für „{query}“",
     "videos": "Videos",
     "loadVideosFailed": "Videos konnten nicht geladen werden.",
-    "noVideos": "Keine Videos",
-    "noLongDesc": "Keine langen Videos passen zu dieser Suche; passende Shorts siehst du unten.",
-    "noVideosDesc": "Keine Videos passen zu dieser Suche.",
     "seeMoreVideos": "Mehr Videos anzeigen",
     "spoken": "In den Videos gesagt",
     "shorts": "Shorts",
     "music": "Musik",
     "loadMusicFailed": "Musik konnte nicht geladen werden.",
-    "noTracks": "Keine Titel",
-    "noTracksDesc": "Keine Titel passen zu dieser Suche.",
     "seeMoreMusic": "Mehr Musik anzeigen",
     "podcasts": "Podcasts",
     "loadPodcastsFailed": "Podcasts konnten nicht geladen werden.",
-    "noEpisodes": "Keine Folgen",
-    "noEpisodesDesc": "Keine Folgen passen zu dieser Suche.",
-    "seeMorePodcasts": "Mehr Podcasts anzeigen"
+    "seeMorePodcasts": "Mehr Podcasts anzeigen",
+    "nothingTitle": "Nichts gefunden",
+    "nothingDesc": "Kein Video, Titel oder Folge passt zu „{query}“. Versuchen Sie andere oder weniger Wörter."
   },
   "report": {
     "title": "Video melden",
@@ -1096,5 +1093,55 @@
     "step3": "Scanne den QR-Code auf dem Fernseher und bestätige.",
     "codeShown": "Code auf dem Fernseher",
     "openApp": "In der YouKeep-App öffnen"
+  },
+  "prefs": {
+    "density": "Rasterdichte",
+    "useServerDefault": "Standard des Servers verwenden",
+    "resetDefault": "Auf Standard zurücksetzen",
+    "densityCompact": "Kompakt (mehr Spalten)",
+    "densityNormal": "Normal",
+    "densitySpacious": "Großzügig (weniger Spalten)",
+    "navHide": "Auszublendende Navigationslinks",
+    "navHint": "Startseite und Mediatheken lassen sich nicht ausblenden. Eine ausgeblendete Seite bleibt über ihre Adresse erreichbar.",
+    "landing": "Bereich beim Start",
+    "landingAuto": "Automatisch (erster aktiver Bereich)",
+    "homeSections": "Bereiche der Startseite",
+    "moduleOff": "(Modul aus)",
+    "moveUp": "{name} nach oben",
+    "moveDown": "{name} nach unten",
+    "sectionsHint": "Nicht angemeldete Besucher sehen nur Beliebt, Nach Kategorie, Shorts sowie Musik- und Podcast-Reihen. Musik- und Podcast-Reihen erscheinen nur bei aktivem Modul. Leere Reihen werden ausgelassen.",
+    "hero": "Hervorgehobener Block",
+    "heroToggle": "Großen Block oben auf der Startseite zeigen",
+    "autoplay": "Automatische Wiedergabe",
+    "autoplayToggle": "Nach dem Ende das erste vorgeschlagene Video abspielen",
+    "autoplayHint": "Außerhalb einer Playlist ist das nächste Video der erste Vorschlag in der Seitenleiste. In einer Playlist gilt immer deren Reihenfolge.",
+    "volume": "Lautstärke",
+    "volumeToggle": "Alles etwa gleich laut abspielen",
+    "volumeHint": "Laute Videos, Titel und Folgen werden leiser gestellt, leise bleiben unverändert. Neue Downloads werden sofort gemessen, eine bestehende Mediathek in den folgenden Nächten. Keine Wirkung auf iPhone und iPad, wo eine Seite die Lautstärke nicht setzen kann.",
+    "ranking": "Sortierung von „Beliebt“",
+    "rankLocal": "Lokale Zuschauer",
+    "rankYoutube": "YouTube-Aufrufe",
+    "rankTrending": "Im Trend (7 Tage)",
+    "rankWatchTime": "Wiedergabezeit",
+    "rowSize": "Elemente pro Reihe",
+    "subChannels": "Angezeigte abonnierte Kanäle",
+    "saveFailed": "Anzeigeeinstellungen konnten nicht gespeichert werden."
+  },
+  "settingsPage": {
+    "title": "Einstellungen",
+    "closedTitle": "Die Verwaltung ist nur aus dem lokalen Netz erreichbar.",
+    "closedText": "Öffnen Sie diese Seite von zu Hause oder über Ihr VPN. Der Rest von YouKeep funktioniert von hier aus normal.",
+    "sections": "Einstellungsbereiche",
+    "overview": "Übersicht",
+    "library": "Mediathek",
+    "downloads": "Downloads",
+    "users": "Benutzer",
+    "system": "System"
+  },
+  "channelStats": {
+    "archivedVideos": "Archivierte Videos",
+    "archivedDuration": "Archivierte Dauer",
+    "totalViews": "Aufrufe insgesamt",
+    "diskSpace": "Speicherplatz"
   }
 }

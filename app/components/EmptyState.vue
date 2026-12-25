@@ -38,6 +38,11 @@
           <circle cx="18" cy="16" r="3"></circle>
         </svg>
 
+        <svg v-else-if="icon === 'search'" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="main-icon">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+
         <!-- Videos / Default Play icon -->
         <svg v-else xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="main-icon">
           <polygon points="23 7 16 12 23 17 23 7"></polygon>
@@ -68,7 +73,7 @@
 defineProps<{
   title: string;
   description: string;
-  icon?: 'book' | 'channels' | 'shorts' | 'folder' | 'video' | 'music';
+  icon?: 'book' | 'channels' | 'shorts' | 'folder' | 'video' | 'music' | 'search';
   actionText?: string;
   actionRoute?: string;
 }>();

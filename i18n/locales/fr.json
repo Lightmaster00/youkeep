@@ -55,7 +55,6 @@
     "clearRecent": "Effacer les recherches récentes",
     "suggestions": "Suggestions",
     "recentSearches": "Recherches récentes",
-    "accountMenuFor": "Menu du compte de {name}",
     "account": "Compte",
     "settings": "Paramètres",
     "logOut": "Se déconnecter",
@@ -64,7 +63,8 @@
     "morePaused": "{count} de plus en attente de sources en pause",
     "roleAdmin": "admin",
     "roleUser": "utilisateur",
-    "stats": "Mes statistiques"
+    "stats": "Mes statistiques",
+    "logo": "YouKeep, accueil"
   },
   "nav": {
     "main": "Principal",
@@ -292,7 +292,8 @@
       "public": "Publique",
       "unlisted": "Non répertoriée",
       "playlist": "Playlist"
-    }
+    },
+    "searchEverywhere": "Chercher dans tout YouKeep"
   },
   "subscriptions": {
     "title": "Abonnements",
@@ -413,29 +414,25 @@
       "failed": "Échec"
     },
     "reasonBecauseWatch": "Parce que vous regardez {name}",
-    "reasonPopular": "Populaire dans la bibliothèque"
+    "reasonPopular": "Populaire dans la bibliothèque",
+    "editVisibility": "Modifier la visibilité"
   },
   "search": {
     "title": "Recherche",
     "resultsFor": "Résultats pour « {query} »",
     "videos": "Vidéos",
     "loadVideosFailed": "Impossible de charger les vidéos.",
-    "noVideos": "Aucune vidéo",
-    "noLongDesc": "Aucune vidéo longue ne correspond à cette recherche ; les Shorts correspondants sont ci-dessous.",
-    "noVideosDesc": "Aucune vidéo ne correspond à cette recherche.",
     "seeMoreVideos": "Voir plus de vidéos",
     "spoken": "Dit dans les vidéos",
     "shorts": "Shorts",
     "music": "Musique",
     "loadMusicFailed": "Impossible de charger la musique.",
-    "noTracks": "Aucun titre",
-    "noTracksDesc": "Aucun titre ne correspond à cette recherche.",
     "seeMoreMusic": "Voir plus de musique",
     "podcasts": "Podcasts",
     "loadPodcastsFailed": "Impossible de charger les podcasts.",
-    "noEpisodes": "Aucun épisode",
-    "noEpisodesDesc": "Aucun épisode ne correspond à cette recherche.",
-    "seeMorePodcasts": "Voir plus de podcasts"
+    "seeMorePodcasts": "Voir plus de podcasts",
+    "nothingTitle": "Aucun résultat",
+    "nothingDesc": "Aucune vidéo, aucun morceau ni épisode ne correspond à « {query} ». Essayez d'autres mots, ou moins de mots."
   },
   "report": {
     "title": "Signaler la vidéo",
@@ -1096,5 +1093,55 @@
     "step3": "Scannez le QR code affiché sur la TV, puis confirmez.",
     "codeShown": "Code affiché sur la TV",
     "openApp": "Ouvrir dans l'appli YouKeep"
+  },
+  "prefs": {
+    "density": "Densité de la grille",
+    "useServerDefault": "Utiliser le réglage du serveur",
+    "resetDefault": "Rétablir la valeur par défaut",
+    "densityCompact": "Compacte (plus de colonnes)",
+    "densityNormal": "Normale",
+    "densitySpacious": "Aérée (moins de colonnes)",
+    "navHide": "Liens de navigation à masquer",
+    "navHint": "L'accueil et les bibliothèques ne peuvent pas être masqués. Une page masquée reste accessible par son adresse.",
+    "landing": "Espace affiché au démarrage",
+    "landingAuto": "Automatique (premier espace activé)",
+    "homeSections": "Sections de l'accueil",
+    "moduleOff": "(module désactivé)",
+    "moveUp": "Monter {name}",
+    "moveDown": "Descendre {name}",
+    "sectionsHint": "Seuls Populaires, Parcourir par catégorie, Shorts et les rangées musique et podcasts s'affichent pour les visiteurs non connectés. Les rangées musique et podcasts n'apparaissent que si leur module est activé. Une rangée vide n'est pas affichée.",
+    "hero": "Bloc à la une",
+    "heroToggle": "Afficher le grand bloc en haut de l'accueil",
+    "autoplay": "Lecture automatique",
+    "autoplayToggle": "Lancer la première vidéo suggérée à la fin d'une vidéo",
+    "autoplayHint": "Hors playlist, la vidéo suivante est la première suggestion de la colonne. Dans une playlist, la lecture suit toujours l'ordre de la playlist.",
+    "volume": "Volume",
+    "volumeToggle": "Tout lire à peu près au même volume",
+    "volumeHint": "Les vidéos, morceaux et épisodes trop forts sont baissés ; les plus calmes restent tels quels. Les nouveaux téléchargements sont mesurés tout de suite, une bibliothèque existante au fil des nuits suivantes. Sans effet sur iPhone et iPad, où une page ne peut pas régler le volume.",
+    "ranking": "Classement de « Populaires »",
+    "rankLocal": "Spectateurs locaux",
+    "rankYoutube": "Vues YouTube",
+    "rankTrending": "Tendances (7 jours)",
+    "rankWatchTime": "Durée de visionnage",
+    "rowSize": "Éléments par rangée",
+    "subChannels": "Chaînes suivies affichées",
+    "saveFailed": "Impossible d'enregistrer les préférences d'affichage."
+  },
+  "settingsPage": {
+    "title": "Paramètres",
+    "closedTitle": "L'administration n'est accessible que depuis le réseau local.",
+    "closedText": "Ouvrez cette page depuis chez vous ou via votre VPN. Le reste de YouKeep fonctionne normalement d'ici.",
+    "sections": "Rubriques des paramètres",
+    "overview": "Vue d'ensemble",
+    "library": "Bibliothèque",
+    "downloads": "Téléchargements",
+    "users": "Utilisateurs",
+    "system": "Système"
+  },
+  "channelStats": {
+    "archivedVideos": "Vidéos archivées",
+    "archivedDuration": "Durée archivée",
+    "totalViews": "Vues cumulées",
+    "diskSpace": "Espace disque"
   }
 }

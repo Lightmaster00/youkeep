@@ -64,6 +64,7 @@
       </div>
       <p v-else-if="allVideos.length === 0" class="search-empty" data-testid="home-search-empty">
         {{ searchShorts.length > 0 ? t('home.noLongMatch', { query: searchQuery }) : t('home.noMatch', { query: searchQuery }) }}
+        <NuxtLink :to="{ path: '/search', query: { q: searchQuery } }" class="search-everywhere" data-testid="home-search-everywhere">{{ t('home.searchEverywhere') }}</NuxtLink>
       </p>
       <div v-else class="video-grid stagger-in" data-testid="home-search-results">
         <VideoCard v-for="video in allVideos" :key="video.id" :video="video" :search-query="searchQuery" @hidden="onVideoHidden" />
@@ -741,4 +742,11 @@ const formatUploadDate = (dateStr: string | null): string => {
   font-weight: 500;
 }
 
+
+.search-everywhere {
+  display: inline-block;
+  margin-left: 8px;
+  color: var(--accent-primary);
+  font-weight: 500;
+}
 </style>
