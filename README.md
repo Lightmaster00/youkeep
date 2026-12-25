@@ -1,10 +1,110 @@
-# YouKeep - Self-Hosted YouTube Downloader & Archiver
+<p align="center">
+  <img src="public/icon.svg" width="88" alt="" />
+</p>
 
-YouKeep is a sleek, self-hosted YouTube downloader and archiver built with Nuxt 4, Vue 3, SQLite, and `yt-dlp`. It allows you to subscribe to channels, download videos, playlists, shorts, and lives, and watch them locally in a high-fidelity YouTube-like web interface.
+<h1 align="center">YouKeep</h1>
 
----
+<p align="center">
+  <b>Your own YouTube, music and podcast library, on your server.</b><br />
+  Follow channels, artists and shows; YouKeep downloads them with yt-dlp and plays them back in a clean web app.<br />
+  One container, SQLite, no Elasticsearch.
+</p>
 
-## Key Features
+<p align="center">
+  <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-8b5cf6" /></a>
+  <a href="https://github.com/Lightmaster00/youkeep/actions/workflows/docker.yml"><img alt="Tests and image" src="https://github.com/Lightmaster00/youkeep/actions/workflows/docker.yml/badge.svg" /></a>
+  <img alt="Docker image: amd64 and arm64" src="https://img.shields.io/badge/docker-amd64%20%7C%20arm64-0ea5e9" />
+</p>
+
+![Home](docs/screenshots/home.webp)
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/watch.webp" alt="Watching a video" /></td>
+    <td><img src="docs/screenshots/music-lyrics.webp" alt="An album, with the lyrics following the song" /></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/podcasts.webp" alt="Podcasts, with where you stopped" /></td>
+    <td><img src="docs/screenshots/search.webp" alt="Search finds words said in the videos" /></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/screenshots/phone.webp" width="520" alt="On a phone" /></p>
+
+<sub>Every channel, video, song and show in these screenshots is invented.</sub>
+
+## Why another one?
+
+There are good tools already. [Pinchflat](https://github.com/kieraneglin/pinchflat) downloads for Plex, Jellyfin or Kodi and has no player of its own. [Tube Archivist](https://github.com/tubearchivist/tubearchivist) is a full video archive with its own player, built on Elasticsearch and Redis (three containers, a few GB of RAM).
+
+YouKeep is for people who want to **watch and listen in YouKeep itself**, with a small footprint:
+
+- **Videos, music and podcasts in one place.** Channels and Shorts, artists and albums (with lyrics and radio), podcast feeds (with where you stopped). One search covers all three, words said in the videos included.
+- **A household, not just one admin.** Accounts with their own history, likes and playlists; **child accounts** limited to the channels you pick, with minutes per day and allowed hours.
+- **One container.** Node and SQLite; images for `amd64` and `arm64` (Raspberry Pi 4/5, ARM NAS). Ready-made template for Unraid.
+- **Careful by default.** Sign-in required, two-factor login, administration that can stay on your local network, no tracking and no outside fonts or scripts. See [docs/SECURITY.md](docs/SECURITY.md).
+
+The server is free and open source (AGPL-3.0). A paid mobile app (Android, Android TV, iPhone) is planned; the web app does everything without it.
+
+## Quick start
+
+```yaml
+# docker-compose.yml
+services:
+  youkeep:
+    image: ghcr.io/lightmaster00/youkeep:latest
+    container_name: youkeep
+    restart: unless-stopped
+    init: true
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data                     # database and settings
+      - ./downloads/videos:/downloads/videos
+      - ./downloads/music:/downloads/music
+      - ./downloads/podcasts:/downloads/podcasts
+    environment:
+      - PUID=1000      # owner of the files YouKeep writes
+      - PGID=1000
+      - TZ=Europe/Paris
+```
+
+```bash
+docker compose up -d
+```
+
+Open `http://<your-server>:3000` and create the administrator account. Then add a channel, an artist or a podcast feed in **Settings → Library**. The repository's [`docker-compose.yml`](docker-compose.yml) has every option, commented.
+
+## Features
+
+**Videos**
+- Follow channels and playlists; new videos, Shorts and lives are downloaded on a schedule, in the quality you pick per channel (up to 2160p, or audio only).
+- A player with chapters, subtitles, speed, theater mode, a sleep timer and resume where you stopped. Shorts in their own vertical viewer.
+- Search in titles, descriptions and **what is said** (subtitles), opening the video at that moment.
+- Per-channel retention (keep the last N videos, or those under X days), with playlists and videos in progress always kept.
+- Optional [DeArrow](https://dearrow.ajay.app/) titles and thumbnails in place of clickbait ones.
+
+**Music**
+- Artists and albums from YouTube Music, with covers matched automatically; liked songs, playlists, smart playlists, radio from any song.
+- Lyrics that follow the song (optional, from [LRCLIB](https://lrclib.net)).
+
+**Podcasts**
+- Any RSS feed, or an OPML import; episodes downloaded as they come out, progress kept per user.
+
+**Everyone at home**
+- Several accounts, each with its own history, likes, playlists and display preferences, in 9 languages.
+- Child accounts limited to chosen channels, with daily minutes and allowed hours.
+- Lock-screen and headphone controls, even volume across loud and quiet files.
+
+**For the admin**
+- Import a Google Takeout `subscriptions.csv` or an OPML file.
+- Nightly database backups with one-click restore; an archive check that finds missing or damaged files.
+- Notifications through ntfy, Discord or a signed webhook.
+- Cookies, proxy, speed limit and pauses for yt-dlp when YouTube gets picky.
+- API tokens (read-only or full, with expiry) for scripts.
+
+<details>
+<summary>Every feature, in detail</summary>
 
 - **Automated Ingestion & Download**: Fetches metadata and automatically queues downloads for channels, playlists, shorts, or lives.
 - **Dedicated Shorts Interface**: Scrollable reels viewer styled as a smartphone frame.
@@ -27,20 +127,7 @@ YouKeep is a sleek, self-hosted YouTube downloader and archiver built with Nuxt 
 - **Per-Channel Download Quality**: Each channel picks a maximum resolution (up to 2160p) or audio-only; a global default covers the rest. The choice applies to future downloads only.
 - **Subscription Import**: Drop a Google Takeout `subscriptions.csv` (YouTube channels) or an OPML export (podcasts): preview what it holds, pick what to follow, and import in the background with progress tracking and one-click retry of the failures.
 
-## Docker Deployment (Recommended)
-
-YouKeep is fully dockerized. You do **not** need to install Node.js, `npm`, or compile anything locally on your host machine. Simply running Docker Compose builds and starts the application out-of-the-box.
-
-### Setup and Start
-
-1. Run the container:
-   ```bash
-   docker-compose up -d --build
-   ```
-
-2. Open your browser and navigate to `http://localhost:3000` to configure your administrator account.
-
----
+</details>
 
 ## Directory & Volume Mapping
 
