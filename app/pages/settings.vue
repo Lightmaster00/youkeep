@@ -1,10 +1,10 @@
 <template>
   <div class="settings-container">
-    <h1 class="page-title text-gradient">Settings</h1>
+    <h1 class="page-title text-gradient">{{ t('settingsPage.title') }}</h1>
 
     <div v-if="adminClosed" class="glass-panel settings-closed" role="status" data-testid="settings-closed">
-      <strong>Administration is only open from the local network.</strong>
-      <p>Open this page from home or through your VPN. The rest of YouKeep works normally from here.</p>
+      <strong>{{ t('settingsPage.closedTitle') }}</strong>
+      <p>{{ t('settingsPage.closedText') }}</p>
     </div>
     <div v-else class="settings-layout">
       <!-- Tabs Sidebar -->
@@ -14,35 +14,35 @@
         class="settings-tabs glass-panel"
         :class="{ 'fade-start': tabsFadeStart, 'fade-end': tabsFadeEnd }"
         role="tablist"
-        aria-label="Settings sections"
+        :aria-label="t('settingsPage.sections')"
         data-testid="settings-tabs"
         @scroll.passive="updateTabsFade"
       >
         <template v-if="showTabs">
           <button type="button" role="tab" class="tab-btn" :class="{ active: activeTab === 'overview' }" :aria-selected="activeTab === 'overview' ? 'true' : 'false'" data-testid="settings-tab-overview" @click="selectTab('overview')">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-            <span>Overview</span>
+            <span>{{ t('settingsPage.overview') }}</span>
           </button>
 
           <button type="button" role="tab" class="tab-btn" :class="{ active: activeTab === 'library' }" :aria-selected="activeTab === 'library' ? 'true' : 'false'" data-testid="settings-tab-library" @click="selectTab('library')">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-            <span>Library</span>
+            <span>{{ t('settingsPage.library') }}</span>
           </button>
 
           <button type="button" role="tab" class="tab-btn" :class="{ active: activeTab === 'downloads' }" :aria-selected="activeTab === 'downloads' ? 'true' : 'false'" data-testid="settings-tab-downloads" @click="selectTab('downloads')">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            <span>Downloads</span>
+            <span>{{ t('settingsPage.downloads') }}</span>
             <span v-if="downloadingTotal > 0" class="tab-badge" data-testid="downloads-tab-badge">{{ downloadingTotal }}</span>
           </button>
 
           <button type="button" role="tab" class="tab-btn" :class="{ active: activeTab === 'users' }" :aria-selected="activeTab === 'users' ? 'true' : 'false'" data-testid="settings-tab-users" @click="selectTab('users')">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-            <span>Users</span>
+            <span>{{ t('settingsPage.users') }}</span>
           </button>
 
           <button type="button" role="tab" class="tab-btn" :class="{ active: activeTab === 'system' }" :aria-selected="activeTab === 'system' ? 'true' : 'false'" data-testid="settings-tab-system" @click="selectTab('system')">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
-            <span>System</span>
+            <span>{{ t('settingsPage.system') }}</span>
           </button>
         </template>
       </div>
@@ -67,7 +67,8 @@ import { normalizeSettingsTab, type SettingsTab, type LibrarySection } from '~/u
 import LibraryTab from '~/components/settings/LibraryTab.vue';
 import DownloadsTab from '~/components/settings/DownloadsTab.vue';
 
-useHead({ title: 'Settings' });
+const { t } = useI18n();
+useHead({ title: () => t('settingsPage.title') });
 
 const { user: currentUser, isAdmin } = useAuth();
 const { adminClosed } = useModules();

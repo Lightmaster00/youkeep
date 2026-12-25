@@ -5,19 +5,17 @@
       :key="track.id"
       class="mtl-row"
       :class="{ 'now-playing': activeId === track.id, 'is-unplayable': !track.local_file_path }"
-      role="button"
-      tabindex="0"
-      :aria-label="t('music.playTitle', { title: track.title })"
       @click="emit('play', track)"
-      @keydown.enter.self.prevent="emit('play', track)"
-      @keydown.space.self.prevent="emit('play', track)"
     >
       <span class="mtl-index">{{ trackNumbers ? (track.track_number ?? '–') : index + 1 }}</span>
       <img :src="coverOf(track)" class="mtl-cover" alt="" width="40" height="40" loading="lazy" decoding="async" @error="onCoverError" />
-      <span class="mtl-text">
+      <!-- The row is clickable with the mouse; keyboards and screen readers
+           get this one button (the row holds other buttons, so it can't be one). -->
+      <button type="button" class="mtl-text" :data-testid="`play-track-${track.id}`" @click.stop="emit('play', track)">
+        <span class="sr-only">{{ t('music.play') }}</span>
         <span class="mtl-title">{{ track.title }}</span>
         <span class="mtl-artist">{{ track.artist_name }}</span>
-      </span>
+      </button>
       <span class="mtl-album">
         <template v-if="hideAlbum" />
         <NuxtLink
@@ -120,6 +118,19 @@ function formatDuration(seconds: number | null | undefined): string {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mtl-text:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .mtl-title,

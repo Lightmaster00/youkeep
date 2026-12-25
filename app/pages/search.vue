@@ -3,16 +3,18 @@
     <h1 class="search-page-title">{{ t('search.resultsFor', { query }) }}</h1>
 
     <!-- Long videos, then Shorts in their own section: never interleaved. -->
-    <section v-if="isEnabled('video')" class="search-section" data-testid="search-videos">
+    <EmptyState
+      v-if="nothingFound"
+      icon="search"
+      :title="t('search.nothingTitle')"
+      :description="t('search.nothingDesc', { query })"
+      data-testid="search-nothing"
+    />
+
+    <section v-if="isEnabled('video') && (videosPending || videosError || videos.length > 0)" class="search-section" data-testid="search-videos">
       <h2 class="search-section-title">{{ t('search.videos') }}</h2>
       <div v-if="videosPending" class="search-loading">{{ t('common.loadingDots') }}</div>
       <div v-else-if="videosError" class="search-error">{{ t('search.loadVideosFailed') }}</div>
-      <EmptyState
-        v-else-if="videos.length === 0"
-        icon="video"
-        :title="t('search.noVideos')"
-        :description="shorts.length > 0 ? t('search.noLongDesc') : t('search.noVideosDesc')"
-      />
       <template v-else>
         <div class="video-grid stagger-in">
           <VideoCard v-for="video in videos" :key="video.id" :video="video" :search-query="query" />
@@ -35,53 +37,44 @@
       <button v-if="spoken.hasMore && !spokenAll" type="button" class="btn btn-secondary-dark search-show-more" :disabled="spokenLoading" data-testid="spoken-more" @click="showAllSpoken">{{ t('common.showMore') }}</button>
     </section>
 
-    <section v-if="isEnabled('music')" class="search-section">
+    <section v-if="isEnabled('music') && (tracksPending || tracksError || tracks.length > 0)" class="search-section" data-testid="search-music">
       <h2 class="search-section-title">{{ t('search.music') }}</h2>
       <div v-if="tracksPending" class="search-loading">{{ t('common.loadingDots') }}</div>
       <div v-else-if="tracksError" class="search-error">{{ t('search.loadMusicFailed') }}</div>
-      <EmptyState
-        v-else-if="tracks.length === 0"
-        icon="music"
-        :title="t('search.noTracks')"
-        :description="t('search.noTracksDesc')"
-      />
       <template v-else>
         <div class="search-result-rows">
-          <div
+          <button
             v-for="track in tracks"
             :key="track.id"
+            type="button"
             class="search-result-row"
             @click="playTrack(track)"
           >
             <span class="search-result-title" v-html="highlightMatch(track.title, query)"></span>
             <span class="search-result-subtitle">{{ track.artist_name }}</span>
-          </div>
+          </button>
         </div>
         <NuxtLink :to="{ path: '/music', query: { q: query } }" class="search-see-more">{{ t('search.seeMoreMusic') }}</NuxtLink>
       </template>
     </section>
 
-    <section v-if="isEnabled('podcasts')" class="search-section">
+    <section v-if="isEnabled('podcasts') && (episodesPending || episodesError || episodes.length > 0)" class="search-section" data-testid="search-podcasts">
       <h2 class="search-section-title">{{ t('search.podcasts') }}</h2>
       <div v-if="episodesPending" class="search-loading">{{ t('common.loadingDots') }}</div>
       <div v-else-if="episodesError" class="search-error">{{ t('search.loadPodcastsFailed') }}</div>
-      <EmptyState
-        v-else-if="episodes.length === 0"
-        icon="music"
-        :title="t('search.noEpisodes')"
-        :description="t('search.noEpisodesDesc')"
-      />
       <template v-else>
         <div class="search-result-rows">
-          <div
+          <button
             v-for="episode in episodes"
             :key="episode.id"
+            type="button"
             class="search-result-row"
+            :disabled="!episode.local_file_path"
             @click="playEpisode(episode)"
           >
             <span class="search-result-title" v-html="highlightMatch(episode.title, query)"></span>
             <span class="search-result-subtitle">{{ episode.show_title }}</span>
-          </div>
+          </button>
         </div>
         <NuxtLink :to="{ path: '/podcasts', query: { q: query } }" class="search-see-more">{{ t('search.seeMorePodcasts') }}</NuxtLink>
       </template>
@@ -170,6 +163,14 @@ const episodes = computed(() => episodesState.data.value || []);
 const episodesPending = computed(() => episodesState.pending.value);
 const episodesError = computed(() => !!episodesState.error.value);
 
+// Every section is done and none has anything: one message, not one per section.
+const nothingFound = computed(() =>
+  !!query.value
+  && !videosPending.value && !tracksPending.value && !episodesPending.value
+  && !videosError.value && !tracksError.value && !episodesError.value
+  && videos.value.length === 0 && shorts.value.length === 0 && spoken.value.results.length === 0
+  && tracks.value.length === 0 && episodes.value.length === 0);
+
 function playTrack(track: any) {
   playMusicTrack(track, tracks.value);
 }
@@ -247,9 +248,26 @@ function playEpisode(ep: any) {
 }
 
 .search-result-row {
+  display: block;
+  width: 100%;
   padding: 10px 12px;
+  border: none;
   border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
+}
+
+.search-result-row:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.search-result-row:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
 }
 
 .search-result-row:hover {

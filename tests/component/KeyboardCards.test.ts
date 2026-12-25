@@ -39,13 +39,17 @@ describe('keyboard-operable cards', () => {
     expect(w.emitted('play')).toHaveLength(2);
   });
 
-  it('MusicTrackList rows play on Enter and Space', async () => {
+  it('MusicTrackList rows play from a real button (keyboard) and from a click on the row', async () => {
     const tracks = [{ id: 't1', title: 'Song', local_file_path: '/a.mp3' }];
     const w = await mountSuspended(MusicTrackList, { props: { tracks } });
     const row = w.find('li.mtl-row');
-    expect(row.attributes('role')).toBe('button');
-    await row.trigger('keydown', { key: 'Enter' });
-    await row.trigger('keydown', { key: ' ' });
+    // No button role on the row: it holds other buttons (like, add, more).
+    expect(row.attributes('role')).toBeUndefined();
+    const play = w.find('[data-testid="play-track-t1"]');
+    expect(play.element.tagName).toBe('BUTTON');
+    expect(play.text()).toContain('Song');
+    await play.trigger('click');
+    await row.trigger('click');
     expect(w.emitted('play')).toHaveLength(2);
   });
 });

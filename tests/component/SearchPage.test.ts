@@ -36,7 +36,9 @@ describe('/search', () => {
     await flushPromises();
     expect(w.text()).toContain('Private sushi video');
     expect(w.text()).toContain('Sushi song');
-    expect(w.text()).toContain('No episodes');
+    // A section with nothing in it is left out (one message only when nothing at all is found).
+    expect(w.find('[data-testid="search-podcasts"]').exists()).toBe(false);
+    expect(w.find('[data-testid="search-nothing"]').exists()).toBe(false);
     expect(requestFetchMock).toHaveBeenCalledWith('/api/videos', expect.objectContaining({ params: expect.objectContaining({ q: 'sushi' }) }));
     w.unmount();
   });
@@ -113,7 +115,9 @@ describe('/search: what is said in the videos', () => {
       const w = await mountSuspended(SearchPage, { route: { path: '/search', query: { q: 'sushi' } } });
       await flushPromises();
       expect(w.find('[data-testid="search-spoken"]').exists()).toBe(false);
-      expect(w.find('[data-testid="search-videos"]').exists()).toBe(true);
+      // Nothing anywhere: a single "Nothing found" in place of empty sections.
+      expect(w.find('[data-testid="search-videos"]').exists()).toBe(false);
+      expect(w.find('[data-testid="search-nothing"]').exists()).toBe(true);
       w.unmount();
     }
   });

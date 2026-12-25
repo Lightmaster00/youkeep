@@ -869,6 +869,12 @@ defineExpose({ videoEl: videoPlayer });
   opacity: 0;
   transition: opacity 0.25s ease;
   cursor: default;
+  /* The faded band above the buttons lets clicks through to the picture. */
+  pointer-events: none;
+}
+
+.player-controls > * {
+  pointer-events: auto;
 }
 
 .controls-visible .player-controls {

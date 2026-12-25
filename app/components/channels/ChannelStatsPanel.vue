@@ -8,7 +8,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ singleChannelData.stats.completedCount }} / {{ singleChannelData.stats.totalCount }}</span>
-          <span class="stat-label">Archived Videos</span>
+          <span class="stat-label">{{ t('channelStats.archivedVideos') }}</span>
         </div>
       </div>
 
@@ -18,7 +18,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ formatDurationHours(singleChannelData.stats.totalDuration) }}</span>
-          <span class="stat-label">Archived Duration</span>
+          <span class="stat-label">{{ t('channelStats.archivedDuration') }}</span>
         </div>
       </div>
 
@@ -28,7 +28,7 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ formatViewsShort(singleChannelData.stats.totalViews) }}</span>
-          <span class="stat-label">Cumulative Views</span>
+          <span class="stat-label">{{ t('channelStats.totalViews') }}</span>
         </div>
       </div>
 
@@ -38,13 +38,13 @@
         </div>
         <div class="stat-info">
           <span class="stat-value">{{ formatBytes(singleChannelData.stats.totalSize) }}</span>
-          <span class="stat-label">Disk Space</span>
+          <span class="stat-label">{{ t('channelStats.diskSpace') }}</span>
         </div>
       </div>
     </div>
 
     <!-- Target Archiving Status Summary Panel -->
-    <div v-if="singleChannelData?.stats && channel" class="archive-targets-summary glass-panel">
+    <div v-if="isAdmin && singleChannelData?.stats && channel" class="archive-targets-summary glass-panel">
       <h3 class="summary-title">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-primary);"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
         Channel Archiving Status Summary
@@ -135,6 +135,8 @@
 import { useChannelDetail } from '~/composables/useChannelDetail';
 import { formatArchiveDuration } from '~/utils/archiveDuration';
 
+const { t } = useI18n();
+const { isAdmin } = useAuth();
 const { channel, singleChannelData } = await useChannelDetail();
 
 const formatDurationHours = (seconds: number | null): string => formatArchiveDuration(seconds);

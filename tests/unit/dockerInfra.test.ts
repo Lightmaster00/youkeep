@@ -38,8 +38,13 @@ describe('CI workflow', () => {
     expect(wf()).toContain('npm ci');
     expect(wf()).toContain('npx vitest run');
     // Publishing waits for the tests and for the built image to start.
-    expect(wf()).toMatch(/\n  publish:\n(?:.*\n)*?\s+needs: \[test, image\]/);
+    expect(wf()).toMatch(/\n  publish:\n(?:.*\n)*?\s+needs: \[test, image, image-arm64\]/);
     expect(wf()).toMatch(/\n  image:\n(?:.*\n)*?\s+run: sh scripts\/check-image\.sh/);
+    // The arm64 image is built and started too, and both are published.
+    expect(wf()).toMatch(/\n  image-arm64:\n(?:.*\n)*?\s+platforms: linux\/arm64(?:.*\n)*?\s+run: sh scripts\/check-image\.sh/);
+    expect(wf()).toContain('platforms: linux/amd64,linux/arm64');
+    // Strangers can pull the published image (the package is public).
+    expect(wf()).toMatch(/\n  public-image:\n(?:.*\n)*?\s+docker pull ghcr\.io\/lightmaster00\/youkeep:latest/);
   });
   it('keeps latest and sha tags, adds semver tags on v* tags, and recommends SHA pinning', () => {
     expect(wf()).toMatch(/tags: \[ ?['"]?v\*/);

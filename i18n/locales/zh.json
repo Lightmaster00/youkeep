@@ -55,7 +55,6 @@
     "clearRecent": "清除最近搜索",
     "suggestions": "建议",
     "recentSearches": "最近搜索",
-    "accountMenuFor": "{name} 的账户菜单",
     "account": "账户",
     "settings": "设置",
     "logOut": "退出登录",
@@ -64,7 +63,8 @@
     "morePaused": "还有 {count} 项在等待已暂停的来源",
     "roleAdmin": "管理员",
     "roleUser": "用户",
-    "stats": "我的统计"
+    "stats": "我的统计",
+    "logo": "YouKeep，首页"
   },
   "nav": {
     "main": "主要",
@@ -292,7 +292,8 @@
       "public": "公开",
       "unlisted": "不公开列出",
       "playlist": "播放列表"
-    }
+    },
+    "searchEverywhere": "在整个 YouKeep 中搜索"
   },
   "subscriptions": {
     "title": "订阅",
@@ -413,29 +414,25 @@
       "failed": "失败"
     },
     "reasonBecauseWatch": "因为你观看了 {name}",
-    "reasonPopular": "媒体库中的热门内容"
+    "reasonPopular": "媒体库中的热门内容",
+    "editVisibility": "编辑可见性"
   },
   "search": {
     "title": "搜索",
     "resultsFor": "“{query}”的搜索结果",
     "videos": "视频",
     "loadVideosFailed": "无法加载视频。",
-    "noVideos": "没有视频",
-    "noLongDesc": "没有与此搜索匹配的长视频；匹配的 Shorts 见下方。",
-    "noVideosDesc": "没有与此搜索匹配的视频。",
     "seeMoreVideos": "查看更多视频",
     "spoken": "视频中提到",
     "shorts": "Shorts",
     "music": "音乐",
     "loadMusicFailed": "无法加载音乐。",
-    "noTracks": "没有曲目",
-    "noTracksDesc": "没有与此搜索匹配的曲目。",
     "seeMoreMusic": "查看更多音乐",
     "podcasts": "播客",
     "loadPodcastsFailed": "无法加载播客。",
-    "noEpisodes": "没有节目",
-    "noEpisodesDesc": "没有与此搜索匹配的节目。",
-    "seeMorePodcasts": "查看更多播客"
+    "seeMorePodcasts": "查看更多播客",
+    "nothingTitle": "未找到结果",
+    "nothingDesc": "没有与“{query}”匹配的视频、歌曲或单集。请尝试其他或更少的关键词。"
   },
   "report": {
     "title": "举报视频",
@@ -1096,5 +1093,55 @@
     "step3": "扫描电视上显示的二维码，然后确认。",
     "codeShown": "电视上显示的代码",
     "openApp": "在 YouKeep 应用中打开"
+  },
+  "prefs": {
+    "density": "网格密度",
+    "useServerDefault": "使用服务器默认值",
+    "resetDefault": "恢复默认",
+    "densityCompact": "紧凑（更多列）",
+    "densityNormal": "标准",
+    "densitySpacious": "宽松（更少列）",
+    "navHide": "要隐藏的导航链接",
+    "navHint": "首页和媒体库无法隐藏。隐藏的页面仍可通过地址打开。",
+    "landing": "启动时显示的空间",
+    "landingAuto": "自动（第一个已启用的空间）",
+    "homeSections": "首页栏目",
+    "moduleOff": "（模块已关闭）",
+    "moveUp": "上移 {name}",
+    "moveDown": "下移 {name}",
+    "sectionsHint": "未登录访客只能看到热门、按类别浏览、Shorts 以及音乐和播客行。音乐和播客行仅在其模块开启时显示。没有内容的行不会显示。",
+    "hero": "精选区块",
+    "heroToggle": "在首页顶部显示大区块",
+    "autoplay": "自动播放",
+    "autoplayToggle": "播放结束后播放第一个推荐视频",
+    "autoplayHint": "在播放列表之外，下一个视频是侧栏中的第一个推荐。在播放列表中，始终按列表顺序播放。",
+    "volume": "音量",
+    "volumeToggle": "以大致相同的音量播放所有内容",
+    "volumeHint": "过响的视频、歌曲和单集会被调低，较安静的保持不变。新下载会立即测量，已有媒体库会在接下来几晚测量。在 iPhone 和 iPad 上无效，因为网页无法设置音量。",
+    "ranking": "“热门”的排序方式",
+    "rankLocal": "本地观看人数",
+    "rankYoutube": "YouTube 播放量",
+    "rankTrending": "趋势（7 天）",
+    "rankWatchTime": "观看时长",
+    "rowSize": "每行项目数",
+    "subChannels": "显示的关注频道数",
+    "saveFailed": "无法保存显示设置。"
+  },
+  "settingsPage": {
+    "title": "设置",
+    "closedTitle": "管理功能仅限本地网络访问。",
+    "closedText": "请在家中或通过 VPN 打开此页面。YouKeep 的其余功能在此处可正常使用。",
+    "sections": "设置分区",
+    "overview": "概览",
+    "library": "媒体库",
+    "downloads": "下载",
+    "users": "用户",
+    "system": "系统"
+  },
+  "channelStats": {
+    "archivedVideos": "已归档视频",
+    "archivedDuration": "已归档时长",
+    "totalViews": "总播放量",
+    "diskSpace": "磁盘空间"
   }
 }

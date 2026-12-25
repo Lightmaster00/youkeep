@@ -52,10 +52,32 @@ jobs:
       - name: Start the image
         run: sh scripts/check-image.sh youkeep:ci
 
+  image-arm64:
+    # The published image is also built for 64-bit ARM (Raspberry Pi 4/5,
+    # ARM NAS, Apple silicon): build it here too, so a pull request that
+    # breaks it is seen before it reaches main. Emulated, so slower.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          platforms: linux/arm64
+          tags: youkeep:arm64
+          cache-from: type=gha,scope=arm64
+          cache-to: type=gha,mode=max,scope=arm64
+      - name: Start the image
+        run: sh scripts/check-image.sh youkeep:arm64
+
   publish:
     # An image (and `latest`) is only published once the test suite passed and
     # the image started. Its layers come from the cache the image job filled.
-    needs: [test, image]
+    needs: [test, image, image-arm64]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -63,6 +85,7 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -86,8 +109,23 @@ jobs:
         with:
           context: .
           push: true
-          platforms: linux/amd64
+          platforms: linux/amd64,linux/arm64
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: |
+            type=gha
+            type=gha,scope=arm64
+  public-image:
+    # What a stranger gets: a runner that never logged in to ghcr.io pulls
+    # the image. Fails if the package is private (then: GitHub > Packages >
+    # youkeep > Package settings > Change visibility > Public).
+    needs: [publish]
+    if: always() && (needs.publish.result == 'success' || needs.publish.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Pull ghcr.io/lightmaster00/youkeep:latest without logging in
+        run: |
+          docker logout ghcr.io || true
+          docker pull ghcr.io/lightmaster00/youkeep:latest
+          docker image inspect ghcr.io/lightmaster00/youkeep:latest --format 'pulled {{.Id}} ({{.Architecture}})'

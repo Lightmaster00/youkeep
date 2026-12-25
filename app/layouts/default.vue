@@ -3,7 +3,7 @@
     <!-- Top Header -->
     <header class="header">
       <div class="header-left">
-        <NuxtLink to="/" class="logo">
+        <NuxtLink to="/" class="logo" :aria-label="t('header.logo')">
           <AppLogo size="md" />
         </NuxtLink>
       </div>
@@ -71,7 +71,6 @@
             aria-haspopup="menu"
             :aria-expanded="dropdownOpen ? 'true' : 'false'"
             aria-controls="header-user-menu"
-            :aria-label="t('header.accountMenuFor', { name: user.username })"
             data-testid="user-menu-button"
             @click.stop="toggleDropdown"
           >
@@ -79,6 +78,7 @@
               {{ user.username.charAt(0).toUpperCase() }}
             </span>
             <span class="username">{{ user.username }}</span>
+            <span class="sr-only">{{ t('header.account') }}</span>
             <svg class="dropdown-arrow" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
 
@@ -873,6 +873,18 @@ onUnmounted(() => {
   }
   .username {
     display: none;
+  }
+  /* Phones: a slimmer rail and less padding leave the room to the content. */
+  .layout-container {
+    --sidebar-collapsed-width: 56px;
+  }
+  .content-area {
+    padding: 16px 12px;
+  }
+  .search-form {
+    flex: 1;
+    width: auto;
+    min-width: 0;
   }
 }
 

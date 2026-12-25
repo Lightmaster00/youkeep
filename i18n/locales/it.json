@@ -55,7 +55,6 @@
     "clearRecent": "Cancella le ricerche recenti",
     "suggestions": "Suggerimenti",
     "recentSearches": "Ricerche recenti",
-    "accountMenuFor": "Menu dell'account di {name}",
     "account": "Account",
     "settings": "Impostazioni",
     "logOut": "Esci",
@@ -64,7 +63,8 @@
     "morePaused": "Altri {count} in attesa di fonti in pausa",
     "roleAdmin": "admin",
     "roleUser": "utente",
-    "stats": "Le mie statistiche"
+    "stats": "Le mie statistiche",
+    "logo": "YouKeep, home"
   },
   "nav": {
     "main": "Principale",
@@ -292,7 +292,8 @@
       "public": "Pubblico",
       "unlisted": "Non in elenco",
       "playlist": "Playlist"
-    }
+    },
+    "searchEverywhere": "Cerca in tutto YouKeep"
   },
   "subscriptions": {
     "title": "Iscrizioni",
@@ -413,29 +414,25 @@
       "failed": "Non riuscito"
     },
     "reasonBecauseWatch": "Perché guardi {name}",
-    "reasonPopular": "Popolari nella libreria"
+    "reasonPopular": "Popolari nella libreria",
+    "editVisibility": "Modifica visibilità"
   },
   "search": {
     "title": "Cerca",
     "resultsFor": "Risultati per \"{query}\"",
     "videos": "Video",
     "loadVideosFailed": "Impossibile caricare i video.",
-    "noVideos": "Nessun video",
-    "noLongDesc": "Nessun video lungo corrisponde a questa ricerca; gli Shorts corrispondenti sono qui sotto.",
-    "noVideosDesc": "Nessun video corrisponde a questa ricerca.",
     "seeMoreVideos": "Vedi altri video",
     "spoken": "Detto nei video",
     "shorts": "Shorts",
     "music": "Musica",
     "loadMusicFailed": "Impossibile caricare la musica.",
-    "noTracks": "Nessun brano",
-    "noTracksDesc": "Nessun brano corrisponde a questa ricerca.",
     "seeMoreMusic": "Vedi altra musica",
     "podcasts": "Podcast",
     "loadPodcastsFailed": "Impossibile caricare i podcast.",
-    "noEpisodes": "Nessun episodio",
-    "noEpisodesDesc": "Nessun episodio corrisponde a questa ricerca.",
-    "seeMorePodcasts": "Vedi altri podcast"
+    "seeMorePodcasts": "Vedi altri podcast",
+    "nothingTitle": "Nessun risultato",
+    "nothingDesc": "Nessun video, brano o episodio corrisponde a «{query}». Prova con altre parole o con meno parole."
   },
   "report": {
     "title": "Segnala il video",
@@ -1096,5 +1093,55 @@
     "step3": "Scansiona il codice QR mostrato sulla TV e conferma.",
     "codeShown": "Codice mostrato sulla TV",
     "openApp": "Apri nell'app YouKeep"
+  },
+  "prefs": {
+    "density": "Densità della griglia",
+    "useServerDefault": "Usa il valore del server",
+    "resetDefault": "Ripristina predefinito",
+    "densityCompact": "Compatta (più colonne)",
+    "densityNormal": "Normale",
+    "densitySpacious": "Ariosa (meno colonne)",
+    "navHide": "Link di navigazione da nascondere",
+    "navHint": "La home e le librerie non si possono nascondere. Una pagina nascosta resta raggiungibile dal suo indirizzo.",
+    "landing": "Spazio mostrato all'avvio",
+    "landingAuto": "Automatico (primo spazio attivo)",
+    "homeSections": "Sezioni della home",
+    "moduleOff": "(modulo disattivato)",
+    "moveUp": "Sposta su {name}",
+    "moveDown": "Sposta giù {name}",
+    "sectionsHint": "Ai visitatori non connessi compaiono solo Popolari, Sfoglia per categoria, Shorts e le righe musica e podcast. Le righe musica e podcast compaiono solo con il modulo attivo. Le righe vuote non vengono mostrate.",
+    "hero": "Blocco in evidenza",
+    "heroToggle": "Mostra il blocco grande in cima alla home",
+    "autoplay": "Riproduzione automatica",
+    "autoplayToggle": "Avvia il primo video suggerito alla fine di uno",
+    "autoplayHint": "Fuori da una playlist, il video successivo è il primo suggerimento della barra laterale. In una playlist si segue sempre il suo ordine.",
+    "volume": "Volume",
+    "volumeToggle": "Riproduci tutto a un volume simile",
+    "volumeHint": "Video, brani ed episodi troppo forti vengono abbassati; quelli bassi restano così. I nuovi download vengono misurati subito, una libreria esistente nelle notti successive. Nessun effetto su iPhone e iPad, dove una pagina non può impostare il volume.",
+    "ranking": "Come si ordina «Popolari»",
+    "rankLocal": "Spettatori locali",
+    "rankYoutube": "Visualizzazioni YouTube",
+    "rankTrending": "Di tendenza (7 giorni)",
+    "rankWatchTime": "Tempo di visione",
+    "rowSize": "Elementi per riga",
+    "subChannels": "Canali seguiti mostrati",
+    "saveFailed": "Impossibile salvare le preferenze di visualizzazione."
+  },
+  "settingsPage": {
+    "title": "Impostazioni",
+    "closedTitle": "L'amministrazione è aperta solo dalla rete locale.",
+    "closedText": "Apri questa pagina da casa o tramite la tua VPN. Il resto di YouKeep funziona normalmente da qui.",
+    "sections": "Sezioni delle impostazioni",
+    "overview": "Panoramica",
+    "library": "Libreria",
+    "downloads": "Download",
+    "users": "Utenti",
+    "system": "Sistema"
+  },
+  "channelStats": {
+    "archivedVideos": "Video archiviati",
+    "archivedDuration": "Durata archiviata",
+    "totalViews": "Visualizzazioni totali",
+    "diskSpace": "Spazio su disco"
   }
 }

@@ -14,8 +14,8 @@
 
       <div class="filters-group">
         <div class="filter-item">
-          <label>{{ t('channels.sortBy') }}</label>
-          <select v-model="sortBy" class="filter-select">
+          <label :for="`channel-sort-${variant}`">{{ t('channels.sortBy') }}</label>
+          <select :id="`channel-sort-${variant}`" v-model="sortBy" class="filter-select">
             <option value="date_desc">{{ t('channels.sortLatest') }}</option>
             <option value="date_asc">{{ t('channels.sortOldest') }}</option>
             <option value="views_desc">{{ t('channels.sortMostViewed') }}</option>
@@ -66,7 +66,8 @@
               :value="video.visibility || 'public'"
               @change="handleUpdateVideoVisibility(video.id, $event)"
               class="visibility-quick-select"
-              title="Edit visibility"
+              :title="t('channels.editVisibility')"
+              :aria-label="t('channels.editVisibility')"
             >
               <option value="public">🌍 Public</option>
               <option value="private">🔒 Private</option>

@@ -28,7 +28,7 @@ export default defineNuxtConfig({
     detectBrowserLanguage: { useCookie: true, cookieKey: 'yk_ui_lang', fallbackLocale: 'en', redirectOn: 'root' },
     compilation: { strictMessage: false }
   },
-  css: ['~/assets/css/main.css'],
+  css: ['@fontsource-variable/inter', '@fontsource-variable/outfit', '~/assets/css/main.css'],
   hooks: {
     // Nitro types the answer of every internal route (231 of them) for
     // $fetch/useFetch. With that many, TypeScript gives up on calls like
