@@ -1,25 +1,25 @@
 <template>
-  <BaseModal :show="show" title="Edit track" @close="$emit('close')">
+  <BaseModal :show="show" :title="t('admin.editTrack')" @close="$emit('close')">
     <form @submit.prevent="handleSubmit">
       <div class="form-group">
-        <label for="track-edit-title">Title *</label>
+        <label for="track-edit-title">{{ t('admin.title') }}</label>
         <input id="track-edit-title" v-model="form.title" type="text" required class="form-input" />
       </div>
       <div class="form-group" style="margin-top: 16px;">
-        <label for="track-edit-number">Track number</label>
+        <label for="track-edit-number">{{ t('admin.trackNumber') }}</label>
         <input id="track-edit-number" v-model.number="form.trackNumber" type="number" min="1" class="form-input" />
       </div>
       <div class="form-group" style="margin-top: 16px;">
-        <label for="track-edit-genre">Genre</label>
+        <label for="track-edit-genre">{{ t('admin.genre') }}</label>
         <input id="track-edit-genre" v-model="form.genre" type="text" class="form-input" />
       </div>
       <div class="form-group" style="margin-top: 16px;">
-        <label for="track-edit-language">Language</label>
+        <label for="track-edit-language">{{ t('admin.language') }}</label>
         <input id="track-edit-language" v-model="form.language" type="text" class="form-input" />
       </div>
       <div class="modal-footer" style="margin-top: 24px; padding: 0; border: none;">
-        <button type="button" class="btn btn-secondary" @click="$emit('close')">Cancel</button>
-        <button type="submit" class="btn btn-primary" :disabled="saving">{{ saving ? 'Saving...' : 'Save' }}</button>
+        <button type="button" class="btn btn-secondary" @click="$emit('close')">{{ t('admin.cancel') }}</button>
+        <button type="submit" class="btn btn-primary" :disabled="saving">{{ saving ? t('admin.saving') : t('admin.save') }}</button>
       </div>
     </form>
   </BaseModal>
@@ -29,6 +29,7 @@
 import { ref, watch } from 'vue';
 import { useToast } from '~/composables/useToast';
 
+const { t } = useI18n();
 const props = defineProps<{
   show: boolean;
   track: { id: string; title: string; track_number: number | null; genre: string | null; language: string | null } | null;
@@ -76,10 +77,10 @@ async function handleSubmit() {
         language: form.value.language
       }
     });
-    toast.success('Track updated.');
+    toast.success(t('admin.trackUpdated'));
     emit('saved', data.track);
   } catch (e: any) {
-    toast.error(e?.data?.statusMessage || 'Failed to update the track.');
+    toast.error(e?.data?.statusMessage || t('admin.failedToUpdateTheTrack'));
   } finally {
     saving.value = false;
   }

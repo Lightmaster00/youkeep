@@ -1,4 +1,4 @@
-import { artUrl } from '~/utils/thumb';
+import { artUrl } from './thumb';
 import type { LibrarySection } from './settingsTabs';
 
 export type SourceKind = LibrarySection;

@@ -1,9 +1,8 @@
 <template>
   <div class="video-categories-panel" data-testid="video-categories-panel">
-    <h4 class="results-header">Video categories</h4>
+    <h4 class="results-header">{{ t('admin.videoCategories') }}</h4>
     <p class="section-desc">
-      Looks up the YouTube categories and tags of videos downloaded before YouKeep stored them, for the home recommendations.
-      One video every few seconds, in the background; new downloads get them automatically.
+      {{ t('admin.looksUpTheYoutubeCategoriesAnd') }}
     </p>
 
     <label class="video-categories-toggle">
@@ -14,19 +13,19 @@
         :disabled="savingSetting || info === null"
         @change="toggleEnabled"
       />
-      <span>Look up categories in the background ({{ enabled ? 'On' : 'Off' }})</span>
+      <span>{{ t('admin.lookUpCategoriesInTheBackground', { enabled: enabled ? 'On' : t('admin.off') }) }}</span>
     </label>
 
     <p v-if="errorMessage" class="settings-error-msg" data-testid="video-categories-error">{{ errorMessage }}</p>
 
     <p v-if="info && typeof info.total === 'number'" class="section-desc" data-testid="video-categories-counts">
-      {{ info.total }} video(s): {{ info.enriched }} with categories, {{ info.pending }} waiting.
+      {{ t('admin.videoSWithCategoriesWaiting', { total: info.total, enriched: info.enriched, pending: info.pending }) }}
     </p>
     <p v-if="statusText" class="section-desc" data-testid="video-categories-status">{{ statusText }}</p>
 
     <div class="video-categories-actions">
       <button type="button" class="btn btn-primary" :disabled="!canStart" data-testid="video-categories-start" @click="startRun">
-        {{ starting ? 'Starting...' : running ? 'Running...' : 'Run now' }}
+        {{ starting ? t('admin.starting') : running ? t('admin.running2') : t('admin.runNow') }}
       </button>
     </div>
   </div>
@@ -35,6 +34,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 
+const { t } = useI18n();
 interface BackfillRun {
   state: 'idle' | 'running' | 'done' | 'failed' | 'cancelled';
   processed: number; enriched: number; failed: number;
@@ -62,12 +62,12 @@ const statusText = computed(() => {
   const run = info.value?.run;
   if (!run) return '';
   if (run.state === 'running') {
-    if (run.waitingReason) return `Waiting: ${run.waitingReason}`;
-    return `Running: ${run.processed} video(s) checked, ${run.enriched} updated.`;
+    if (run.waitingReason) return t('admin.waiting', { waitingReason: run.waitingReason });
+    return t('admin.runningVideoSCheckedUpdated', { processed: run.processed, enriched: run.enriched });
   }
-  if (run.state === 'done') return `Finished: ${run.enriched} video(s) updated, ${run.failed} skipped after errors.`;
-  if (run.state === 'cancelled') return `Stopped after ${run.processed} video(s). Run it again to continue.`;
-  if (run.state === 'failed') return `Stopped because of an error: ${run.lastError ?? 'unknown error'}`;
+  if (run.state === 'done') return t('admin.finishedVideoSUpdatedSkippedAfter', { enriched: run.enriched, failed: run.failed });
+  if (run.state === 'cancelled') return t('admin.stoppedAfterVideoSRunIt', { processed: run.processed });
+  if (run.state === 'failed') return t('admin.stoppedBecauseOfAnError', { error: run.lastError ?? t('admin.unknownError') });
   return '';
 });
 
@@ -94,12 +94,12 @@ async function loadStatus() {
     if (code === 401 || code === 403) {
       authFailures++;
       if (authFailures >= AUTH_FAILURE_LIMIT) {
-        errorMessage.value = 'You are no longer signed in as an administrator. Reload the page.';
+        errorMessage.value = t('admin.youAreNoLongerSignedIn3');
         return;
       }
     }
     if (info.value?.run?.state === 'running') schedulePoll();
-    else if (!info.value) errorMessage.value = messageOf(err, 'Could not read the video category counts.');
+    else if (!info.value) errorMessage.value = messageOf(err, t('admin.couldNotReadTheVideoCategory'));
   }
 }
 
@@ -110,7 +110,7 @@ async function startRun() {
   try {
     await $fetch(`${BASE}/start`, { method: 'POST' });
   } catch (err) {
-    errorMessage.value = messageOf(err, 'Could not start the lookup.');
+    errorMessage.value = messageOf(err, t('admin.couldNotStartTheLookup'));
     starting.value = false;
     return;
   }
@@ -130,7 +130,7 @@ async function toggleEnabled(event: Event) {
     if (!result.enabled && running.value) schedulePoll();
   } catch (err) {
     input.checked = enabled.value;
-    errorMessage.value = messageOf(err, 'Could not save the setting.');
+    errorMessage.value = messageOf(err, t('admin.couldNotSaveTheSetting'));
   } finally {
     savingSetting.value = false;
   }

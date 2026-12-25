@@ -26,7 +26,7 @@ describe('cards ask for a resized thumbnail', () => {
     expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['480', '270']);
 
     const remote = await mountSuspended(VideoCard, { props: { video: { ...video, id: 'v2', local_thumbnail_path: undefined } } });
-    expect(srcOf(remote, '.thumbnail-img')).toBe('https://i.ytimg.com/vi/v2/mqdefault.jpg');
+    expect(srcOf(remote, '.thumbnail-img')).toBe(`/api/artwork?u=${encodeURIComponent('https://i.ytimg.com/vi/v2/mqdefault.jpg')}`);
   });
 
   it('track, episode, album and artist tiles: 320 px', async () => {
@@ -35,7 +35,7 @@ describe('cards ask for a resized thumbnail', () => {
     expect(imgOf(track).getAttribute('decoding')).toBe('async');
 
     const external = await mountSuspended(MusicTrackCard, { props: { track: { id: 't2', title: 'S', album_cover_url: 'https://is1-ssl.mzstatic.com/x/600x600bb.jpg' } } });
-    expect(srcOf(external)).toBe('https://is1-ssl.mzstatic.com/x/600x600bb.jpg');
+    expect(srcOf(external)).toBe(`/api/artwork?u=${encodeURIComponent('https://is1-ssl.mzstatic.com/x/600x600bb.jpg')}`);
 
     const episode = await mountSuspended(PodcastEpisodeCard, { props: { episode: { id: 'e1', title: 'E', local_thumbnail_path: '/downloads-podcasts/S/e1.jpg' } } });
     expect(srcOf(episode)).toBe('/downloads-podcasts/S/e1.jpg?w=320');
@@ -44,7 +44,7 @@ describe('cards ask for a resized thumbnail', () => {
     expect(srcOf(album)).toBe('/downloads-music/A/t1.jpg?w=320');
 
     const artist = await mountSuspended(MusicArtistTile, { props: { artist: { id: 'a1', name: 'A', avatar_url: 'https://yt3.ggpht.com/a.jpg' } } });
-    expect(srcOf(artist)).toBe('https://yt3.ggpht.com/a.jpg');
+    expect(srcOf(artist)).toBe(`/api/artwork?u=${encodeURIComponent('https://yt3.ggpht.com/a.jpg')}`);
   });
 
   it('track list rows: 160 px', async () => {
@@ -52,6 +52,6 @@ describe('cards ask for a resized thumbnail', () => {
       props: { tracks: [{ id: 't1', title: 'S', local_thumbnail_path: '/downloads-music/A/t1.jpg' }, { id: 't2', title: 'R', album_cover_url: 'https://x.example/c.jpg' }] },
     });
     const srcs = w.findAll('img.mtl-cover').map((i: any) => i.attributes('src'));
-    expect(srcs).toEqual(['/downloads-music/A/t1.jpg?w=160', 'https://x.example/c.jpg']);
+    expect(srcs).toEqual(['/downloads-music/A/t1.jpg?w=160', `/api/artwork?u=${encodeURIComponent('https://x.example/c.jpg')}`]);
   });
 });

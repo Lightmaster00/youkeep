@@ -93,7 +93,7 @@ describe('podcasts on the lock screen', () => {
     await flushPromises();
     await w.find('.podcast-mini-player-play-btn').trigger('click');
     await flushPromises();
-    expect(media.metadata).toMatchObject({ title: 'Episode', artist: 'Show', artwork: [{ src: 'https://x/c.jpg' }] });
+    expect(media.metadata).toMatchObject({ title: 'Episode', artist: 'Show', artwork: [{ src: `/api/artwork?u=${encodeURIComponent('https://x/c.jpg')}` }] });
     expect(wired()).toEqual(['pause', 'play', 'seekbackward', 'seekforward', 'seekto']);
     handlers.seekforward();
     const el = w.find('audio').element as HTMLAudioElement;

@@ -1,21 +1,21 @@
 <template>
   <div class="reports-card glass-panel" data-testid="overview-reports">
     <div class="reports-head">
-      <h3>Reports</h3>
+      <h3>{{ t('admin.reports') }}</h3>
       <span v-if="reports.length" class="reports-count">{{ reports.length }}</span>
     </div>
-    <p v-if="loading && !loaded" class="section-desc">Loading...</p>
+    <p v-if="loading && !loaded" class="section-desc">{{ t('admin.loading') }}</p>
     <p v-else-if="error" class="reports-error" role="alert">{{ error }}</p>
-    <p v-else-if="reports.length === 0" class="section-desc" data-testid="reports-empty">No video has been reported.</p>
+    <p v-else-if="reports.length === 0" class="section-desc" data-testid="reports-empty">{{ t('admin.noVideoHasBeenReported') }}</p>
     <ul v-else class="reports-list">
       <li v-for="r in reports" :key="r.id" class="reports-item" :data-testid="`report-${r.id}`">
         <div class="reports-item-main">
           <NuxtLink :to="`/watch/${encodeURIComponent(r.videoId)}`" class="reports-video">{{ r.videoTitle }}</NuxtLink>
-          <span class="reports-meta">{{ r.channelTitle }} · {{ r.reporter || 'deleted user' }} · {{ formatDate(r.createdAt) }}</span>
+          <span class="reports-meta">{{ r.channelTitle }} · {{ r.reporter || t('admin.deletedUser') }} · {{ formatDate(r.createdAt) }}</span>
           <p class="reports-reason">{{ r.reason }}</p>
         </div>
-        <button type="button" class="btn btn-secondary-dark btn-sm" :disabled="dismissing === r.id" :aria-label="`Dismiss the report on ${r.videoTitle}`" @click="dismiss(r.id)">
-          {{ dismissing === r.id ? 'Dismissing...' : 'Dismiss' }}
+        <button type="button" class="btn btn-secondary-dark btn-sm" :disabled="dismissing === r.id" :aria-label="t('admin.dismissTheReportOn', { videoTitle: r.videoTitle })" @click="dismiss(r.id)">
+          {{ dismissing === r.id ? t('admin.dismissing') : t('admin.dismiss') }}
         </button>
       </li>
     </ul>
@@ -23,6 +23,7 @@
 </template>
 
 <script setup lang="ts">
+const { t } = useI18n();
 // Video reports sent by members (watch page → Report), for the admin.
 import { ref, onMounted } from 'vue';
 import { useToast } from '~/composables/useToast';
@@ -43,7 +44,7 @@ async function load() {
     reports.value = data?.reports || [];
     error.value = '';
   } catch (err: any) {
-    error.value = err?.data?.statusMessage || 'Could not load the reports.';
+    error.value = err?.data?.statusMessage || t('admin.couldNotLoadTheReports');
   } finally {
     loading.value = false;
     loaded.value = true;
@@ -55,9 +56,9 @@ async function dismiss(id: string) {
   try {
     await $fetch(`/api/admin/reports/${encodeURIComponent(id)}`, { method: 'DELETE' });
     reports.value = reports.value.filter((r) => r.id !== id);
-    toast.success('Report dismissed.');
+    toast.success(t('admin.reportDismissed'));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not dismiss the report.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotDismissTheReport'));
   } finally {
     dismissing.value = '';
   }

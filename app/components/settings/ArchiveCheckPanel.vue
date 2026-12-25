@@ -3,73 +3,73 @@
     <summary class="system-summary">
       <span class="system-chevron" aria-hidden="true"></span>
       <span class="system-summary-text">
-        <span class="system-summary-title">Archive check</span>
-        <span class="section-desc">Finds video files that are missing or damaged, and videos that left YouTube while you still have them.</span>
+        <span class="system-summary-title">{{ t('admin.archiveCheck') }}</span>
+        <span class="section-desc">{{ t('admin.findsVideoFilesThatAreMissing') }}</span>
       </span>
     </summary>
 
     <p v-if="loadFailed" class="settings-error-msg mt-3" data-testid="archive-load-error">
-      Could not load the archive checks.
-      <button type="button" class="btn btn-secondary-dark" @click="load">Retry</button>
+      {{ t('admin.couldNotLoadTheArchiveChecks') }}
+      <button type="button" class="btn btn-secondary-dark" @click="load">{{ t('admin.retry') }}</button>
     </p>
 
     <div v-if="data" class="archive-body">
       <div v-if="data.running" class="archive-running" data-testid="archive-running">
         <p>
-          {{ data.running.kind === 'files' ? 'Checking the files' : 'Asking YouTube' }}<template v-if="data.running.total">: {{ data.running.done }} of {{ data.running.total }}</template>...
+          {{ data.running.kind === 'files' ? t('admin.checkingTheFiles') : t('admin.askingYoutube') }}<template v-if="data.running.total">{{ t('admin.of', { done: data.running.done, total: data.running.total }) }}</template>...
         </p>
-        <button type="button" class="btn btn-secondary-dark" :disabled="busy || data.running.cancelling" data-testid="archive-cancel" @click="cancel">{{ data.running.cancelling ? 'Stopping...' : 'Stop' }}</button>
+        <button type="button" class="btn btn-secondary-dark" :disabled="busy || data.running.cancelling" data-testid="archive-cancel" @click="cancel">{{ data.running.cancelling ? t('admin.stopping') : t('admin.stop') }}</button>
       </div>
 
       <section>
-        <h4 class="results-header">Files on disk</h4>
+        <h4 class="results-header">{{ t('admin.filesOnDisk') }}</h4>
         <label class="archive-switch">
           <input type="checkbox" :checked="data.settings.files" :disabled="busy" data-testid="archive-files-on" @change="saveSetting('files', $event)" />
-          <span>Check on the 1st of each month at 5:45 AM (wakes every disk)</span>
+          <span>{{ t('admin.checkOnThe1stOfEach') }}</span>
         </label>
         <p class="section-desc" data-testid="archive-files-report">{{ filesReport }}</p>
         <p v-if="data.lastFiles?.unreachable?.length" class="settings-error-msg" data-testid="archive-unreachable">
-          Nothing was found in {{ data.lastFiles.unreachable.join(', ') }}: the disk or share is probably not mounted. Its videos were left as they are.
+          {{ t('admin.nothingWasFoundInTheDisk', { unreachable: data.lastFiles.unreachable.join(', ') }) }}
         </p>
         <div class="archive-actions">
-          <button type="button" class="btn btn-secondary-dark" :disabled="busy || !!data.running" data-testid="archive-check-files" @click="start('files')">Check the files now</button>
+          <button type="button" class="btn btn-secondary-dark" :disabled="busy || !!data.running" data-testid="archive-check-files" @click="start('files')">{{ t('admin.checkTheFilesNow') }}</button>
           <button v-if="recoverable.length" type="button" class="btn btn-secondary-dark" :disabled="busy || !!data.running" data-testid="archive-redownload-all" @click="redownload(recoverable)">
-            {{ redownloading ? `Queueing... ${redownloading}` : `Download ${recoverable.length} again` }}
+            {{ redownloading ? t('admin.queueing', { redownloading }) : t('admin.downloadRecoverableAgain', { count: recoverable.length }) }}
           </button>
         </div>
         <ul v-if="data.files.length" class="archive-list">
           <li v-for="file in data.files" :key="file.id" data-testid="archive-file">
             <span class="archive-video">
               <NuxtLink :to="`/watch/${file.id}`">{{ file.title }}</NuxtLink>
-              <span class="section-desc">{{ file.channel }} · {{ file.state === 'missing' ? 'File missing' : 'File damaged' }}<template v-if="file.gone"> · no longer on YouTube, cannot be downloaded again</template></span>
+              <span class="section-desc">{{ file.channel }} · {{ file.state === 'missing' ? t('admin.fileMissing') : t('admin.fileDamaged') }}<template v-if="file.gone"> {{ t('admin.noLongerOnYoutubeCannotBe') }}</template></span>
               <span v-if="kept[file.id]" class="section-desc archive-kept">{{ kept[file.id] }}</span>
             </span>
-            <button v-if="!file.gone" type="button" class="btn btn-secondary-dark" :disabled="busy || !!data.running" data-testid="archive-redownload" @click="redownload([file.id])">Download again</button>
+            <button v-if="!file.gone" type="button" class="btn btn-secondary-dark" :disabled="busy || !!data.running" data-testid="archive-redownload" @click="redownload([file.id])">{{ t('admin.downloadAgain') }}</button>
           </li>
         </ul>
-        <p v-if="data.counts.fileProblems > data.files.length" class="section-desc">{{ data.counts.fileProblems - data.files.length }} more not shown.</p>
+        <p v-if="data.counts.fileProblems > data.files.length" class="section-desc">{{ t('admin.moreNotShown', { files: data.counts.fileProblems - data.files.length }) }}</p>
       </section>
 
       <section>
-        <h4 class="results-header">Still on YouTube?</h4>
+        <h4 class="results-header">{{ t('admin.stillOnYoutube') }}</h4>
         <label class="archive-switch">
           <input type="checkbox" :checked="data.settings.youtube" :disabled="busy" data-testid="archive-youtube-on" @change="saveSetting('youtube', $event)" />
-          <span>Ask YouTube about 100 videos every night at 5:15 AM</span>
+          <span>{{ t('admin.askYoutubeAbout100VideosEvery') }}</span>
         </label>
         <p class="section-desc" data-testid="archive-youtube-report">{{ youtubeReport }}</p>
-        <p v-if="data.lastYoutube?.stopped" class="settings-error-msg" data-testid="archive-refused">{{ data.lastYoutube.stopped === 'refused' ? 'YouTube turned this server away during the last check. Cookies or longer pauses may help (Settings > Downloads > Advanced).' : 'Nearly every video seemed gone during the last check: YouTube was probably refusing this server, so nothing was recorded.' }}</p>
+        <p v-if="data.lastYoutube?.stopped" class="settings-error-msg" data-testid="archive-refused">{{ data.lastYoutube.stopped === 'refused' ? t('admin.youtubeTurnedThisServerAwayDuring') : t('admin.nearlyEveryVideoSeemedGoneDuring') }}</p>
         <div class="archive-actions">
-          <button type="button" class="btn btn-secondary-dark" :disabled="busy || !!data.running" data-testid="archive-check-youtube" @click="start('youtube')">Check 100 videos now</button>
+          <button type="button" class="btn btn-secondary-dark" :disabled="busy || !!data.running" data-testid="archive-check-youtube" @click="start('youtube')">{{ t('admin.check100VideosNow') }}</button>
         </div>
         <ul v-if="data.gone.length" class="archive-list">
           <li v-for="video in data.gone" :key="video.id" data-testid="archive-gone">
             <span class="archive-video">
               <NuxtLink :to="`/watch/${video.id}`">{{ video.title }}</NuxtLink>
-              <span class="section-desc">{{ video.channel }} · {{ REASONS[video.reason] ?? REASONS.unavailable }} · noticed {{ formatDate(video.since) }}</span>
+              <span class="section-desc">{{ t('admin.noticed', { channel: video.channel, unavailable: REASONS[video.reason] ?? REASONS.unavailable, since: formatDate(video.since) }) }}</span>
             </span>
           </li>
         </ul>
-        <p v-if="data.counts.gone > data.gone.length" class="section-desc">{{ data.counts.gone - data.gone.length }} more not shown.</p>
+        <p v-if="data.counts.gone > data.gone.length" class="section-desc">{{ t('admin.moreNotShown2', { gone: data.counts.gone - data.gone.length }) }}</p>
       </section>
     </div>
   </details>
@@ -79,6 +79,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useToast } from '~/composables/useToast';
 
+const { t } = useI18n();
 interface Report { at: number; checked?: number; error?: string; cancelled?: boolean; unreachable?: string[]; stopped?: 'refused' | 'suspicious' | null }
 interface Archive {
   settings: { files: boolean; youtube: boolean };
@@ -94,7 +95,7 @@ const ENDPOINT = '/api/admin/archive';
 /** What the server accepts in one request. */
 const CHUNK = 10;
 const REASONS: Record<string, string> = {
-  private: 'Made private', removed: 'Removed', account: 'Channel closed', unavailable: 'Unavailable',
+  private: t('admin.madePrivate'), removed: t('admin.removed'), account: t('admin.channelClosed'), unavailable: t('admin.unavailable'),
 };
 
 const toast = useToast();
@@ -114,13 +115,15 @@ function formatDate(ms: number): string {
 }
 
 function reportStart(report: Report): string {
-  if (report.error) return `The last check, ${formatDate(report.at)}, failed: ${report.error}`;
-  return `Last check ${formatDate(report.at)}${report.cancelled ? ' (stopped before the end)' : ''}: ${report.checked ?? 0} checked.`;
+  if (report.error) return t('admin.theLastCheckFailed', { at: formatDate(report.at), error: report.error });
+  return report.cancelled
+    ? t('admin.lastCheckStopped', { at: formatDate(report.at), checked: report.checked ?? 0 })
+    : t('admin.lastCheckDone', { at: formatDate(report.at), checked: report.checked ?? 0 });
 }
 
 const filesReport = computed(() => {
   const report = data.value?.lastFiles;
-  if (!report) return 'Never checked yet.';
+  if (!report) return t('admin.neverCheckedYet');
   if (report.error) return reportStart(report);
   const problems = data.value!.counts.fileProblems;
   return `${reportStart(report)} ${problems === 0 ? 'No missing or damaged file.' : `${problems} missing or damaged.`}`;
@@ -128,7 +131,7 @@ const filesReport = computed(() => {
 
 const youtubeReport = computed(() => {
   const report = data.value?.lastYoutube;
-  if (!report) return 'Never checked yet.';
+  if (!report) return t('admin.neverCheckedYet');
   if (report.error) return reportStart(report);
   const { videos, youtubeChecked, gone, toConfirm } = data.value!.counts;
   const waiting = toConfirm ? ` ${toConfirm} more seem gone and will be confirmed by the next check, at least 12 hours later.` : '';
@@ -177,16 +180,16 @@ async function act(request: () => Promise<Archive>, failed: string): Promise<boo
 }
 
 function start(kind: 'files' | 'youtube') {
-  return act(() => $fetch<Archive>(`${ENDPOINT}/check`, { method: 'POST', body: { kind } }), 'Could not start the check.');
+  return act(() => $fetch<Archive>(`${ENDPOINT}/check`, { method: 'POST', body: { kind } }), t('admin.couldNotStartTheCheck'));
 }
 
 function cancel() {
-  return act(() => $fetch<Archive>(`${ENDPOINT}/check`, { method: 'DELETE' }), 'Could not stop the check.');
+  return act(() => $fetch<Archive>(`${ENDPOINT}/check`, { method: 'DELETE' }), t('admin.couldNotStopTheCheck'));
 }
 
 async function saveSetting(kind: 'files' | 'youtube', event: Event) {
   const input = event.target as HTMLInputElement;
-  const saved = await act(() => $fetch<Archive>(`${ENDPOINT}/settings`, { method: 'POST', body: { [kind]: input.checked } }), 'Could not save the setting.');
+  const saved = await act(() => $fetch<Archive>(`${ENDPOINT}/settings`, { method: 'POST', body: { [kind]: input.checked } }), t('admin.couldNotSaveTheSetting'));
   if (!saved) input.checked = data.value!.settings[kind];
 }
 
@@ -207,7 +210,7 @@ async function redownload(ids: string[]) {
     if (queued > 0) toast.success(`${queued} ${queued === 1 ? 'video is' : 'videos are'} back in the download queue.`);
     if (left.length > 0) toast.error(left.length === 1 ? left[0]! : `${left.length} videos were not queued.`);
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not queue the videos.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotQueueTheVideos'));
   } finally {
     redownloading.value = '';
     busy.value = false;

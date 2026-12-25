@@ -1,28 +1,28 @@
 <template>
   <details class="glass-panel downloads-advanced" data-testid="downloads-advanced">
     <summary class="downloads-advanced-summary">
-      <span class="downloads-advanced-title">Advanced</span>
-      <span class="section-desc">Automatic sync schedules, YouTube access (cookies, proxy, speed), sponsor segments in videos, music video clips, and lyrics.</span>
+      <span class="downloads-advanced-title">{{ t('admin.advanced') }}</span>
+      <span class="section-desc">{{ t('admin.automaticSyncSchedulesYoutubeAccessCookies') }}</span>
     </summary>
 
     <div class="downloads-advanced-body">
       <section>
-        <h3>Scheduled sync</h3>
-        <p class="section-desc">Check everything you follow for new content at set times.</p>
+        <h3>{{ t('admin.scheduledSync') }}</h3>
+        <p class="section-desc">{{ t('admin.checkEverythingYouFollowForNew') }}</p>
         <div class="advanced-schedules">
-          <ScheduleForm title="Videos" endpoint="/api/admin/downloader/schedule" :presets="VIDEO_SCHEDULE_PRESETS" daily-label="Every day at 3:00 AM" weekly-label="Every Sunday at 3:00 AM" id-prefix="video" />
-          <ScheduleForm title="Music" endpoint="/api/admin/music/schedule" :presets="MUSIC_SCHEDULE_PRESETS" daily-label="Every day at 3:30 AM" weekly-label="Every Sunday at 3:30 AM" id-prefix="music" />
-          <ScheduleForm title="Podcasts" endpoint="/api/admin/podcasts/schedule" :presets="PODCAST_SCHEDULE_PRESETS" daily-label="Every day at 4:00 AM" weekly-label="Every Sunday at 4:00 AM" id-prefix="podcast" />
+          <ScheduleForm :title="t('admin.videos')" endpoint="/api/admin/downloader/schedule" :presets="VIDEO_SCHEDULE_PRESETS" daily-label="Every day at 3:00 AM" weekly-label="Every Sunday at 3:00 AM" id-prefix="video" />
+          <ScheduleForm :title="t('admin.music')" endpoint="/api/admin/music/schedule" :presets="MUSIC_SCHEDULE_PRESETS" daily-label="Every day at 3:30 AM" weekly-label="Every Sunday at 3:30 AM" id-prefix="music" />
+          <ScheduleForm :title="t('admin.podcasts')" endpoint="/api/admin/podcasts/schedule" :presets="PODCAST_SCHEDULE_PRESETS" daily-label="Every day at 4:00 AM" weekly-label="Every Sunday at 4:00 AM" id-prefix="podcast" />
         </div>
       </section>
 
       <section>
-        <h3>Default download quality</h3>
-        <p class="section-desc">Used by channels that did not pick their own quality. It applies to future downloads only.</p>
+        <h3>{{ t('admin.defaultDownloadQuality') }}</h3>
+        <p class="section-desc">{{ t('admin.usedByChannelsThatDidNot') }}</p>
         <div class="form-group" style="max-width: 260px;">
           <select v-model="defaultQuality" class="form-select" data-testid="default-quality" :disabled="!qualityLoaded || savingQuality" @change="saveDefaultQuality">
-            <option v-for="q in QUALITIES" :key="q" :value="q" :disabled="q === 'audio' && !ffmpegAvailable" :title="q === 'audio' && !ffmpegAvailable ? 'Audio-only needs ffmpeg on the server.' : undefined">
-              {{ q === 'best' ? 'Best available' : q === 'audio' ? 'Audio only' : `${q}p max` }}{{ q === 'audio' && !ffmpegAvailable ? ' (needs ffmpeg)' : '' }}
+            <option v-for="q in QUALITIES" :key="q" :value="q" :disabled="q === 'audio' && !ffmpegAvailable" :title="q === 'audio' && !ffmpegAvailable ? t('admin.audioOnlyNeedsFfmpegOnThe') : undefined">
+              {{ q === 'best' ? t('admin.bestAvailable') : q === 'audio' ? t('admin.audioOnly') : `${q}p max` }}{{ q === 'audio' && !ffmpegAvailable ? t('admin.needsFfmpeg') : '' }}
             </option>
           </select>
         </div>
@@ -31,57 +31,57 @@
       <YoutubeAccessSection />
 
       <section>
-        <h3>Sponsor segments (videos)</h3>
-        <p class="section-desc">Uses the community SponsorBlock database and applies to new downloads only. Each kind of segment can be kept, marked as a chapter, or cut from the file.</p>
+        <h3>{{ t('admin.sponsorSegmentsVideos') }}</h3>
+        <p class="section-desc">{{ t('admin.usesTheCommunitySponsorblockDatabaseAnd') }}</p>
         <p v-if="sbLoadFailed" class="section-desc" data-testid="sponsorblock-load-error">
-          Could not load the current settings. Reload to try again.
-          <button type="button" class="btn btn-secondary-dark" data-testid="sponsorblock-retry" @click="loadSponsorBlock">Retry</button>
+          {{ t('admin.couldNotLoadTheCurrentSettings') }}
+          <button type="button" class="btn btn-secondary-dark" data-testid="sponsorblock-retry" @click="loadSponsorBlock">{{ t('admin.retry') }}</button>
         </p>
-        <p v-else-if="!sbLoaded" class="section-desc" data-testid="sponsorblock-loading">Loading…</p>
+        <p v-else-if="!sbLoaded" class="section-desc" data-testid="sponsorblock-loading">{{ t('admin.loading2') }}</p>
         <form class="policy-forms-grid mt-3" data-testid="sponsorblock-form" @submit.prevent="saveSponsorBlock">
           <div v-for="cat in SPONSORBLOCK_CATEGORIES" :key="cat.key" class="form-group">
             <label class="form-label" :for="`sb-${cat.key}`">{{ cat.label }}</label>
             <select :id="`sb-${cat.key}`" v-model="sponsorBlock[cat.key]" class="form-select">
-              <option value="ignore">Keep</option>
-              <option value="mark">Mark as chapter</option>
-              <option value="remove">Cut from file</option>
+              <option value="ignore">{{ t('admin.keep') }}</option>
+              <option value="mark">{{ t('admin.markAsChapter') }}</option>
+              <option value="remove">{{ t('admin.cutFromFile') }}</option>
             </select>
           </div>
           <div class="form-actions mt-3">
-            <button type="submit" class="btn btn-secondary-dark" :disabled="savingSponsorBlock || !sbLoaded">{{ savingSponsorBlock ? 'Saving...' : 'Save sponsor settings' }}</button>
+            <button type="submit" class="btn btn-secondary-dark" :disabled="savingSponsorBlock || !sbLoaded">{{ savingSponsorBlock ? t('admin.saving') : t('admin.saveSponsorSettings') }}</button>
           </div>
         </form>
       </section>
 
       <section>
-        <h3>Clickbait titles and thumbnails (DeArrow)</h3>
-        <p class="section-desc">Shows the titles and thumbnails the DeArrow community submitted, for everyone on this server. Nothing stored changes: turn it off and the originals are back. Titles are asked from sponsor.ajay.app with a partial hash, never the video's id; thumbnails are frames of your own files.</p>
+        <h3>{{ t('admin.clickbaitTitlesAndThumbnailsDearrow') }}</h3>
+        <p class="section-desc">{{ t('admin.showsTheTitlesAndThumbnailsThe') }}</p>
         <label class="advanced-switch">
           <input type="checkbox" :checked="dearrow.titles" :disabled="!dearrowLoaded || savingDearrow" data-testid="dearrow-titles" @change="onDearrowChange('titles', $event)" />
-          <span>Replace titles</span>
+          <span>{{ t('admin.replaceTitles') }}</span>
         </label>
         <label class="advanced-switch">
           <input type="checkbox" :checked="dearrow.thumbnails" :disabled="!dearrowLoaded || savingDearrow" data-testid="dearrow-thumbnails" @change="onDearrowChange('thumbnails', $event)" />
-          <span>Replace thumbnails</span>
+          <span>{{ t('admin.replaceThumbnails') }}</span>
         </label>
-        <p class="section-desc">Uses DeArrow data, licensed under CC BY-NC-SA 4.0, from <a href="https://dearrow.ajay.app/" target="_blank" rel="noopener noreferrer">dearrow.ajay.app</a>.</p>
+        <p class="section-desc">{{ t('admin.usesDearrowDataLicensedUnderCc') }} <a href="https://dearrow.ajay.app/" target="_blank" rel="noopener noreferrer">{{ t('admin.dearrowAjayApp') }}</a>.</p>
       </section>
 
       <section>
-        <h3>Music video clips</h3>
-        <p class="section-desc">Also download the official video for each new track, next to the audio. Tracks you already have are not changed; use the clip download action on a track to get its video.</p>
+        <h3>{{ t('admin.musicVideoClips') }}</h3>
+        <p class="section-desc">{{ t('admin.alsoDownloadTheOfficialVideoFor') }}</p>
         <label class="advanced-switch">
           <input type="checkbox" :checked="clipsEnabled" :disabled="togglingClips" data-testid="music-clips-toggle" @change="onClipsChange" />
-          <span>{{ clipsEnabled ? 'On' : 'Off' }}</span>
+          <span>{{ clipsEnabled ? 'On' : t('admin.off') }}</span>
         </label>
       </section>
 
       <section>
-        <h3>Song lyrics</h3>
-        <p class="section-desc">Adds lyrics to the music player, following the song when their times are known. They come from lrclib.net, a free community database: the title, artist, album and length of a song are sent there when someone opens its lyrics, once per song.</p>
+        <h3>{{ t('admin.songLyrics') }}</h3>
+        <p class="section-desc">{{ t('admin.addsLyricsToTheMusicPlayer') }}</p>
         <label class="advanced-switch">
           <input type="checkbox" :checked="lyricsEnabled" :disabled="togglingLyrics" data-testid="lyrics-toggle" @change="onLyricsChange" />
-          <span>{{ lyricsEnabled ? 'On' : 'Off' }}</span>
+          <span>{{ lyricsEnabled ? 'On' : t('admin.off') }}</span>
         </label>
       </section>
     </div>
@@ -95,15 +95,16 @@ import YoutubeAccessSection from '~/components/settings/YoutubeAccessSection.vue
 import { useToast } from '~/composables/useToast';
 import { VIDEO_SCHEDULE_PRESETS, MUSIC_SCHEDULE_PRESETS, PODCAST_SCHEDULE_PRESETS } from '~/utils/schedulePresets';
 
+const { t } = useI18n();
 const toast = useToast();
 
 const SPONSORBLOCK_CATEGORIES = [
-  { key: 'sponsor', label: 'Sponsor' },
-  { key: 'intro', label: 'Intro' },
-  { key: 'outro', label: 'Outro' },
-  { key: 'selfpromo', label: 'Self-promotion' },
-  { key: 'interaction', label: 'Like/subscribe reminders' },
-  { key: 'filler', label: 'Filler and tangents' },
+  { key: 'sponsor', label: t('admin.sponsor') },
+  { key: 'intro', label: t('admin.intro') },
+  { key: 'outro', label: t('admin.outro') },
+  { key: 'selfpromo', label: t('admin.selfPromotion') },
+  { key: 'interaction', label: t('admin.likeSubscribeReminders') },
+  { key: 'filler', label: t('admin.fillerAndTangents') },
 ];
 
 const sponsorBlock = ref<Record<string, string>>({
@@ -131,9 +132,9 @@ async function saveSponsorBlock() {
   savingSponsorBlock.value = true;
   try {
     await $fetch('/api/admin/downloader/sponsorblock', { method: 'POST', body: sponsorBlock.value });
-    toast.success('Sponsor settings saved.');
+    toast.success(t('admin.sponsorSettingsSaved'));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not save the sponsor settings.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotSaveTheSponsorSettings'));
     await loadSponsorBlock();
   } finally {
     savingSponsorBlock.value = false;
@@ -162,9 +163,9 @@ async function saveDefaultQuality() {
   savingQuality.value = true;
   try {
     await $fetch('/api/admin/settings/download-quality', { method: 'POST', body: { quality: defaultQuality.value } });
-    toast.success('Default download quality saved.');
+    toast.success(t('admin.defaultDownloadQualitySaved'));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not save the default quality.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotSaveTheDefaultQuality'));
     await loadDefaultQuality();
   } finally {
     savingQuality.value = false;
@@ -190,9 +191,9 @@ async function onDearrowChange(name: 'titles' | 'thumbnails', event: Event) {
   savingDearrow.value = true;
   try {
     dearrow.value = await $fetch<{ titles: boolean; thumbnails: boolean }>('/api/admin/settings/dearrow', { method: 'POST', body: { [name]: input.checked } });
-    toast.success('DeArrow setting saved. New titles appear as videos are shown.');
+    toast.success(t('admin.dearrowSettingSavedNewTitlesAppear'));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not save the DeArrow setting.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotSaveTheDearrowSetting'));
   } finally {
     // One-way binding: make the box match the saved value.
     input.checked = dearrow.value[name];
@@ -219,9 +220,9 @@ async function onClipsChange(event: Event) {
   try {
     await $fetch('/api/admin/settings/music-clips', { method: 'POST', body: { enabled: desired } });
     clipsEnabled.value = desired;
-    toast.success(desired ? 'Music video clips will be downloaded.' : 'Music video clips will no longer be downloaded.');
+    toast.success(desired ? t('admin.musicVideoClipsWillBeDownloaded') : t('admin.musicVideoClipsWillNoLonger'));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not change the clips setting.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotChangeTheClipsSetting'));
   } finally {
     // One-way binding: make the box match the saved value.
     input.checked = clipsEnabled.value;
@@ -237,9 +238,9 @@ async function onLyricsChange(event: Event) {
   togglingLyrics.value = true;
   try {
     lyricsEnabled.value = (await $fetch<{ enabled: boolean }>('/api/admin/settings/lyrics', { method: 'POST', body: { enabled: input.checked } })).enabled;
-    toast.success(lyricsEnabled.value ? 'The music player now offers lyrics.' : 'Lyrics are off.');
+    toast.success(lyricsEnabled.value ? t('admin.theMusicPlayerNowOffersLyrics') : t('admin.lyricsAreOff'));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not change the lyrics setting.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotChangeTheLyricsSetting'));
   } finally {
     input.checked = lyricsEnabled.value;
     togglingLyrics.value = false;

@@ -1,13 +1,13 @@
 <template>
   <div class="cat-editor" data-testid="category-editor">
     <div class="cat-editor__head">
-      <h4 class="cat-editor__title" id="cat-editor-title">Categories</h4>
-      <span class="cat-editor__mode" data-testid="category-mode">{{ override === null ? 'Automatic' : 'Set by hand' }}</span>
+      <h4 class="cat-editor__title" id="cat-editor-title">{{ t('admin.categories') }}</h4>
+      <span class="cat-editor__mode" data-testid="category-mode">{{ override === null ? t('admin.automatic') : t('admin.setByHand') }}</span>
     </div>
     <p class="cat-editor__hint">
       {{ override === null
-        ? 'Taken from the YouTube categories of this channel\'s videos.'
-        : 'These replace the automatic categories everywhere.' }}
+        ? t('admin.takenFromTheYoutubeCategoriesOf')
+        : t('admin.theseReplaceTheAutomaticCategoriesEverywhere') }}
     </p>
 
     <ul v-if="current.length > 0" class="cat-editor__list" aria-labelledby="cat-editor-title">
@@ -16,17 +16,17 @@
         <button
           type="button"
           class="cat-editor__remove"
-          :aria-label="`Remove ${name}`"
+          :aria-label="t('admin.remove', { name })"
           :disabled="saving"
           :data-testid="`category-remove-${name}`"
           @click="remove(name)"
         >&times;</button>
       </li>
     </ul>
-    <p v-else class="cat-editor__empty">No categories.</p>
+    <p v-else class="cat-editor__empty">{{ t('admin.noCategories') }}</p>
 
     <form class="cat-editor__add" @submit.prevent="add">
-      <label class="sr-only" for="cat-editor-input">Add a category</label>
+      <label class="sr-only" for="cat-editor-input">{{ t('admin.addACategory') }}</label>
       <input
         id="cat-editor-input"
         v-model="draft"
@@ -34,7 +34,7 @@
         class="form-input"
         list="cat-editor-known"
         maxlength="40"
-        placeholder="Add a category"
+        :placeholder="t('admin.addACategory')"
         autocomplete="off"
         :disabled="saving || current.length >= MAX"
         data-testid="category-input"
@@ -42,9 +42,9 @@
       <datalist id="cat-editor-known">
         <option v-for="name in suggestions" :key="name" :value="name" />
       </datalist>
-      <button type="submit" class="btn btn-secondary btn-sm" :disabled="!canAdd" data-testid="category-add">Add</button>
+      <button type="submit" class="btn btn-secondary btn-sm" :disabled="!canAdd" data-testid="category-add">{{ t('admin.add') }}</button>
     </form>
-    <p v-if="current.length >= MAX" class="cat-editor__hint">At most {{ MAX }} categories.</p>
+    <p v-if="current.length >= MAX" class="cat-editor__hint">{{ t('admin.atMostCategories', { MAX }) }}</p>
 
     <button
       type="button"
@@ -52,7 +52,7 @@
       :disabled="saving || override === null"
       data-testid="category-reset"
       @click="save(null)"
-    >Reset to automatic</button>
+    >{{ t('admin.resetToAutomatic') }}</button>
   </div>
 </template>
 
@@ -60,6 +60,7 @@
 import { computed, ref, watch, onMounted } from 'vue';
 import { useToast } from '~/composables/useToast';
 
+const { t } = useI18n();
 // The admin's category editor of a channel (Tracking options drawer): remove
 // a chip, add one from the known categories or as free text, or go back to
 // the automatic categories. Every change is saved at once.
@@ -109,10 +110,10 @@ async function save(next: string[] | null) {
     current.value = res.categories;
     override.value = res.override;
     draft.value = '';
-    toast.success(next === null ? 'Categories reset to automatic.' : 'Categories saved.');
+    toast.success(next === null ? t('admin.categoriesResetToAutomatic') : t('admin.categoriesSaved'));
     emit('saved', res.categories);
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not save the categories.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotSaveTheCategories'));
   } finally {
     saving.value = false;
   }

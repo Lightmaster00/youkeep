@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n();
 definePageMeta({
   middleware: [
     function () {
@@ -10,7 +11,7 @@ definePageMeta({
 
 <template>
   <div class="redirecting-container">
-    <p>Redirecting...</p>
+    <p>{{ t('admin.redirecting') }}</p>
   </div>
 </template>
 

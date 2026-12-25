@@ -25,18 +25,18 @@
       @keydown="onDrawerKeydown"
     >
       <div class="drawer-header">
-        <h3 id="channel-drawer-title" class="drawer-title">Tracking options</h3>
-        <button type="button" class="drawer-close-btn" aria-label="Close" @click="close">&times;</button>
+        <h3 id="channel-drawer-title" class="drawer-title">{{ t('admin.trackingOptions') }}</h3>
+        <button type="button" class="drawer-close-btn" :aria-label="t('admin.close')" @click="close">&times;</button>
       </div>
 
       <div class="drawer-body">
         <!-- Visibility -->
         <div class="form-group-item">
-          <label class="form-label" for="drawerChannelVisibility" style="margin-bottom: 8px; font-weight: 600;">Channel visibility:</label>
+          <label class="form-label" for="drawerChannelVisibility" style="margin-bottom: 8px; font-weight: 600;">{{ t('admin.channelVisibility') }}</label>
           <select id="drawerChannelVisibility" :value="channel.visibility || 'public'" @change="handleUpdateChannelVisibility" class="form-input">
-            <option value="public">🌍 Public (Everyone)</option>
-            <option value="private">🔒 Private (Logged-in users)</option>
-            <option value="ultra_private">🔑 Ultra Private (Admins only)</option>
+            <option value="public">{{ t('admin.publicEveryone') }}</option>
+            <option value="private">{{ t('admin.privateLoggedInUsers') }}</option>
+            <option value="ultra_private">{{ t('admin.ultraPrivateAdminsOnly') }}</option>
           </select>
         </div>
 
@@ -54,34 +54,34 @@
 
         <!-- Archiving Preferences -->
         <div style="display: flex; flex-direction: column; gap: 16px;">
-          <h4 style="font-size: 14px; font-weight: 600; color: white; margin: 0;">Archiving Preferences</h4>
+          <h4 style="font-size: 14px; font-weight: 600; color: white; margin: 0;">{{ t('admin.archivingPreferences') }}</h4>
           <form data-testid="channel-prefs-form" @submit.prevent="handleSavePreferences" style="display: flex; flex-direction: column; gap: 16px;">
             <div style="display: flex; gap: 24px;">
               <!-- Toggle switch Videos -->
               <label class="toggle-switch">
                 <input type="checkbox" v-model="formPref.downloadVideos" class="toggle-input" />
                 <div class="toggle-slider"></div>
-                <span>Regular videos</span>
+                <span>{{ t('admin.regularVideos') }}</span>
               </label>
 
               <!-- Toggle switch Shorts -->
               <label class="toggle-switch">
                 <input type="checkbox" v-model="formPref.downloadShorts" class="toggle-input" />
                 <div class="toggle-slider"></div>
-                <span>Shorts</span>
+                <span>{{ t('admin.shorts') }}</span>
               </label>
 
               <!-- Toggle switch Live recordings -->
               <label class="toggle-switch">
                 <input type="checkbox" v-model="formPref.downloadLives" class="toggle-input" data-testid="drawer-lives" />
                 <div class="toggle-slider"></div>
-                <span>Live recordings</span>
+                <span>{{ t('admin.liveRecordings') }}</span>
               </label>
             </div>
 
             <!-- Custom save path -->
             <div class="pref-path-picker">
-              <label class="form-label" for="drawerCustomSavePath" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">Custom save folder (leave empty for default):</label>
+              <label class="form-label" for="drawerCustomSavePath" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">{{ t('admin.customSaveFolderLeaveEmptyFor') }}</label>
               <input
                 type="text"
                 id="drawerCustomSavePath"
@@ -95,7 +95,7 @@
 
             <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 8px;" :disabled="savingPref">
               <span v-if="savingPref" class="spinner-sm mr-2"></span>
-              <span>Save preferences</span>
+              <span>{{ t('admin.savePreferences') }}</span>
             </button>
           </form>
           <p v-if="prefMessage" class="pref-msg success-msg" style="text-align: center; color: #4ade80; font-size: 13px;">{{ prefMessage }}</p>
@@ -111,7 +111,7 @@
             style="width: 100%; justify-content: center;"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mr-1"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-            Delete from archive
+            {{ t('admin.deleteFromArchive') }}
           </button>
         </div>
       </div>
@@ -129,6 +129,7 @@ import { useChannelsList } from '~/composables/useChannelsList';
 import ChannelCategoryEditor from '~/components/channels/ChannelCategoryEditor.vue';
 import RetentionSettings from '~/components/settings/RetentionSettings.vue';
 
+const { t } = useI18n();
 const props = defineProps<{ showDrawer: boolean }>();
 const emit = defineEmits<{ 'update:showDrawer': [value: boolean] }>();
 
@@ -227,10 +228,10 @@ const handleUpdateChannelVisibility = async (event: Event) => {
       method: 'PUT',
       body: { visibility }
     });
-    toast.success('Channel visibility updated.');
+    toast.success(t('admin.channelVisibilityUpdated'));
     refreshSingleChannel();
   } catch (err: any) {
-    toast.error(err.data?.statusMessage || 'Update failed.');
+    toast.error(err.data?.statusMessage || t('admin.updateFailed'));
   }
 };
 
@@ -252,11 +253,11 @@ const handleSavePreferences = async () => {
         retentionShortsSeparate: formPref.retentionShortsSeparate
       }
     });
-    toast.success('Download options saved.');
+    toast.success(t('admin.downloadOptionsSaved'));
     lastLoadedChannelId = ''; // Allow the watch handler to re-sync state on successful save refresh
     refreshSingleChannel();
   } catch (err: any) {
-    toast.error(err.data?.statusMessage || 'Save failed.');
+    toast.error(err.data?.statusMessage || t('admin.saveFailed'));
   } finally {
     savingPref.value = false;
   }
@@ -264,20 +265,20 @@ const handleSavePreferences = async () => {
 
 const handleDeleteChannel = async () => {
   if (!(await confirmAction({
-    title: 'Delete channel?',
-    message: `Permanently delete the channel "${channel.value.title}" from the archive? This deletes all its downloaded videos from the disk and the database.`,
-    confirmLabel: 'Delete channel',
+    title: t('admin.deleteChannel'),
+    message: t('admin.permanentlyDeleteTheChannelFromThe', { title: channel.value.title }),
+    confirmLabel: t('admin.deleteChannel2'),
   }))) {
     return;
   }
 
   try {
     await $fetch(`/api/admin/channels/${channelId.value}`, { method: 'DELETE' });
-    toast.success('Channel deleted.');
+    toast.success(t('admin.channelDeleted'));
     router.push({ path: '/channels' });
     refreshChannels();
   } catch (err: any) {
-    toast.error(err.data?.statusMessage || 'Failed to delete the channel.');
+    toast.error(err.data?.statusMessage || t('admin.failedToDeleteTheChannel'));
   }
 };
 </script>

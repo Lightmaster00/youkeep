@@ -9,22 +9,22 @@
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
             </div>
             <div>
-              <h3>{{ editingUserId ? 'Edit user' : 'Add a user' }}</h3>
+              <h3>{{ editingUserId ? t('admin.editUser') : t('admin.addAUser') }}</h3>
               <p class="section-desc" data-testid="user-form-desc">{{ editingUserId
-                ? 'Change this person\'s role, password or the ultra-private channels they can see.'
-                : 'Create accounts, choose each person\'s role, and decide which ultra-private channels they can see.' }}</p>
+                ? t('admin.changeThisPersonSRolePassword')
+                : t('admin.createAccountsChooseEachPersonS') }}</p>
             </div>
           </div>
 
           <form @submit.prevent="handleSaveUser" class="user-form mt-4">
             <div class="form-group">
-              <label class="form-label" for="u_username">Username</label>
+              <label class="form-label" for="u_username">{{ t('admin.username') }}</label>
               <input
                 type="text"
                 id="u_username"
                 v-model="userForm.username"
                 class="form-input"
-                placeholder="e.g. Paul"
+                :placeholder="t('admin.eGPaul')"
                 required
                 :disabled="!!editingUserId"
               />
@@ -32,39 +32,39 @@
 
             <div v-if="!editingSelf" class="form-group">
               <label class="form-label" for="u_password">
-                {{ editingUserId ? 'New password (leave empty to keep the current one)' : 'Password (leave empty to generate one)' }}
+                {{ editingUserId ? t('admin.newPasswordLeaveEmptyToKeep') : t('admin.passwordLeaveEmptyToGenerateOne') }}
               </label>
               <input
                 type="password"
                 id="u_password"
                 v-model="userForm.password"
                 class="form-input"
-                placeholder="•••••••• (Optional)"
+                :placeholder="t('admin.optional')"
               />
             </div>
 
             <div class="form-group">
-              <label class="form-label">Role</label>
+              <label class="form-label">{{ t('admin.role') }}</label>
               <div class="role-selector-premium">
                 <label class="role-card" :class="{ active: userForm.role === 'user' }">
                   <input type="radio" v-model="userForm.role" value="user" style="display: none;" />
                   <div class="role-card-inner">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    <span>User</span>
+                    <span>{{ t('admin.user') }}</span>
                   </div>
                 </label>
                 <label class="role-card" :class="{ active: userForm.role === 'child' }">
                   <input type="radio" v-model="userForm.role" value="child" style="display: none;" data-testid="role-child" />
                   <div class="role-card-inner">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"></path><line x1="9" y1="9.5" x2="9.01" y2="9.5"></line><line x1="15" y1="9.5" x2="15.01" y2="9.5"></line></svg>
-                    <span>Child</span>
+                    <span>{{ t('admin.child') }}</span>
                   </div>
                 </label>
                 <label class="role-card" :class="{ active: userForm.role === 'admin' }">
                   <input type="radio" v-model="userForm.role" value="admin" style="display: none;" />
                   <div class="role-card-inner">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
-                    <span>Admin</span>
+                    <span>{{ t('admin.admin') }}</span>
                   </div>
                 </label>
               </div>
@@ -72,20 +72,20 @@
 
             <!-- Access checklist for user role -->
             <div v-if="userForm.role === 'user'" class="permissions-section-premium mt-3">
-              <h4>Channel access</h4>
+              <h4>{{ t('admin.channelAccess') }}</h4>
 
               <div class="form-group mt-2">
                 <label class="checkbox-container">
                   <input type="checkbox" v-model="fullChannelAccess" />
                   <span class="checkmark"></span>
-                  Can see every channel
+                  {{ t('admin.canSeeEveryChannel') }}
                 </label>
               </div>
 
               <!-- Channels list (only if NOT full access) -->
               <div v-if="!fullChannelAccess" class="perm-col mt-2">
-                <span class="perm-label">Channels this user can access:</span>
-                <span class="section-desc">Grants access to private and ultra-private channels.</span>
+                <span class="perm-label">{{ t('admin.channelsThisUserCanAccess') }}</span>
+                <span class="section-desc">{{ t('admin.grantsAccessToPrivateAndUltra') }}</span>
                 <div class="checklist-container-premium mt-2">
                   <label v-for="ch in channels" :key="ch.id" class="check-item-premium">
                     <input type="checkbox" v-model="userForm.channelAccess" :value="ch.id" />
@@ -97,10 +97,10 @@
             </div>
 
             <div v-if="userForm.role === 'child'" class="permissions-section-premium mt-3" data-testid="child-form">
-              <h4>What this child can see</h4>
+              <h4>{{ t('admin.whatThisChildCanSee') }}</h4>
               <div class="perm-col mt-2">
-                <span class="perm-label">Channels</span>
-                <span class="section-desc">Only the ones ticked here, public ones included. A channel added later is not shown until you tick it, and videos marked ultra-private never are.</span>
+                <span class="perm-label">{{ t('admin.channels') }}</span>
+                <span class="section-desc">{{ t('admin.onlyTheOnesTickedHerePublic') }}</span>
                 <div class="checklist-container-premium mt-2">
                   <label v-for="ch in channels" :key="ch.id" class="check-item-premium">
                     <input type="checkbox" v-model="userForm.channelAccess" :value="ch.id" />
@@ -109,32 +109,32 @@
                   </label>
                 </div>
               </div>
-              <label class="child-check"><input v-model="childForm.music" type="checkbox" /> Music (every artist that is not ultra-private)</label>
-              <label class="child-check"><input v-model="childForm.podcasts" type="checkbox" /> Podcasts (every show that is not ultra-private)</label>
+              <label class="child-check"><input v-model="childForm.music" type="checkbox" /> {{ t('admin.musicEveryArtistThatIsNot') }}</label>
+              <label class="child-check"><input v-model="childForm.podcasts" type="checkbox" /> {{ t('admin.podcastsEveryShowThatIsNot') }}</label>
 
-              <h4 style="margin-top: 20px;">Screen time</h4>
-              <label class="child-field"><span class="form-label">Minutes a day (empty: no limit)</span>
+              <h4 style="margin-top: 20px;">{{ t('admin.screenTime') }}</h4>
+              <label class="child-field"><span class="form-label">{{ t('admin.minutesADayEmptyNoLimit') }}</span>
                 <input v-model="childForm.dailyMinutes" type="number" min="0" max="1440" class="form-input" data-testid="child-minutes" />
               </label>
               <div class="child-hours">
-                <label class="child-field"><span class="form-label">From</span><input v-model="childForm.from" type="time" class="form-input" data-testid="child-from" /></label>
-                <label class="child-field"><span class="form-label">To</span><input v-model="childForm.to" type="time" class="form-input" data-testid="child-to" /></label>
+                <label class="child-field"><span class="form-label">{{ t('admin.from') }}</span><input v-model="childForm.from" type="time" class="form-input" data-testid="child-from" /></label>
+                <label class="child-field"><span class="form-label">{{ t('admin.to') }}</span><input v-model="childForm.to" type="time" class="form-input" data-testid="child-to" /></label>
               </div>
-              <span class="section-desc">Playback stops outside these hours (server time; leave both empty for any time). Time counts while something plays, on all of the child's devices together.</span>
-              <p v-if="!requireLogin" class="child-warning" data-testid="child-login-warning">Visitors can open public channels without an account, so signing out is enough to leave these limits. Turn on "Visitors must sign in" in the System tab.</p>
+              <span class="section-desc">{{ t('admin.playbackStopsOutsideTheseHoursServer') }}</span>
+              <p v-if="!requireLogin" class="child-warning" data-testid="child-login-warning">{{ t('admin.visitorsCanOpenPublicChannelsWithout') }}</p>
             </div>
 
              <div v-if="generatedPassword" class="credentials-alert-box mt-3">
-              <strong class="alert-title">Account saved.</strong>
+              <strong class="alert-title">{{ t('admin.accountSaved') }}</strong>
               <div class="credentials-display mt-2">
-                <div>Username: <code>{{ oldUsername || userForm.username }}</code></div>
-                <div class="mt-1">Temporary password: <code class="pass-code">{{ generatedPassword }}</code></div>
+                <div>{{ t('admin.username2') }} <code>{{ oldUsername || userForm.username }}</code></div>
+                <div class="mt-1">{{ t('admin.temporaryPassword') }} <code class="pass-code">{{ generatedPassword }}</code></div>
               </div>
 
               <div class="mt-3">
                 <button type="button" @click="copyCredentials" class="btn btn-secondary-dark btn-xs">
                   <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
-                  Copy credentials
+                  {{ t('admin.copyCredentials') }}
                 </button>
               </div>
             </div>
@@ -145,10 +145,10 @@
 
             <div class="form-actions user-form-actions mt-3">
               <button type="submit" class="btn btn-primary">
-                {{ editingUserId ? 'Save changes' : 'Create user' }}
+                {{ editingUserId ? t('admin.saveChanges') : t('admin.createUser') }}
               </button>
               <button v-if="editingUserId" type="button" @click="cancelEditUser" class="btn btn-secondary-dark">
-                Cancel
+                {{ t('admin.cancel') }}
               </button>
             </div>
           </form>
@@ -161,7 +161,7 @@
           <div class="col-header-row">
             <div class="flex-align-center gap-10">
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-primary);"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-              <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: white;">Users</h3>
+              <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: white;">{{ t('admin.users') }}</h3>
             </div>
           </div>
 
@@ -169,7 +169,7 @@
             <div class="spinner"></div>
           </div>
           <div v-else-if="users.length === 0" class="users-empty-state mt-4">
-            No registered profiles. Add a profile using the config panel.
+            {{ t('admin.noRegisteredProfilesAddAProfile') }}
           </div>
           <div v-else class="users-list-grid mt-3">
             <div v-for="u in users" :key="u.id" class="user-card-premium">
@@ -180,16 +180,16 @@
                 <div class="user-headline-col">
                   <h4>{{ u.username }}</h4>
                   <UiBadge :tone="u.role === 'admin' ? 'completed' : 'neutral'">
-                    {{ u.role === 'admin' ? 'Admin' : u.child ? 'Child' : 'User' }}
+                    {{ u.role === 'admin' ? t('admin.admin') : u.child ? t('admin.child') : t('admin.user') }}
                   </UiBadge>
                 </div>
               </div>
 
               <div class="user-card-meta mt-2">
-                <span class="user-date">Registered: {{ formatDate(u.created_at) }}</span>
+                <span class="user-date">{{ t('admin.registered', { created_at: formatDate(u.created_at) }) }}</span>
                 <span class="user-scope" v-if="u.child" data-testid="child-summary">{{ childSummary(u) }}</span>
                 <span class="user-scope" v-else-if="u.role === 'user'">
-                  {{ u.channelAccess?.length ? `Ultra-private access: ${u.channelAccess.length} channel(s)` : 'No ultra-private access' }}
+                  {{ u.channelAccess?.length ? t('admin.ultraPrivateAccessChannelS', { length: u.channelAccess.length }) : t('admin.noUltraPrivateAccess') }}
                 </span>
               </div>
 
@@ -198,35 +198,35 @@
                   v-if="u.id !== currentUser?.id"
                   @click="handleResetPassword(u.id, u.username)"
                   class="btn-action-premium-icon"
-                  title="Reset password"
+                  :title="t('admin.resetPassword')"
                   data-testid="user-reset-password"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                  <span>Reset password</span>
+                  <span>{{ t('admin.resetPassword') }}</span>
                 </button>
                 <button
                   v-if="u.totpEnabled && u.id !== currentUser?.id"
                   @click="handleResetTotp(u.id, u.username)"
                   class="btn-action-premium-icon"
-                  title="Reset two-factor authentication"
+                  :title="t('admin.resetTwoFactorAuthentication')"
                   data-testid="user-reset-totp"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                  <span>Reset 2FA</span>
+                  <span>{{ t('admin.reset2fa') }}</span>
                 </button>
-                <button @click="loadUserForEdit(u)" class="btn-action-premium-icon" title="Edit Profile">
+                <button @click="loadUserForEdit(u)" class="btn-action-premium-icon" :title="t('admin.editProfile')">
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                  <span>Edit</span>
+                  <span>{{ t('admin.edit') }}</span>
                 </button>
                 <button
                   @click="handleDeleteUser(u.id, u.username)"
                   class="btn-action-premium-icon danger-icon"
-                  :title="deleteBlockedReason(u) || 'Delete user'"
+                  :title="deleteBlockedReason(u) || t('admin.deleteUser2')"
                   data-testid="user-delete"
                   :disabled="!!deleteBlockedReason(u)"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                  <span>Delete</span>
+                  <span>{{ t('admin.delete') }}</span>
                 </button>
               </div>
             </div>
@@ -246,6 +246,7 @@ import { useAdminChannels } from '~/composables/useAdminChannels';
 import { useToast } from '~/composables/useToast';
 import { passwordProblem } from '~/utils/passwordRules';
 
+const { t } = useI18n();
 const toast = useToast();
 const { user: currentUser } = useAuth();
 const { channels } = await useAdminChannels();
@@ -257,8 +258,8 @@ const adminCount = computed(() => users.value.filter((u: any) => u.role === 'adm
 // Mirrors the server rules (409 otherwise): you cannot delete yourself, and
 // the last admin cannot be deleted.
 const deleteBlockedReason = (u: any): string => {
-  if (u.id === currentUser.value?.id) return 'You cannot delete your own account.';
-  if (u.role === 'admin' && adminCount.value <= 1) return 'The last admin cannot be deleted.';
+  if (u.id === currentUser.value?.id) return t('admin.youCannotDeleteYourOwnAccount');
+  if (u.role === 'admin' && adminCount.value <= 1) return t('admin.theLastAdminCannotBeDeleted');
   return '';
 };
 
@@ -297,8 +298,8 @@ const oldUsername = ref('');
 
 const copyCredentials = () => {
   const text = `YouKeep Credentials:\nUsername: ${oldUsername.value || userForm.username}\nTemporary password: ${generatedPassword.value}`;
-  copyToClipboard(text, 'Copy the sign-in details').then((result) => {
-    if (result === 'copied') toast.success('Sign-in details copied.');
+  copyToClipboard(text, t('admin.copyTheSignInDetails')).then((result) => {
+    if (result === 'copied') toast.success(t('admin.signInDetailsCopied'));
   });
 };
 
@@ -365,7 +366,7 @@ const handleSaveUser = async () => {
         }
       });
       userFormSuccess.value = true;
-      successMessage = 'User updated successfully.';
+      successMessage = t('admin.userUpdatedSuccessfully');
     } else {
       const res = await $fetch<any>('/api/admin/users', {
         method: 'POST',
@@ -378,7 +379,7 @@ const handleSaveUser = async () => {
         }
       });
       userFormSuccess.value = true;
-      successMessage = 'User created successfully.';
+      successMessage = t('admin.userCreatedSuccessfully');
       if (res && res.password) {
         generatedPassword.value = res.password;
       }
@@ -389,23 +390,23 @@ const handleSaveUser = async () => {
     refreshUsers();
   } catch (err: any) {
     userFormSuccess.value = false;
-    userFormMessage.value = err.data?.statusMessage || 'An error occurred.';
+    userFormMessage.value = err.data?.statusMessage || t('admin.anErrorOccurred');
   }
 };
 
 const handleDeleteUser = async (id: string, name: string) => {
-  if (!(await confirmAction({ title: 'Delete user?', message: `Permanently delete the user "${name}"?`, confirmLabel: 'Delete user' }))) return;
+  if (!(await confirmAction({ title: t('admin.deleteUser'), message: t('admin.permanentlyDeleteTheUser', { name }), confirmLabel: t('admin.deleteUser2') }))) return;
   try {
     await $fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
     refreshUsers();
-    toast.success('User deleted.');
+    toast.success(t('admin.userDeleted'));
   } catch (err: any) {
-    toast.error(err.data?.statusMessage || 'Delete failed.');
+    toast.error(err.data?.statusMessage || t('admin.deleteFailed'));
   }
 };
 
 const handleResetPassword = async (userId: string, username: string) => {
-  if (!(await confirmAction({ title: 'Reset password?', message: `Reset the password for "${username}"? A new temporary password will be generated.`, confirmLabel: 'Reset password' }))) return;
+  if (!(await confirmAction({ title: t('admin.resetPassword2'), message: t('admin.resetThePasswordForANew', { username }), confirmLabel: t('admin.resetPassword') }))) return;
   try {
     const res = await $fetch<any>(`/api/admin/users/${userId}/reset-password`, {
       method: 'POST'
@@ -413,21 +414,21 @@ const handleResetPassword = async (userId: string, username: string) => {
     if (res && res.password) {
       generatedPassword.value = res.password;
       oldUsername.value = res.username;
-      toast.success('Password reset.');
+      toast.success(t('admin.passwordReset'));
     }
   } catch (err: any) {
-    toast.error(err.data?.statusMessage || 'Reset failed.');
+    toast.error(err.data?.statusMessage || t('admin.resetFailed'));
   }
 };
 
 const handleResetTotp = async (userId: string, username: string) => {
-  if (!(await confirmAction({ title: 'Reset two-factor?', message: `Turn two-factor authentication off for "${username}"? They will be asked to set it up again.`, confirmLabel: 'Reset 2FA' }))) return;
+  if (!(await confirmAction({ title: t('admin.resetTwoFactor'), message: t('admin.turnTwoFactorAuthenticationOffFor', { username }), confirmLabel: t('admin.reset2fa') }))) return;
   try {
     await $fetch(`/api/admin/users/${userId}/reset-totp`, { method: 'POST' });
-    toast.success('Two-factor authentication reset.');
+    toast.success(t('admin.twoFactorAuthenticationReset'));
     refreshUsers();
   } catch (err: any) {
-    toast.error(err.data?.statusMessage || 'Reset failed.');
+    toast.error(err.data?.statusMessage || t('admin.resetFailed'));
   }
 };
 
