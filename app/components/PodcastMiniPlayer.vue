@@ -14,7 +14,7 @@
   ></audio>
 
   <div v-if="showBar && currentEpisode" class="podcast-mini-player">
-    <img :src="currentEpisode.show_cover_url || fallbackCover" @error="handleCoverError" class="podcast-mini-player-cover" alt="" />
+    <img :src="artUrl(currentEpisode.show_cover_url) || fallbackCover" @error="handleCoverError" class="podcast-mini-player-cover" alt="" />
 
     <div class="podcast-mini-player-info">
       <span class="podcast-mini-player-title">{{ currentEpisode.title }}</span>
@@ -71,6 +71,7 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { setImageFallback } from '~/utils/imageFallback';
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { usePodcastPlayer, formatPodcastTime, PLAYBACK_RATES } from '~/composables/usePodcastPlayer';
@@ -114,7 +115,7 @@ const { syncMediaSession, keepMediaSession } = usePlayerMediaSession('podcast', 
     id: currentEpisode.value.id,
     title: currentEpisode.value.title,
     artist: currentEpisode.value.show_title ?? undefined,
-    artwork: currentEpisode.value.show_cover_url,
+    artwork: artUrl(currentEpisode.value.show_cover_url),
   },
   isPlaying,
   currentTime,

@@ -8,7 +8,7 @@
     @keydown.enter.self.prevent="open"
   >
     <div class="show-card-cover-wrap">
-      <img :src="show.cover_url || fallbackCover" @error="onCoverError" class="show-card-cover" alt="" />
+      <img :src="artUrl(show.cover_url) || fallbackCover" @error="onCoverError" class="show-card-cover" alt="" />
       <span v-if="newCount && newCount > 0" class="show-card-new">{{ t('podcasts.newBadge', { count: newCount.toLocaleString(locale) }, newCount) }}</span>
     </div>
     <div class="show-card-body">
@@ -22,6 +22,7 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { setImageFallback } from '~/utils/imageFallback';
 import { useRouter } from 'vue-router';
 

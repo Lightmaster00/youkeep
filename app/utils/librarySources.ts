@@ -1,3 +1,4 @@
+import { artUrl } from '~/utils/thumb';
 import type { LibrarySection } from './settingsTabs';
 
 export type SourceKind = LibrarySection;
@@ -187,7 +188,7 @@ export const musicSource: LibrarySourceConfig = {
   readFollowing: (data) => (Array.isArray(data?.artists) ? data.artists : []).map((a: any) => ({
     id: String(a.id),
     name: String(a.name ?? ''),
-    imageUrl: a.avatar_url || '',
+    imageUrl: artUrl(a.avatar_url) || '',
     countLabel: plural(Number(a.track_count) || 0, 'track'),
     syncActive: a.sync_status === 'downloading',
     visibility: String(a.visibility || 'public'),
@@ -228,7 +229,7 @@ export const podcastsSource: LibrarySourceConfig = {
   readFollowing: (data) => (Array.isArray(data?.shows) ? data.shows : []).map((s: any) => ({
     id: String(s.id),
     name: String(s.title ?? ''),
-    imageUrl: s.cover_url || '',
+    imageUrl: artUrl(s.cover_url) || '',
     countLabel: plural(Number(s.episode_count) || 0, 'episode'),
     syncActive: s.sync_status === 'downloading',
     visibility: String(s.visibility || 'public'),
@@ -282,7 +283,7 @@ export const videosSource: LibrarySourceConfig = {
   readFollowing: (data) => (Array.isArray(data?.channels) ? data.channels : []).map((c: any) => ({
     id: String(c.id),
     name: String(c.title ?? ''),
-    imageUrl: c.avatar_url || '',
+    imageUrl: artUrl(c.avatar_url) || '',
     countLabel: plural(Number(c.completed_count) || 0, 'video'),
     syncActive: c.sync_status === 'downloading',
     visibility: String(c.visibility || 'public'),

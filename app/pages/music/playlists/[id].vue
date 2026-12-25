@@ -125,6 +125,7 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { apiErrorMessage } from '~/utils/apiError';
 import { ref, computed, nextTick, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -161,7 +162,7 @@ const deleting = ref(false);
 
 const countLabel = computed(() => t('music.songCount', { count: tracks.value.length.toLocaleString(locale.value) }, tracks.value.length));
 const coverUrls = computed(() =>
-  tracks.value.slice(0, 4).map((t) => t.local_thumbnail_path || t.album_cover_url).filter(Boolean)
+  tracks.value.slice(0, 4).map((t) => t.local_thumbnail_path || artUrl(t.album_cover_url)).filter(Boolean)
 );
 
 const base = () => `/api/music/user-playlists/${encodeURIComponent(id.value)}`;

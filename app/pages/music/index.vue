@@ -85,7 +85,7 @@
             class="artist-card"
             @click="router.push({ path: '/music', query: { artistId: a.id } })"
           >
-            <img :src="a.avatar_url || fallbackAvatar" @error="handleAvatarError" class="artist-card-avatar" alt="" />
+            <img :src="artUrl(a.avatar_url) || fallbackAvatar" @error="handleAvatarError" class="artist-card-avatar" alt="" />
             <div class="artist-card-body">
               <h3 class="artist-card-name">{{ a.name }}</h3>
               <p class="artist-card-meta">{{ t('music.trackCountPlain', { count: a.track_count.toLocaleString(locale) }, a.track_count) }}</p>
@@ -102,6 +102,7 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { languageName } from '~/utils/languageName';
 import { setImageFallback } from '~/utils/imageFallback';
 import { ref, computed, watch, onMounted } from 'vue';

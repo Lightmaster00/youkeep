@@ -3,7 +3,7 @@
     <NuxtLink :to="{ path: '/channels', query: { channelId: channel.id } }" class="dir-card__main" :aria-label="t('channels.open', { title: channel.title })">
       <span class="dir-card__avatar-wrap">
         <img
-          :src="channel.avatar_url || FALLBACK_AVATAR"
+          :src="artUrl(channel.avatar_url) || FALLBACK_AVATAR"
           class="dir-card__avatar"
           alt=""
           width="56"
@@ -50,6 +50,7 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { computed } from 'vue';
 import { FALLBACK_AVATAR, setImageFallback } from '~/utils/imageFallback';
 import CategoryChip from '~/components/channels/CategoryChip.vue';

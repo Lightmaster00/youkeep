@@ -38,7 +38,7 @@
 
 <script setup lang="ts">
 import { setImageFallback } from '~/utils/imageFallback';
-import { thumbUrl } from '~/utils/thumb';
+import { thumbUrl, artUrl } from '~/utils/thumb';
 // Numbered track list for Liked songs, playlists and the artist/album pages.
 // Clicking a row emits `play`; the `actions` slot adds per-row buttons after
 // like/add. `trackNumbers` numbers rows by album track number instead of
@@ -50,7 +50,7 @@ const emit = defineEmits<{ play: [track: any] }>();
 const fallbackCover = 'data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23666\' stroke-width=\'1.5\'><path d=\'M9 18V5l12-2v13\'></path><circle cx=\'6\' cy=\'18\' r=\'3\'></circle><circle cx=\'18\' cy=\'16\' r=\'3\'></circle></svg>';
 
 function coverOf(track: any): string {
-  return thumbUrl(track.local_thumbnail_path, 160) || track.album_cover_url || fallbackCover;
+  return thumbUrl(track.local_thumbnail_path, 160) || artUrl(track.album_cover_url) || fallbackCover;
 }
 
 function onCoverError(event: Event) {

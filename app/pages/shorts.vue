@@ -140,7 +140,7 @@
             <div v-for="comment in sortedComments" :key="comment.id" class="comment-pane-item">
               <img 
                 v-if="comment.author_thumbnail" 
-                :src="comment.author_thumbnail" 
+                :src="artUrl(comment.author_thumbnail)" 
                 @error="handleAvatarError"
                 class="comment-pane-avatar" 
                 :alt="t('video.avatar')"
@@ -173,7 +173,7 @@
 <script setup lang="ts">
 import { canShareVideo, shareVideoLink } from '~/utils/shareVideo';
 import { cssUrl } from '~/utils/cssUrl';
-import { youtubeThumb } from '~/utils/thumb';
+import { youtubeThumb, artUrl } from '~/utils/thumb';
 import { FALLBACK_AVATAR, setImageFallback } from '~/utils/imageFallback';
 import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue';
 import { useToast } from '~/composables/useToast';

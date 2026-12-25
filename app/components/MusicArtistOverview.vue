@@ -30,7 +30,7 @@
         class="mao-latest"
         data-testid="latest-release"
       >
-        <img :src="overview.latest.album.cover_url || fallbackCover" class="mao-latest-cover" alt="" @error="onCoverError" />
+        <img :src="artUrl(overview.latest.album.cover_url) || fallbackCover" class="mao-latest-cover" alt="" @error="onCoverError" />
         <span class="mao-latest-text">
           <span class="mao-latest-title">{{ overview.latest.album.title }}</span>
           <span class="mao-latest-meta">{{ latestAlbumMeta }}</span>
@@ -43,7 +43,7 @@
         data-testid="latest-release"
         @click="playFrom(overview.latest.track, [overview.latest.track])"
       >
-        <img :src="overview.latest.track.local_thumbnail_path || overview.latest.track.album_cover_url || fallbackCover" class="mao-latest-cover" alt="" @error="onCoverError" />
+        <img :src="overview.latest.track.local_thumbnail_path || artUrl(overview.latest.track.album_cover_url) || fallbackCover" class="mao-latest-cover" alt="" @error="onCoverError" />
         <span class="mao-latest-text">
           <span class="mao-latest-title">{{ overview.latest.track.title }}</span>
           <span class="mao-latest-meta">{{ t('music.song') }}</span>
@@ -62,6 +62,7 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { setImageFallback } from '~/utils/imageFallback';
 import { computed } from 'vue';
 import { usePlayTrackList } from '~/composables/usePlayTrackList';
