@@ -5,6 +5,7 @@
       <div>
         <h4>{{ t('account.phones') }}</h4>
         <p class="section-desc mb-0">{{ t('account.phonesDesc') }} {{ t('account.phonesSoon') }}</p>
+        <NuxtLink to="/tv" class="devices-tv-link" data-testid="devices-tv-link">{{ t('account.tvAppsLink') }}</NuxtLink>
         <p class="section-desc mb-0" data-testid="tv-link-hint">{{ t('account.tvLinkHint') }}</p>
       </div>
     </div>
@@ -143,7 +144,15 @@ onMounted(() => load().catch(() => {}));
 onBeforeUnmount(() => clearInterval(timer));
 </script>
 
-<style scoped src="~/assets/css/account-section.css"></style>
+<style scoped src="~/assets/css/account-section.css">
+.devices-tv-link {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--accent-primary);
+  font-weight: 500;
+  font-size: 14px;
+}
+</style>
 <style scoped>
 .device-info .section-desc, .pairing .section-desc { margin: 0; }
 .pairing { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }

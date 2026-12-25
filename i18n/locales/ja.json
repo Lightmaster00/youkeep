@@ -221,7 +221,8 @@
     "totpPasswordWrong": "パスワードが正しくありません。",
     "totpProofRequired": "先に下のパスワードとコードを入力してください。",
     "totpSetupRequired": "管理者が二要素認証を要求しています。続行するには設定してください。",
-    "tvLinkHint": "テレビの場合：スマートフォンで YouKeep アプリを開き、「テレビを接続」を選んで、テレビに表示された QR コードを読み取ります。"
+    "tvLinkHint": "テレビの場合：スマートフォンで YouKeep アプリを開き、「テレビを接続」を選んで、テレビに表示された QR コードを読み取ります。",
+    "tvAppsLink": "Samsung・LG テレビ用アプリ"
   },
   "video": {
     "views": "{views}回視聴",
@@ -1092,7 +1093,18 @@
     "step2": "設定で「テレビを接続」を選びます。",
     "step3": "テレビに表示された QR コードを読み取り、確認します。",
     "codeShown": "テレビに表示されたコード",
-    "openApp": "YouKeep アプリで開く"
+    "openApp": "YouKeep アプリで開く",
+    "installTitle": "テレビアプリをインストール",
+    "installIntro": "無料。2019年以降のSamsungとLGのテレビ向けです。同じネットワークのパソコンから、テレビの開発者モードでインストールします。",
+    "samsung": "Samsung (Tizen)",
+    "lg": "LG (webOS)",
+    "samsungHow": "開発者モードをオンにし（アプリでリモコンの 1 2 3 4 5）、Apps2Samsung でファイルをインストールします。",
+    "lgHow": "LG の Developer Mode アプリで Dev Mode をオンにし、webOS Dev Manager でファイルをインストールします。40日ごとに延長しないと、テレビがアプリを削除します。",
+    "download": "ダウンロード（{size}）",
+    "version": "バージョン {version}",
+    "guide": "手順ガイド",
+    "notOffered": "このサーバーにはテレビアプリがありません。GitHub の YouKeep のページからダウンロードできます。",
+    "connectTitle": "テレビを接続"
   },
   "prefs": {
     "density": "グリッドの密度",

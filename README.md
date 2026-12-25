@@ -44,7 +44,7 @@ YouKeep is for people who want to **watch and listen in YouKeep itself**, with a
 - **One container.** Node and SQLite; images for `amd64` and `arm64` (Raspberry Pi 4/5, ARM NAS). Ready-made template for Unraid.
 - **Careful by default.** Sign-in required, two-factor login, administration that can stay on your local network, no tracking and no outside fonts or scripts. See [docs/SECURITY.md](docs/SECURITY.md).
 
-The server is free and open source (AGPL-3.0). A paid mobile app (Android, Android TV, iPhone) is planned; the web app does everything without it.
+The server is free and open source (AGPL-3.0). A paid mobile app (Android, Android TV, iPhone) is planned; the web app does everything without it. Free apps for Samsung and LG TVs come with the server: see your server's **/tv** page and [docs/TV_APPS.md](docs/TV_APPS.md) (they are not covered by the AGPL).
 
 ## Quick start
 

@@ -221,7 +221,8 @@
     "totpPasswordWrong": "Das Passwort ist nicht korrekt.",
     "totpProofRequired": "Geben Sie unten zuerst Ihr Passwort und einen Code ein.",
     "totpSetupRequired": "Ihr Administrator verlangt Zwei-Faktor-Authentifizierung. Bitte richten Sie sie ein, um fortzufahren.",
-    "tvLinkHint": "Für einen Fernseher: Öffne die YouKeep-App auf deinem Handy, wähle „Fernseher verbinden“ und scanne den QR-Code auf dem Fernseher."
+    "tvLinkHint": "Für einen Fernseher: Öffne die YouKeep-App auf deinem Handy, wähle „Fernseher verbinden“ und scanne den QR-Code auf dem Fernseher.",
+    "tvAppsLink": "Apps für Samsung- und LG-Fernseher"
   },
   "video": {
     "views": "{views} Aufrufe",
@@ -1092,7 +1093,18 @@
     "step2": "Wähle in den Einstellungen „Fernseher verbinden“.",
     "step3": "Scanne den QR-Code auf dem Fernseher und bestätige.",
     "codeShown": "Code auf dem Fernseher",
-    "openApp": "In der YouKeep-App öffnen"
+    "openApp": "In der YouKeep-App öffnen",
+    "installTitle": "TV-App installieren",
+    "installIntro": "Kostenlos, für Samsung- und LG-Fernseher ab 2019. Sie wird im Entwicklermodus des Fernsehers installiert, von einem Computer im selben Netz.",
+    "samsung": "Samsung (Tizen)",
+    "lg": "LG (webOS)",
+    "samsungHow": "Entwicklermodus einschalten (Apps, dann 1 2 3 4 5 auf der Fernbedienung), dann die Datei mit Apps2Samsung installieren.",
+    "lgHow": "Dev Mode mit LGs App Developer Mode einschalten, dann die Datei mit webOS Dev Manager installieren. Alle 40 Tage verlängern, sonst entfernt der Fernseher die App.",
+    "download": "Herunterladen ({size})",
+    "version": "Version {version}",
+    "guide": "Schritt-für-Schritt-Anleitung",
+    "notOffered": "Dieser Server bietet keine TV-App an. Sie können sie auf der YouKeep-Seite bei GitHub herunterladen.",
+    "connectTitle": "Fernseher verbinden"
   },
   "prefs": {
     "density": "Rasterdichte",
