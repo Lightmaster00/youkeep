@@ -363,7 +363,6 @@
     "noneTitle": "アーカイブされたチャンネルはありません",
     "noneDesc": "ダウンローダー設定でYouTubeチャンネルを追加すると、ここに表示されます。",
     "loadMoreFailed": "チャンネルをさらに読み込めませんでした。",
-    "open": "{title}を開く",
     "newBadge": "新着{count}件",
     "subscribeTo": "{title}を登録",
     "unsubscribeFrom": "{title}の登録を解除",
@@ -579,7 +578,6 @@
     "titleFallback": "動画",
     "playPause": "再生/一時停止",
     "archivedIn": "YouKeepにアーカイブ済み",
-    "openChannel": "チャンネル{title}を開く",
     "likes": "👍 高評価{count}件",
     "showLess": "一部を表示",
     "techTitle": "アーカイブの技術情報",
@@ -632,7 +630,6 @@
     "play": "再生",
     "pause": "一時停止",
     "shuffle": "シャッフル",
-    "playTitle": "{title}を再生",
     "song": "曲",
     "kicker": {
       "playlist": "プレイリスト",
@@ -785,7 +782,8 @@
       "radio": "ラジオを開始",
       "volume": "音量",
       "error": "音声の再生中にエラーが発生しました。"
-    }
+    },
+    "playTitle": "{title}を再生"
   },
   "podcasts": {
     "title": "ポッドキャスト",
@@ -813,8 +811,6 @@
     "follow": {
       "follow": "フォロー",
       "following": "フォロー中",
-      "followLabel": "{title}をフォロー",
-      "unfollowLabel": "{title}のフォローを解除",
       "thisShow": "この番組",
       "followFailed": "番組をフォローできませんでした。",
       "unfollowFailed": "番組のフォローを解除できませんでした。"
@@ -830,8 +826,6 @@
     },
     "episode": {
       "play": "エピソードを再生",
-      "playTitle": "{title}を再生",
-      "openShow": "{title}を開く",
       "status": {
         "downloaded": "ダウンロード済み",
         "inProgress": "処理中",
@@ -1869,6 +1863,12 @@
     "notFollowingAnyPodcast": "You're not following any podcast yet.",
     "notFollowingAnyChannel": "You're not following any channel yet.",
     "kindSyncStarted": "{kind}: sync started.",
-    "nameIsNowVisibility": "{name} is now {visibility}."
+    "nameIsNowVisibility": "{name} is now {visibility}.",
+    "on": "On",
+    "count": {
+      "track": "{count} track | {count} tracks",
+      "episode": "{count} episode | {count} episodes",
+      "video": "{count} video | {count} videos"
+    }
   }
 }

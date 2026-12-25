@@ -78,7 +78,6 @@
             class="channel-info"
             role="link"
             tabindex="0"
-            :aria-label="t('watch.openChannel', { title: video.channel_title })"
             @click="navigateToChannel(video.channel_id)"
             @keydown.enter.self.prevent="navigateToChannel(video.channel_id)"
           >
@@ -241,7 +240,7 @@
       </div>
 
       <!-- Right Column (Recommendations Sidebar) -->
-      <aside class="sidebar-column">
+      <aside class="sidebar-column" :aria-label="playlistId ? t('watch.otherSuggestions') : t('watch.otherArchived')">
         <!-- Playlist Sidebar View -->
         <template v-if="playlistId && playlist">
           <div class="playlist-header-sidebar glass-panel" style="padding: 14px; border-radius: var(--border-radius-md); background: rgba(139, 92, 246, 0.05); border: 1px solid rgba(139, 92, 246, 0.15); margin-bottom: 16px;">

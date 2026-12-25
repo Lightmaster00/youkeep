@@ -363,7 +363,6 @@
     "noneTitle": "Nenhum canal arquivado",
     "noneDesc": "Comece a adicionar canais do YouTube nas configurações do downloader para vê-los aqui.",
     "loadMoreFailed": "Não foi possível carregar mais canais.",
-    "open": "Abrir {title}",
     "newBadge": "{count} novos",
     "subscribeTo": "Inscrever-se em {title}",
     "unsubscribeFrom": "Cancelar inscrição em {title}",
@@ -579,7 +578,6 @@
     "titleFallback": "Vídeo",
     "playPause": "Reproduzir/Pausar",
     "archivedIn": "Arquivado no YouKeep",
-    "openChannel": "Abrir o canal {title}",
     "likes": "👍 {count} curtidas",
     "showLess": "Mostrar menos",
     "techTitle": "Detalhes técnicos do arquivo",
@@ -632,7 +630,6 @@
     "play": "Reproduzir",
     "pause": "Pausar",
     "shuffle": "Aleatório",
-    "playTitle": "Reproduzir {title}",
     "song": "Música",
     "kicker": {
       "playlist": "Playlist",
@@ -785,7 +782,8 @@
       "radio": "Iniciar uma rádio",
       "volume": "Volume",
       "error": "Erro ao reproduzir o áudio."
-    }
+    },
+    "playTitle": "Reproduzir {title}"
   },
   "podcasts": {
     "title": "Podcasts",
@@ -813,8 +811,6 @@
     "follow": {
       "follow": "Seguir",
       "following": "Seguindo",
-      "followLabel": "Seguir {title}",
-      "unfollowLabel": "Deixar de seguir {title}",
       "thisShow": "este programa",
       "followFailed": "Não foi possível seguir o programa.",
       "unfollowFailed": "Não foi possível deixar de seguir o programa."
@@ -830,8 +826,6 @@
     },
     "episode": {
       "play": "Reproduzir episódio",
-      "playTitle": "Reproduzir {title}",
-      "openShow": "Abrir {title}",
       "status": {
         "downloaded": "Baixado",
         "inProgress": "Em andamento",
@@ -1869,6 +1863,12 @@
     "notFollowingAnyPodcast": "You're not following any podcast yet.",
     "notFollowingAnyChannel": "You're not following any channel yet.",
     "kindSyncStarted": "{kind}: sync started.",
-    "nameIsNowVisibility": "{name} is now {visibility}."
+    "nameIsNowVisibility": "{name} is now {visibility}.",
+    "on": "On",
+    "count": {
+      "track": "{count} track | {count} tracks",
+      "episode": "{count} episode | {count} episodes",
+      "video": "{count} video | {count} videos"
+    }
   }
 }

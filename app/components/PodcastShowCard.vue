@@ -3,7 +3,6 @@
     class="show-card"
     role="link"
     tabindex="0"
-    :aria-label="t('podcasts.episode.openShow', { title: show.title })"
     @click="open"
     @keydown.enter.self.prevent="open"
   >

@@ -363,7 +363,6 @@
     "noneTitle": "没有已存档的频道",
     "noneDesc": "请在下载器设置中添加 YouTube 频道，它们将显示在这里。",
     "loadMoreFailed": "无法加载更多频道。",
-    "open": "打开 {title}",
     "newBadge": "{count} 个新内容",
     "subscribeTo": "订阅 {title}",
     "unsubscribeFrom": "取消订阅 {title}",
@@ -579,7 +578,6 @@
     "titleFallback": "视频",
     "playPause": "播放/暂停",
     "archivedIn": "已存档于 YouKeep",
-    "openChannel": "打开频道 {title}",
     "likes": "👍 {count} 个赞",
     "showLess": "收起",
     "techTitle": "存档技术详情",
@@ -632,7 +630,6 @@
     "play": "播放",
     "pause": "暂停",
     "shuffle": "随机播放",
-    "playTitle": "播放 {title}",
     "song": "歌曲",
     "kicker": {
       "playlist": "播放列表",
@@ -785,7 +782,8 @@
       "radio": "启动电台",
       "volume": "音量",
       "error": "播放音频出错。"
-    }
+    },
+    "playTitle": "播放 {title}"
   },
   "podcasts": {
     "title": "播客",
@@ -813,8 +811,6 @@
     "follow": {
       "follow": "关注",
       "following": "已关注",
-      "followLabel": "关注 {title}",
-      "unfollowLabel": "取消关注 {title}",
       "thisShow": "此节目",
       "followFailed": "无法关注该节目。",
       "unfollowFailed": "无法取消关注该节目。"
@@ -830,8 +826,6 @@
     },
     "episode": {
       "play": "播放节目",
-      "playTitle": "播放 {title}",
-      "openShow": "打开 {title}",
       "status": {
         "downloaded": "已下载",
         "inProgress": "进行中",
@@ -1869,6 +1863,12 @@
     "notFollowingAnyPodcast": "You're not following any podcast yet.",
     "notFollowingAnyChannel": "You're not following any channel yet.",
     "kindSyncStarted": "{kind}: sync started.",
-    "nameIsNowVisibility": "{name} is now {visibility}."
+    "nameIsNowVisibility": "{name} is now {visibility}.",
+    "on": "On",
+    "count": {
+      "track": "{count} track | {count} tracks",
+      "episode": "{count} episode | {count} episodes",
+      "video": "{count} video | {count} videos"
+    }
   }
 }

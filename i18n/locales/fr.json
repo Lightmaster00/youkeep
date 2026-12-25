@@ -363,7 +363,6 @@
     "noneTitle": "Aucune chaîne archivée",
     "noneDesc": "Ajoutez des chaînes YouTube dans les paramètres du téléchargeur pour les voir ici.",
     "loadMoreFailed": "Impossible de charger plus de chaînes.",
-    "open": "Ouvrir {title}",
     "newBadge": "{count} nouveau | {count} nouveaux",
     "subscribeTo": "S'abonner à {title}",
     "unsubscribeFrom": "Se désabonner de {title}",
@@ -579,7 +578,6 @@
     "titleFallback": "Vidéo",
     "playPause": "Lecture/Pause",
     "archivedIn": "Archivée dans YouKeep",
-    "openChannel": "Ouvrir la chaîne {title}",
     "likes": "👍 {count} mentions J'aime",
     "showLess": "Afficher moins",
     "techTitle": "Détails techniques de l'archive",
@@ -632,7 +630,6 @@
     "play": "Lire",
     "pause": "Pause",
     "shuffle": "Lecture aléatoire",
-    "playTitle": "Lire {title}",
     "song": "Titre",
     "kicker": {
       "playlist": "Playlist",
@@ -785,7 +782,8 @@
       "radio": "Lancer une radio",
       "volume": "Volume",
       "error": "Erreur de lecture audio."
-    }
+    },
+    "playTitle": "Lire {title}"
   },
   "podcasts": {
     "title": "Podcasts",
@@ -813,8 +811,6 @@
     "follow": {
       "follow": "Suivre",
       "following": "Suivi",
-      "followLabel": "Suivre {title}",
-      "unfollowLabel": "Ne plus suivre {title}",
       "thisShow": "cette émission",
       "followFailed": "Impossible de suivre l'émission.",
       "unfollowFailed": "Impossible de ne plus suivre l'émission."
@@ -830,8 +826,6 @@
     },
     "episode": {
       "play": "Lire l'épisode",
-      "playTitle": "Lire {title}",
-      "openShow": "Ouvrir {title}",
       "status": {
         "downloaded": "Téléchargé",
         "inProgress": "En cours",
@@ -1869,6 +1863,12 @@
     "notFollowingAnyPodcast": "Vous ne suivez encore aucun podcast.",
     "notFollowingAnyChannel": "Vous ne suivez encore aucune chaîne.",
     "kindSyncStarted": "{kind} : synchronisation lancée.",
-    "nameIsNowVisibility": "{name} est maintenant {visibility}."
+    "nameIsNowVisibility": "{name} est maintenant {visibility}.",
+    "on": "Activé",
+    "count": {
+      "track": "{count} morceau | {count} morceaux",
+      "episode": "{count} épisode | {count} épisodes",
+      "video": "{count} vidéo | {count} vidéos"
+    }
   }
 }

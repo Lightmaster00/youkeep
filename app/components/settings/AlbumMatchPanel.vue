@@ -16,7 +16,7 @@
         :disabled="savingSetting || preview === null"
         @change="toggleEnabled"
       />
-      <span>{{ t('admin.matchAlbumsAutomatically', { enabled: enabled ? 'On' : t('admin.off') }) }}</span>
+      <span>{{ t('admin.matchAlbumsAutomatically', { enabled: enabled ? t('admin.on') : t('admin.off') }) }}</span>
     </label>
 
     <p v-if="errorMessage" class="settings-error-msg" data-testid="album-match-error">{{ errorMessage }}</p>

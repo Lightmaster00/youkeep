@@ -9,7 +9,7 @@
       </div>
 
       <div class="header-center">
-        <form role="search" class="search-form" @submit.prevent="handleSearch">
+        <form role="search" class="search-form" :aria-label="t('header.search')" @submit.prevent="handleSearch">
           <input
             type="text"
             v-model="searchQuery"
@@ -126,7 +126,7 @@
 
     <div class="main-wrapper">
       <!-- Sidebar Navigation -->
-      <aside class="sidebar">
+      <aside class="sidebar" :aria-label="t('nav.main')">
         <div class="sidebar-inner">
           <nav class="sidebar-nav" :aria-label="t('nav.main')">
             <SidebarPanels :groups="sidebarGroups" :active-space-id="activeSpace.id" />

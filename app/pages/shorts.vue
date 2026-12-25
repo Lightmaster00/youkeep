@@ -1,5 +1,6 @@
 <template>
   <div class="shorts-page-container" :class="{ 'has-mini-player': !!currentTrack || !!currentEpisode }">
+    <h1 class="sr-only">{{ t('nav.shorts') }}</h1>
     <!-- Loading State -->
     <div v-if="pending && videos.length === 0" class="loading-state">
       <div class="spinner"></div>
@@ -119,7 +120,7 @@
         <div class="comments-pane-header">
           <div class="comments-header-top">
             <h4>{{ t('shorts.comments', { count: (commentsMap[activeTrackingVideoId || '']?.length || 0).toLocaleString(locale) }) }}</h4>
-            <select v-model="commentSortOrder" class="comment-sort-select">
+            <select v-model="commentSortOrder" class="comment-sort-select" :aria-label="t('channels.sortBy')">
               <option value="likes">{{ t('shorts.sortTop') }}</option>
               <option value="date">{{ t('shorts.sortNewest') }}</option>
               <option value="oldest">{{ t('shorts.sortOldest') }}</option>

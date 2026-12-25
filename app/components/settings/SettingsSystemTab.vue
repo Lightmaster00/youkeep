@@ -28,7 +28,7 @@
             :disabled="savingModuleId !== null || isLastEnabledModule(m.id)"
             @change="onModuleChange(m.id, $event)"
           />
-          <span>{{ modules[m.id] ? 'On' : t('admin.off') }}</span>
+          <span>{{ modules[m.id] ? t('admin.on') : t('admin.off') }}</span>
         </span>
       </label>
     </div>

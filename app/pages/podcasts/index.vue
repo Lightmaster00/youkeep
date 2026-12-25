@@ -1,5 +1,6 @@
 <template>
   <div class="podcasts-page">
+    <h1 v-if="!show" class="sr-only">{{ t('nav.podcasts') }}</h1>
     <!-- GRID VIEW -->
     <div v-if="!showId">
       <div class="podcast-filters-bar">

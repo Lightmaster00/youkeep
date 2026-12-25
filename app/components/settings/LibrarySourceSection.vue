@@ -127,7 +127,7 @@
           />
           <div class="following-info">
             <NuxtLink :to="row.href" class="following-name">{{ row.name }}</NuxtLink>
-            <span class="section-desc">{{ row.countLabel }}</span>
+            <span class="section-desc">{{ countText(row.countLabel) }}</span>
             <span v-if="row.importStatus === 'importing'" class="import-state" :data-testid="`importing-${row.id}`">
               <span class="badge import-badge">{{ t('admin.importing') }}</span>
             </span>
@@ -205,6 +205,13 @@ import {
 } from '~/utils/librarySources';
 const { t } = useI18n();
 const at = useAdminText();
+// "3 tracks" from the library config, in the reader's language.
+const countText = (label: string): string => {
+  const m = /^(\d+) (track|episode|video)s?$/.exec(label);
+  if (!m) return label;
+  const count = Number(m[1]);
+  return t(`admin.count.${m[2]}`, { count }, count);
+};
 
 const props = withDefaults(defineProps<{ config: LibrarySourceConfig; open?: boolean }>(), { open: true });
 

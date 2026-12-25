@@ -1,6 +1,6 @@
 <template>
   <article class="dir-card" :data-testid="`dir-channel-${channel.id}`">
-    <NuxtLink :to="{ path: '/channels', query: { channelId: channel.id } }" class="dir-card__main" :aria-label="t('channels.open', { title: channel.title })">
+    <NuxtLink :to="{ path: '/channels', query: { channelId: channel.id } }" class="dir-card__main">
       <span class="dir-card__avatar-wrap">
         <img
           :src="artUrl(channel.avatar_url) || FALLBACK_AVATAR"

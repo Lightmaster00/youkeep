@@ -2,16 +2,17 @@
   <div
     class="media-card"
     :class="{ 'now-playing': active, 'is-unplayable': !episode.local_file_path }"
-    role="button"
-    tabindex="0"
-    :aria-label="t('podcasts.episode.playTitle', { title: episode.title })"
     @click="emit('play', episode)"
-    @keydown.enter.self.prevent="emit('play', episode)"
-    @keydown.space.self.prevent="emit('play', episode)"
   >
     <img :src="cover" @error="onCoverError" class="media-card-cover" alt="" width="320" height="320" loading="lazy" decoding="async" />
     <div class="media-card-body">
-      <h3 class="media-card-title" :title="episode.title">{{ episode.title }}</h3>
+      <h3 class="media-card-title" :title="episode.title">
+        <!-- The card is clickable with the mouse; keyboards and screen readers get this button
+             (the card holds other links and buttons, so it cannot be one itself). -->
+        <button type="button" class="media-card-play" :data-testid="`play-${episode.id}`" @click.stop="emit('play', episode)">
+          <span class="sr-only">{{ t('music.play') }} </span><span class="media-card-title-text">{{ episode.title }}</span>
+        </button>
+      </h3>
       <NuxtLink
         v-if="episode.show_id"
         :to="{ path: '/podcasts', query: { showId: episode.show_id } }"

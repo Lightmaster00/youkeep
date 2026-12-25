@@ -363,7 +363,6 @@
     "noneTitle": "Нет архивных каналов",
     "noneDesc": "Добавьте каналы YouTube в настройках загрузчика, и они появятся здесь.",
     "loadMoreFailed": "Не удалось загрузить ещё каналы.",
-    "open": "Открыть: {title}",
     "newBadge": "Новых: {count}",
     "subscribeTo": "Подписаться на канал {title}",
     "unsubscribeFrom": "Отписаться от канала {title}",
@@ -579,7 +578,6 @@
     "titleFallback": "Видео",
     "playPause": "Воспроизведение/пауза",
     "archivedIn": "Заархивировано в YouKeep",
-    "openChannel": "Открыть канал {title}",
     "likes": "👍 Нравится: {count}",
     "showLess": "Свернуть",
     "techTitle": "Технические сведения об архиве",
@@ -632,7 +630,6 @@
     "play": "Воспроизвести",
     "pause": "Пауза",
     "shuffle": "Перемешать",
-    "playTitle": "Воспроизвести: {title}",
     "song": "Песня",
     "kicker": {
       "playlist": "Плейлист",
@@ -785,7 +782,8 @@
       "radio": "Запустить радио",
       "volume": "Громкость",
       "error": "Ошибка воспроизведения аудио."
-    }
+    },
+    "playTitle": "Воспроизвести: {title}"
   },
   "podcasts": {
     "title": "Подкасты",
@@ -813,8 +811,6 @@
     "follow": {
       "follow": "Подписаться",
       "following": "Вы подписаны",
-      "followLabel": "Подписаться на подкаст {title}",
-      "unfollowLabel": "Отписаться от подкаста {title}",
       "thisShow": "этот подкаст",
       "followFailed": "Не удалось подписаться на подкаст.",
       "unfollowFailed": "Не удалось отписаться от подкаста."
@@ -830,8 +826,6 @@
     },
     "episode": {
       "play": "Воспроизвести выпуск",
-      "playTitle": "Воспроизвести: {title}",
-      "openShow": "Открыть: {title}",
       "status": {
         "downloaded": "Скачано",
         "inProgress": "В процессе",
@@ -1869,6 +1863,12 @@
     "notFollowingAnyPodcast": "You're not following any podcast yet.",
     "notFollowingAnyChannel": "You're not following any channel yet.",
     "kindSyncStarted": "{kind}: sync started.",
-    "nameIsNowVisibility": "{name} is now {visibility}."
+    "nameIsNowVisibility": "{name} is now {visibility}.",
+    "on": "On",
+    "count": {
+      "track": "{count} track | {count} tracks",
+      "episode": "{count} episode | {count} episodes",
+      "video": "{count} video | {count} videos"
+    }
   }
 }

@@ -72,7 +72,7 @@
         <p class="section-desc">{{ t('admin.alsoDownloadTheOfficialVideoFor') }}</p>
         <label class="advanced-switch">
           <input type="checkbox" :checked="clipsEnabled" :disabled="togglingClips" data-testid="music-clips-toggle" @change="onClipsChange" />
-          <span>{{ clipsEnabled ? 'On' : t('admin.off') }}</span>
+          <span>{{ clipsEnabled ? t('admin.on') : t('admin.off') }}</span>
         </label>
       </section>
 
@@ -81,7 +81,7 @@
         <p class="section-desc">{{ t('admin.addsLyricsToTheMusicPlayer') }}</p>
         <label class="advanced-switch">
           <input type="checkbox" :checked="lyricsEnabled" :disabled="togglingLyrics" data-testid="lyrics-toggle" @change="onLyricsChange" />
-          <span>{{ lyricsEnabled ? 'On' : t('admin.off') }}</span>
+          <span>{{ lyricsEnabled ? t('admin.on') : t('admin.off') }}</span>
         </label>
       </section>
     </div>

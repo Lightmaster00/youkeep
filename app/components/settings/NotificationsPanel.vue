@@ -29,7 +29,7 @@
             <span class="section-desc">{{ target.type }} — {{ target.events.length ? target.events.join(', ') : t('admin.noEvents') }}</span>
             <label class="advanced-switch" style="margin-left: auto;">
               <input type="checkbox" :checked="target.enabled" data-testid="notification-enabled" @change="toggleEnabled(target, ($event.target as HTMLInputElement).checked)" />
-              <span>{{ target.enabled ? 'On' : t('admin.off') }}</span>
+              <span>{{ target.enabled ? t('admin.on') : t('admin.off') }}</span>
             </label>
           </div>
           <div class="notification-row-actions">

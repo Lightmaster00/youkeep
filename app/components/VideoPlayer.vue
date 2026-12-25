@@ -145,6 +145,7 @@
               :value="currentVolume"
               @input="setVolume($event)"
               class="volume-slider"
+              :aria-label="t('music.player.volume')"
             />
           </div>
 
