@@ -221,7 +221,8 @@
     "totpPasswordWrong": "密码不正确。",
     "totpProofRequired": "请先在下方输入密码和验证码。",
     "totpSetupRequired": "你的管理员要求启用双因素认证。请设置后继续。",
-    "tvLinkHint": "连接电视：在手机上打开 YouKeep 应用，选择“连接电视”，然后扫描电视上显示的二维码。"
+    "tvLinkHint": "连接电视：在手机上打开 YouKeep 应用，选择“连接电视”，然后扫描电视上显示的二维码。",
+    "tvAppsLink": "三星和 LG 电视应用"
   },
   "video": {
     "views": "{views} 次观看",
@@ -1086,7 +1087,18 @@
     "step2": "在设置中选择“连接电视”。",
     "step3": "扫描电视上显示的二维码，然后确认。",
     "codeShown": "电视上显示的代码",
-    "openApp": "在 YouKeep 应用中打开"
+    "openApp": "在 YouKeep 应用中打开",
+    "installTitle": "安装电视应用",
+    "installIntro": "免费，适用于 2019 年及以后的三星和 LG 电视。在电视的开发者模式下，从同一网络中的电脑安装。",
+    "samsung": "三星 (Tizen)",
+    "lg": "LG (webOS)",
+    "samsungHow": "打开开发者模式（应用，然后在遥控器上按 1 2 3 4 5），再用 Apps2Samsung 安装该文件。",
+    "lgHow": "用 LG 的 Developer Mode 应用打开 Dev Mode，再用 webOS Dev Manager 安装该文件。每 40 天延长一次，否则电视会删除该应用。",
+    "download": "下载（{size}）",
+    "version": "版本 {version}",
+    "guide": "分步指南",
+    "notOffered": "此服务器没有提供电视应用。你可以在 GitHub 上的 YouKeep 页面下载。",
+    "connectTitle": "连接电视"
   },
   "prefs": {
     "density": "网格密度",

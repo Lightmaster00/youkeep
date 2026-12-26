@@ -221,7 +221,8 @@
     "totpPasswordWrong": "La password non è corretta.",
     "totpProofRequired": "Inserisci prima la password e un codice qui sotto.",
     "totpSetupRequired": "Il tuo amministratore richiede l'autenticazione a due fattori. Configurala per continuare.",
-    "tvLinkHint": "Per una TV: apri l'app YouKeep sul telefono, scegli Collega una TV e scansiona il codice QR mostrato sulla TV."
+    "tvLinkHint": "Per una TV: apri l'app YouKeep sul telefono, scegli Collega una TV e scansiona il codice QR mostrato sulla TV.",
+    "tvAppsLink": "App per TV Samsung e LG"
   },
   "video": {
     "views": "{views} visualizzazioni",
@@ -1086,7 +1087,18 @@
     "step2": "In Impostazioni, scegli Collega una TV.",
     "step3": "Scansiona il codice QR mostrato sulla TV e conferma.",
     "codeShown": "Codice mostrato sulla TV",
-    "openApp": "Apri nell'app YouKeep"
+    "openApp": "Apri nell'app YouKeep",
+    "installTitle": "Installa l'app per TV",
+    "installIntro": "Gratuita, per TV Samsung e LG dal 2019 in poi. Si installa nella modalità sviluppatore della TV, da un computer della stessa rete.",
+    "samsung": "Samsung (Tizen)",
+    "lg": "LG (webOS)",
+    "samsungHow": "Attiva la modalità sviluppatore (App, poi 1 2 3 4 5 sul telecomando), poi installa il file con Apps2Samsung.",
+    "lgHow": "Attiva il Dev Mode con l'app Developer Mode di LG, poi installa il file con webOS Dev Manager. Estendilo ogni 40 giorni, altrimenti la TV rimuove l'app.",
+    "download": "Scarica ({size})",
+    "version": "Versione {version}",
+    "guide": "Guida passo passo",
+    "notOffered": "Questo server non offre l'app per TV. Puoi scaricarla dalla pagina di YouKeep su GitHub.",
+    "connectTitle": "Collega la TV"
   },
   "prefs": {
     "density": "Densità della griglia",

@@ -221,7 +221,8 @@
     "totpPasswordWrong": "The password is not correct.",
     "totpProofRequired": "Enter your password and a code below first.",
     "totpSetupRequired": "Your administrator requires two-factor authentication. Please set it up to continue.",
-    "tvLinkHint": "For a TV: open the YouKeep app on your phone, choose Connect a TV and scan the QR code the TV shows."
+    "tvLinkHint": "For a TV: open the YouKeep app on your phone, choose Connect a TV and scan the QR code the TV shows.",
+    "tvAppsLink": "Apps for Samsung and LG TVs"
   },
   "video": {
     "views": "{views} views",
@@ -1086,7 +1087,18 @@
     "step2": "In Settings, choose Connect a TV.",
     "step3": "Scan the QR code shown on the TV, then confirm.",
     "codeShown": "Code shown on the TV",
-    "openApp": "Open in the YouKeep app"
+    "openApp": "Open in the YouKeep app",
+    "installTitle": "Install the TV app",
+    "installIntro": "Free, for Samsung and LG TVs from 2019 on. It installs in the TV's developer mode, from a computer on the same network.",
+    "samsung": "Samsung (Tizen)",
+    "lg": "LG (webOS)",
+    "samsungHow": "Turn on Developer mode (Apps, then 1 2 3 4 5 on the remote), then install the file with Apps2Samsung.",
+    "lgHow": "Turn on Dev Mode with LG's Developer Mode app, then install the file with webOS Dev Manager. Extend it every 40 days, or the TV removes the app.",
+    "download": "Download ({size})",
+    "version": "Version {version}",
+    "guide": "Step-by-step guide",
+    "notOffered": "This server has no TV app to offer. You can download it from YouKeep's page on GitHub.",
+    "connectTitle": "Connect the TV"
   },
   "prefs": {
     "density": "Grid density",

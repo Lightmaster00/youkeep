@@ -1,5 +1,8 @@
-# Build stage
-FROM node:24-alpine AS builder
+# Build stage. It runs on the machine that builds (amd64 in CI) even for the
+# arm64 image: emulating the whole Nuxt build is very slow. The output has no
+# per-machine code but better-sqlite3, which ships a prebuilt binary for every
+# platform (linuxmusl-arm64 included) and picks the right one when it loads.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS builder
 WORKDIR /app
 
 # Install compilation dependencies for better-sqlite3 native build on Alpine
@@ -26,6 +29,18 @@ COPY LICENSE ./LICENSE
 COPY entrypoint.sh ./entrypoint.sh
 
 RUN chmod +x ./entrypoint.sh
+
+# The free Samsung and LG TV apps, offered for download on the /tv page. They
+# come from the release "tv-apps" of this repository and are not covered by
+# the AGPL (see docs/TV_APPS.md). If they cannot be fetched, the page says so.
+# TV_APPS_REFRESH: any new value fetches them again (CI passes its run id).
+ARG TV_APPS_URL=https://github.com/Lightmaster00/youkeep/releases/download/tv-apps
+ARG TV_APPS_REFRESH=0
+RUN mkdir -p /app/tv-apps \
+ && for f in tv-apps.json youkeep-samsung.wgt youkeep-lg.ipk; do \
+      curl -fsSL --retry 2 --max-time 60 -o "/app/tv-apps/$f" "$TV_APPS_URL/$f" || rm -f "/app/tv-apps/$f"; \
+    done \
+ && echo "TV apps ($TV_APPS_REFRESH):" && ls /app/tv-apps
 
 ENV PORT=3000
 ENV HOST=0.0.0.0
