@@ -43,7 +43,7 @@ describe('/podcasts/subscribed', () => {
     // Known from the lists: no status lookups.
     expect(called('/api/podcasts/follows/status')).toHaveLength(0);
     expect(called('/api/podcasts/episodes/progress/status')).toHaveLength(0);
-    expect(w.findAll('.show-follow-btn').map((b) => b.text())).toEqual(['Following', 'Following']);
+    expect(w.findAll('.show-follow-btn').map((b) => b.find('.show-follow-text').text())).toEqual(['Following', 'Following']);
     const continueRow = w.find('.continue-row');
     expect(continueRow.find('[role="progressbar"]').attributes('aria-valuenow')).toBe('50');
     expect(called('/api/podcasts/subscribed-episodes')[0]![1]).toEqual({ params: { limit: 30, offset: 0 } });
@@ -93,7 +93,7 @@ describe('Continue listening on the Podcasts library', () => {
     };
     const w = await mountSuspended(LibraryPage);
     await flushPromises();
-    expect(w.find('.continue-row .media-card-title').text()).toBe('Episode 5');
+    expect(w.find('.continue-row .media-card-title-text').text()).toBe('Episode 5');
     expect(w.findAll('.show-card')).toHaveLength(1);
   });
 

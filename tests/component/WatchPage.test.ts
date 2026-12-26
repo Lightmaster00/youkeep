@@ -221,7 +221,7 @@ describe('watch page sidebar: related videos', () => {
     expect(frames).toHaveLength(2);
     for (const f of frames) expect(f.classes()).toEqual(expect.arrayContaining(['media-frame', 'media-frame--video']));
     const srcs = w.findAll('.recommendation-card img.rec-thumbnail-img').map((i) => i.attributes('src'));
-    expect(srcs).toEqual(['https://i.ytimg.com/vi/r1/mqdefault.jpg', '/downloads/c/r2.jpg?w=320']);
+    expect(srcs).toEqual([`/api/artwork?u=${encodeURIComponent('https://i.ytimg.com/vi/r1/mqdefault.jpg')}`, '/downloads/c/r2.jpg?w=320']);
     expect(w.findAll('.recommendation-card [data-testid="short-badge"]')).toHaveLength(0);
     w.unmount();
   });

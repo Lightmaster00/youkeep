@@ -29,13 +29,15 @@ describe('keyboard-operable cards', () => {
     expect(w.find('a.video-title-link').exists()).toBe(false);
   });
 
-  it('MusicTrackCard plays on Enter and Space', async () => {
+  it('MusicTrackCard plays from its title button (keyboard) and from a click on the card', async () => {
     const track = { id: 't1', title: 'Song', local_file_path: '/a.mp3' };
     const w = await mountSuspended(MusicTrackCard, { props: { track } });
-    const card = w.find('[role="button"]');
-    expect(card.attributes('tabindex')).toBe('0');
-    await card.trigger('keydown', { key: 'Enter' });
-    await card.trigger('keydown', { key: ' ' });
+    // No button role on the card: it holds a link and buttons of its own.
+    expect(w.find('[role="button"]').exists()).toBe(false);
+    const play = w.find('[data-testid="play-t1"]');
+    expect(play.element.tagName).toBe('BUTTON');
+    await play.trigger('click');
+    await w.find('.media-card').trigger('click');
     expect(w.emitted('play')).toHaveLength(2);
   });
 

@@ -15,8 +15,14 @@ describe('thumbUrl', () => {
     expect(thumbUrl('/downloads/c/v.jpg?w=160', 320)).toBe('/downloads/c/v.jpg?w=160');
   });
 
-  it('leaves external URLs, data URIs and empty values unchanged', () => {
-    for (const src of ['https://i.ytimg.com/vi/x/hqdefault.jpg', 'https://is1-ssl.mzstatic.com/a.jpg', 'data:image/svg+xml;utf8,<svg/>', '/downloadsX/a.jpg', '/api/downloads/a.jpg', '//downloads/a.jpg']) {
+  it('sends external images through YouKeep\'s copy', () => {
+    for (const src of ['https://i.ytimg.com/vi/x/hqdefault.jpg', 'https://is1-ssl.mzstatic.com/a.jpg', 'http://feeds.example/c.png']) {
+      expect(thumbUrl(src, 320)).toBe(`/api/artwork?u=${encodeURIComponent(src)}`);
+    }
+  });
+
+  it('leaves data URIs, other paths and empty values unchanged', () => {
+    for (const src of ['data:image/svg+xml;utf8,<svg/>', '/downloadsX/a.jpg', '/api/downloads/a.jpg', '//downloads/a.jpg']) {
       expect(thumbUrl(src, 320)).toBe(src);
     }
     expect(thumbUrl(null, 320)).toBeNull();
@@ -29,12 +35,14 @@ describe('thumbUrl', () => {
   });
 });
 
+const yt = (u: string) => `/api/artwork?u=${encodeURIComponent(u)}`;
+
 describe('youtubeThumb / videoThumbSrc', () => {
   it('uses the 16:9 mqdefault for a long video (hqdefault is 4:3 with black bars)', async () => {
     const { youtubeThumb, videoThumbSrc } = await import('../../app/utils/thumb');
-    expect(youtubeThumb('abc')).toBe('https://i.ytimg.com/vi/abc/mqdefault.jpg');
-    expect(videoThumbSrc({ id: 'abc' }, 480)).toBe('https://i.ytimg.com/vi/abc/mqdefault.jpg');
-    expect(videoThumbSrc({ id: 'abc', local_thumbnail_path: null }, 480)).toBe('https://i.ytimg.com/vi/abc/mqdefault.jpg');
+    expect(youtubeThumb('abc')).toBe(yt('https://i.ytimg.com/vi/abc/mqdefault.jpg'));
+    expect(videoThumbSrc({ id: 'abc' }, 480)).toBe(yt('https://i.ytimg.com/vi/abc/mqdefault.jpg'));
+    expect(videoThumbSrc({ id: 'abc', local_thumbnail_path: null }, 480)).toBe(yt('https://i.ytimg.com/vi/abc/mqdefault.jpg'));
   });
 
   it('prefers the resized local thumbnail', async () => {
@@ -44,18 +52,18 @@ describe('youtubeThumb / videoThumbSrc', () => {
 
   it('keeps hqdefault for a Short: its pillarboxed vertical frame fills a 9:16 cover box exactly', async () => {
     const { youtubeThumb, videoThumbSrc } = await import('../../app/utils/thumb');
-    expect(youtubeThumb('s1', 'short')).toBe('https://i.ytimg.com/vi/s1/hqdefault.jpg');
-    expect(videoThumbSrc({ id: 's1', is_short: 1 }, 480)).toBe('https://i.ytimg.com/vi/s1/hqdefault.jpg');
+    expect(youtubeThumb('s1', 'short')).toBe(yt('https://i.ytimg.com/vi/s1/hqdefault.jpg'));
+    expect(videoThumbSrc({ id: 's1', is_short: 1 }, 480)).toBe(yt('https://i.ytimg.com/vi/s1/hqdefault.jpg'));
   });
 
   it('asks for the 16:9 maxresdefault for the home hero', async () => {
     const { youtubeThumb } = await import('../../app/utils/thumb');
-    expect(youtubeThumb('h1', 'hero')).toBe('https://i.ytimg.com/vi/h1/maxresdefault.jpg');
+    expect(youtubeThumb('h1', 'hero')).toBe(yt('https://i.ytimg.com/vi/h1/maxresdefault.jpg'));
   });
 
   it('encodes the id and returns an empty string without one', async () => {
     const { youtubeThumb } = await import('../../app/utils/thumb');
-    expect(youtubeThumb('a/b?c')).toBe('https://i.ytimg.com/vi/a%2Fb%3Fc/mqdefault.jpg');
+    expect(youtubeThumb('a/b?c')).toBe(yt('https://i.ytimg.com/vi/a%2Fb%3Fc/mqdefault.jpg'));
     expect(youtubeThumb('')).toBe('');
     expect(youtubeThumb(undefined)).toBe('');
   });

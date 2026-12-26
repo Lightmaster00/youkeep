@@ -1,25 +1,25 @@
 <template>
   <div class="activity-card glass-panel" data-testid="overview-activity">
     <div class="activity-head">
-      <h3>Activity</h3>
-      <NuxtLink to="/settings?tab=downloads" class="btn btn-secondary-dark btn-sm" data-testid="activity-open-downloads">Open Downloads</NuxtLink>
+      <h3>{{ t('admin.activity') }}</h3>
+      <NuxtLink to="/settings?tab=downloads" class="btn btn-secondary-dark btn-sm" data-testid="activity-open-downloads">{{ t('admin.openDownloads') }}</NuxtLink>
     </div>
-    <p v-if="!counts" class="section-desc">Loading...</p>
+    <p v-if="!counts" class="section-desc">{{ t('admin.loading') }}</p>
     <template v-else>
       <p class="activity-summary" data-testid="activity-summary">{{ summary }}</p>
-      <p v-if="pausedTotal > 0" class="activity-paused" data-testid="activity-paused">+{{ pausedTotal }} waiting on paused sources (resume a channel, artist or show to download them)</p>
+      <p v-if="pausedTotal > 0" class="activity-paused" data-testid="activity-paused">{{ t('admin.waitingOnPausedSourcesResumeA', { pausedTotal }) }}</p>
       <ul class="activity-list">
         <li v-for="row in rows" :key="row.key" :data-testid="`activity-${row.key}`">
           <span class="activity-label">{{ row.label }}</span>
           <span>
-            {{ row.downloading }} downloading · {{ row.pending }} queued
-            <span v-if="row.pausedPending" class="activity-paused" :data-testid="`activity-${row.key}-paused`">+{{ row.pausedPending }} waiting on paused sources</span>
+            {{ t('admin.downloadingQueued2', { downloading: row.downloading, pending: row.pending }) }}
+            <span v-if="row.pausedPending" class="activity-paused" :data-testid="`activity-${row.key}-paused`">{{ t('admin.waitingOnPausedSources', { pausedPending: row.pausedPending }) }}</span>
           </span>
         </li>
       </ul>
     </template>
     <div class="activity-sync">
-      <h4 class="activity-sync-title">Automatic sync</h4>
+      <h4 class="activity-sync-title">{{ t('admin.automaticSync') }}</h4>
       <AutoSyncCard compact />
     </div>
   </div>
@@ -30,21 +30,22 @@ import { computed, onMounted } from 'vue';
 import { useActiveCounts } from '~/composables/useActiveCounts';
 import AutoSyncCard from '~/components/settings/AutoSyncCard.vue';
 
+const { t } = useI18n();
 const { counts, downloadingTotal, queuedTotal, pausedTotal, fetchActiveCounts } = useActiveCounts();
 
 const rows = computed(() => {
   const c = counts.value;
   if (!c) return [];
   return [
-    { key: 'video', label: 'Videos', ...c.video },
-    { key: 'music', label: 'Music', ...c.music },
-    { key: 'podcasts', label: 'Podcasts', ...c.podcasts },
+    { key: 'video', label: t('admin.videos'), ...c.video },
+    { key: 'music', label: t('admin.music'), ...c.music },
+    { key: 'podcasts', label: t('admin.podcasts'), ...c.podcasts },
   ];
 });
 
 const summary = computed(() =>
   downloadingTotal.value === 0 && queuedTotal.value === 0
-    ? 'Nothing is downloading'
+    ? t('admin.nothingIsDownloading')
     : `${downloadingTotal.value} downloading now, ${queuedTotal.value} queued`,
 );
 

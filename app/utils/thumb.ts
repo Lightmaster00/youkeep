@@ -11,9 +11,20 @@ const LOCAL_FILE_URL = /^\/downloads(?:-music|-podcasts|-dearrow)?\//;
  * iTunes covers, data: URIs) and empty values come back unchanged.
  */
 export function thumbUrl<T extends string | null | undefined>(src: T, width: ThumbWidth): T | string {
-  if (!src || !LOCAL_FILE_URL.test(src)) return src;
+  if (!src) return src;
+  if (!LOCAL_FILE_URL.test(src)) return artUrl(src);
   if (/[?&]w=/.test(src)) return src;
   return `${src}${src.includes('?') ? '&' : '?'}w=${width}`;
+}
+
+/**
+ * An avatar or cover from another server (YouTube, Apple, a podcast host),
+ * through YouKeep's copy (/api/artwork): the browser never asks those servers
+ * itself. Local files, data: URIs and empty values come back unchanged.
+ */
+export function artUrl<T extends string | null | undefined>(src: T): T | string {
+  if (!src || !/^https?:\/\//i.test(src)) return src;
+  return `/api/artwork?u=${encodeURIComponent(src)}`;
 }
 
 /**
@@ -25,7 +36,7 @@ export function thumbUrl<T extends string | null | undefined>(src: T, width: Thu
  */
 export function youtubeThumb(id: string | null | undefined, kind: 'video' | 'short' | 'hero' = 'video'): string {
   if (!id) return '';
-  return `https://i.ytimg.com/vi/${encodeURIComponent(id)}/${YOUTUBE_THUMB_FILE[kind]}.jpg`;
+  return artUrl(`https://i.ytimg.com/vi/${encodeURIComponent(id)}/${YOUTUBE_THUMB_FILE[kind]}.jpg`);
 }
 
 // 'hero' (the home banner) asks for the 1280x720 maxresdefault, also 16:9,

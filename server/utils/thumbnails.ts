@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { getQuery, type H3Event } from 'h3';
 import { getDataDir } from './dataDir';
+import { sweepArtwork } from './artworkCache';
 import { hasEnoughDiskSpace } from './concurrency';
 import { buildSpawnEnv } from './ytdlp';
 import { streamForResponse } from './mediaResponse';
@@ -313,6 +314,8 @@ export function startThumbCacheSweep(intervalMs: number = THUMB_SWEEP_INTERVAL_M
       try {
         const removed = sweepThumbCache();
         if (removed > 0) console.log(`[thumbs] Removed ${removed} cached thumbnail(s) unused for 90 days.`);
+        const art = sweepArtwork();
+        if (art > 0) console.log(`[thumbs] Removed ${art} cover(s) and avatar(s) unused for 180 days.`);
       } catch (err) {
         console.error('[thumbs] Thumbnail cache sweep failed:', err);
       }

@@ -873,6 +873,16 @@ textarea.form-input {
 }
 .media-card.now-playing { border-color: var(--accent-primary); }
 .media-card.now-playing .media-card-title { color: var(--accent-primary); }
+.media-card-play {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.media-card-play:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; border-radius: 4px; }
 .media-card.is-unplayable { cursor: default; opacity: 0.6; }
 .media-card-cover {
   width: 120px;

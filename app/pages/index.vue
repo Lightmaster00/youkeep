@@ -49,7 +49,7 @@
             :to="`/channels?channelId=${channel.id}`"
             class="search-channel-pill"
           >
-            <img :src="channel.avatar_url || fallbackAvatar" @error="handleAvatarError" class="pill-avatar" alt="" />
+            <img :src="artUrl(channel.avatar_url) || fallbackAvatar" @error="handleAvatarError" class="pill-avatar" alt="" />
             <div class="pill-info">
               <span class="pill-name">{{ channel.title }}</span>
               <span class="pill-count">{{ t('video.count', channel.total_count ?? 0) }}</span>
@@ -158,7 +158,7 @@
 
 <script setup lang="ts">
 import { setImageFallback } from '~/utils/imageFallback';
-import { youtubeThumb } from '~/utils/thumb';
+import { youtubeThumb, artUrl } from '~/utils/thumb';
 import { formatViewCount } from '~/utils/formatCount';
 import { ref, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';

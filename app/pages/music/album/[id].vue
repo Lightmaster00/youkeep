@@ -17,7 +17,7 @@
         @shuffle="shuffleAll(tracks)"
       >
         <template v-if="album.coverUrl" #art>
-          <img :src="album.coverUrl" class="ap-cover" alt="" @error="hideCover" />
+          <img :src="artUrl(album.coverUrl)" class="ap-cover" alt="" @error="hideCover" />
         </template>
         <template #title>
           <h1 class="page-title ap-title">{{ album.title }}</h1>
@@ -66,6 +66,7 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuth } from '~/composables/useAuth';

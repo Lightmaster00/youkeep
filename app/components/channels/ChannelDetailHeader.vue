@@ -3,7 +3,7 @@
     <!-- Channel Banner -->
     <div
       class="channel-banner-container glass-panel"
-      :style="channel.banner_url ? { backgroundImage: `${cssUrl(channel.banner_url)}, linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%)`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}"
+      :style="channel.banner_url ? { backgroundImage: `${cssUrl(artUrl(channel.banner_url))}, linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%)`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}"
     >
       <div class="banner-overlay"></div>
     </div>
@@ -11,7 +11,7 @@
     <!-- Channel Profile Header -->
     <div class="channel-profile-header">
       <img
-        :src="channel.avatar_url || 'data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23666\'><circle cx=\'12\' cy=\'12\' r=\'10\'></circle><path d=\'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z\'></path></svg>'"
+        :src="artUrl(channel.avatar_url) || 'data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23666\'><circle cx=\'12\' cy=\'12\' r=\'10\'></circle><path d=\'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z\'></path></svg>'"
         @error="handleAvatarError"
         class="channel-profile-avatar"
         :alt="t('video.avatar')"
@@ -83,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { apiErrorMessage } from '~/utils/apiError';
 import { cssUrl } from '~/utils/cssUrl';
 import { FALLBACK_AVATAR, setImageFallback } from '~/utils/imageFallback';

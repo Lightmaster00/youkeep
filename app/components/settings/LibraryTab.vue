@@ -2,8 +2,8 @@
   <div class="tab-pane library-tab">
     <div class="downloads-header-panel glass-panel">
       <div class="header-text">
-        <h2>Library</h2>
-        <p>Choose what YouKeep follows. New videos, tracks and episodes from everything you follow are downloaded automatically.</p>
+        <h2>{{ t('admin.library') }}</h2>
+        <p>{{ t('admin.chooseWhatYoukeepFollowsNewVideos') }}</p>
       </div>
     </div>
 
@@ -22,6 +22,7 @@ import LibrarySourceSection from '~/components/settings/LibrarySourceSection.vue
 import { LIBRARY_SOURCES } from '~/utils/librarySources';
 import { LIBRARY_SECTIONS, type LibrarySection } from '~/utils/settingsTabs';
 
+const { t } = useI18n();
 const props = defineProps<{ section: LibrarySection | null }>();
 
 const openSection = ref<LibrarySection | null>(props.section);

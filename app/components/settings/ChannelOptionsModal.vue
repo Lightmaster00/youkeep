@@ -1,43 +1,43 @@
 <template>
-  <BaseModal :show="!!channelId" :title="`Options for ${channelName}`" @close="$emit('close')">
-    <p v-if="loading" class="section-desc">Loading...</p>
-    <p v-else-if="loadError" class="settings-error-msg">Couldn't load this channel's options.</p>
+  <BaseModal :show="!!channelId" :title="t('admin.optionsFor', { channelName })" @close="$emit('close')">
+    <p v-if="loading" class="section-desc">{{ t('admin.loading') }}</p>
+    <p v-else-if="loadError" class="settings-error-msg">{{ t('admin.couldnTLoadThisChannelS') }}</p>
     <form v-else class="channel-options-form" data-testid="channel-options-form" @submit.prevent="save">
-      <span class="form-label">Download</span>
+      <span class="form-label">{{ t('admin.download') }}</span>
       <div class="channel-options-checks">
-        <label class="checkbox-container"><input v-model="form.downloadVideos" type="checkbox" data-testid="opt-videos" /><span class="checkmark"></span>Videos</label>
-        <label class="checkbox-container"><input v-model="form.downloadShorts" type="checkbox" data-testid="opt-shorts" /><span class="checkmark"></span>Shorts</label>
-        <label class="checkbox-container"><input v-model="form.downloadLives" type="checkbox" data-testid="opt-lives" /><span class="checkmark"></span>Live recordings</label>
+        <label class="checkbox-container"><input v-model="form.downloadVideos" type="checkbox" data-testid="opt-videos" /><span class="checkmark"></span>{{ t('admin.videos') }}</label>
+        <label class="checkbox-container"><input v-model="form.downloadShorts" type="checkbox" data-testid="opt-shorts" /><span class="checkmark"></span>{{ t('admin.shorts') }}</label>
+        <label class="checkbox-container"><input v-model="form.downloadLives" type="checkbox" data-testid="opt-lives" /><span class="checkmark"></span>{{ t('admin.liveRecordings') }}</label>
       </div>
-      <p class="section-desc">Turning a type off also removes its videos that are still queued.</p>
+      <p class="section-desc">{{ t('admin.turningATypeOffAlsoRemoves') }}</p>
 
       <div class="form-group">
-        <label class="form-label" for="channel-opt-date">Only videos published after (optional)</label>
+        <label class="form-label" for="channel-opt-date">{{ t('admin.onlyVideosPublishedAfterOptional') }}</label>
         <input id="channel-opt-date" v-model="form.dateAfter" type="date" class="form-input" data-testid="opt-date" />
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="channel-opt-quality">Download quality</label>
+        <label class="form-label" for="channel-opt-quality">{{ t('admin.downloadQuality') }}</label>
         <select id="channel-opt-quality" v-model="form.downloadQuality" class="form-select" data-testid="opt-quality">
-          <option value="">Channel default ({{ globalQualityLabel }})</option>
-          <option v-for="q in QUALITIES" :key="q" :value="q" :disabled="q === 'audio' && !ffmpegAvailable" :title="q === 'audio' && !ffmpegAvailable ? 'Audio-only needs ffmpeg on the server.' : undefined">
-            {{ q === 'best' ? 'Best available' : q === 'audio' ? 'Audio only' : `${q}p max` }}{{ q === 'audio' && !ffmpegAvailable ? ' (needs ffmpeg)' : '' }}
+          <option value="">{{ t('admin.channelDefault', { globalQualityLabel }) }}</option>
+          <option v-for="q in QUALITIES" :key="q" :value="q" :disabled="q === 'audio' && !ffmpegAvailable" :title="q === 'audio' && !ffmpegAvailable ? t('admin.audioOnlyNeedsFfmpegOnThe') : undefined">
+            {{ q === 'best' ? t('admin.bestAvailable') : q === 'audio' ? t('admin.audioOnly') : `${q}p max` }}{{ q === 'audio' && !ffmpegAvailable ? t('admin.needsFfmpeg') : '' }}
           </option>
         </select>
-        <p class="section-desc">Applies to future downloads only; existing files are never re-downloaded.</p>
+        <p class="section-desc">{{ t('admin.appliesToFutureDownloadsOnlyExisting') }}</p>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="channel-opt-folder">Save folder (leave empty for the default)</label>
+        <label class="form-label" for="channel-opt-folder">{{ t('admin.saveFolderLeaveEmptyForThe') }}</label>
         <input id="channel-opt-folder" v-model="form.customSavePath" type="text" class="form-input" data-testid="opt-folder" />
-        <p class="section-desc">YouKeep adds a folder per channel and per video inside this folder.</p>
+        <p class="section-desc">{{ t('admin.youkeepAddsAFolderPerChannel') }}</p>
       </div>
 
       <RetentionSettings :channel-id="channelId" :form="form" />
 
       <div class="channel-options-actions">
-        <button type="button" class="btn btn-secondary" @click="$emit('close')">Cancel</button>
-        <button type="submit" class="btn btn-primary" :disabled="saving" data-testid="opt-save">{{ saving ? 'Saving...' : 'Save' }}</button>
+        <button type="button" class="btn btn-secondary" @click="$emit('close')">{{ t('admin.cancel') }}</button>
+        <button type="submit" class="btn btn-primary" :disabled="saving" data-testid="opt-save">{{ saving ? t('admin.saving') : t('admin.save') }}</button>
       </div>
     </form>
   </BaseModal>
@@ -49,6 +49,7 @@ import BaseModal from '~/components/BaseModal.vue';
 import RetentionSettings from '~/components/settings/RetentionSettings.vue';
 import { useToast } from '~/composables/useToast';
 
+const { t } = useI18n();
 const props = defineProps<{ channelId: string | null; channelName: string }>();
 const emit = defineEmits<{ close: []; saved: [] }>();
 
@@ -121,11 +122,11 @@ async function save() {
         retentionShortsSeparate: form.retentionShortsSeparate,
       },
     });
-    toast.success('Channel options saved.');
+    toast.success(t('admin.channelOptionsSaved'));
     emit('saved');
     emit('close');
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not save the channel options.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotSaveTheChannelOptions'));
     // Show what the server actually kept.
     await load(id);
   } finally {

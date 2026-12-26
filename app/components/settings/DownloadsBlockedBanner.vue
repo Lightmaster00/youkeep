@@ -1,12 +1,13 @@
 <template>
   <div v-if="reason" class="downloads-blocked-banner" role="alert" data-testid="downloads-blocked">
-    Downloads are paused: {{ reasonText }}. Check that the downloads folder is mounted and writable.
+    {{ t('admin.downloadsArePausedCheckThatThe', { reasonText }) }}
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useDownloadsBlockedReason } from '~/composables/useActiveCounts';
+const { t } = useI18n();
 
 // Filled by the active-counts poll and the downloader log (both report
 // blockedReason when the downloads folder is missing or read-only).

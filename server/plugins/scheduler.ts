@@ -12,6 +12,7 @@ import { resetStalePodcastDownloads, startPodcastQueueWorker, initPodcastSchedul
 import { scheduleStartupAlbumMatch } from '../utils/albumMatchRunner';
 import { scheduleStartupMetadataBackfill } from '../utils/metadataBackfill';
 import { startThumbCacheSweep, sweepThumbCache } from '../utils/thumbnails';
+import { sweepArtwork } from '../utils/artworkCache';
 import { startAfterUpdate } from '../utils/startup';
 import { resetSyncAllFlags } from '../utils/concurrency';
 import { runInBackground } from '../utils/background';
@@ -60,6 +61,8 @@ export default defineNitroPlugin((nitroApp) => {
   try {
     const removed = sweepThumbCache();
     if (removed > 0) console.log(`YouKeep Scheduler Plugin: removed ${removed} old cached thumbnail(s).`);
+    const art = sweepArtwork();
+    if (art > 0) console.log(`YouKeep Scheduler Plugin: removed ${art} cover(s) and avatar(s) unused for 180 days.`);
   } catch (err) {
     console.error('YouKeep Scheduler Plugin: thumbnail cache sweep failed:', err);
   }

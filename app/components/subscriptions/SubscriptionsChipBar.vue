@@ -33,7 +33,7 @@
     >
       <span class="chip__avatar-wrap">
         <img
-          :src="channel.avatar_url || FALLBACK_AVATAR"
+          :src="artUrl(channel.avatar_url) || FALLBACK_AVATAR"
           class="chip__avatar"
           alt=""
           width="24"
@@ -51,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { ref } from 'vue';
 import { FALLBACK_AVATAR, setImageFallback } from '~/utils/imageFallback';
 

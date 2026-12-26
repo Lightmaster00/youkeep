@@ -6,8 +6,8 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
       </div>
         <div>
-          <h3>Modules</h3>
-          <p class="section-desc">Turn each space on or off for everyone except admins. A space that is off disappears from the menus and stops downloading and syncing in the background; its files and data are kept. Admins can still open it.</p>
+          <h3>{{ t('admin.modules') }}</h3>
+          <p class="section-desc">{{ t('admin.turnEachSpaceOnOrOff') }}</p>
         </div>
       </div>
     <div class="mt-3" style="display: flex; flex-direction: column; gap: 12px;">
@@ -19,7 +19,7 @@
         <span>
           <strong>{{ m.label }}</strong>
           <span class="section-desc" style="display: block; margin: 2px 0 0;">{{ m.description }}</span>
-          <span v-if="isLastEnabledModule(m.id)" class="section-desc" style="display: block; margin: 2px 0 0;">At least one space must stay on.</span>
+          <span v-if="isLastEnabledModule(m.id)" class="section-desc" style="display: block; margin: 2px 0 0;">{{ t('admin.atLeastOneSpaceMustStay') }}</span>
         </span>
         <span style="display: flex; align-items: center; gap: 8px; white-space: nowrap;">
           <input
@@ -28,7 +28,7 @@
             :disabled="savingModuleId !== null || isLastEnabledModule(m.id)"
             @change="onModuleChange(m.id, $event)"
           />
-          <span>{{ modules[m.id] ? 'On' : 'Off' }}</span>
+          <span>{{ modules[m.id] ? t('admin.on') : t('admin.off') }}</span>
         </span>
       </label>
     </div>
@@ -40,8 +40,8 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
       </div>
         <div>
-          <h3>Default display</h3>
-          <p class="section-desc">Starting display settings for the whole server, for guests and users. Each user can change them from their account.</p>
+          <h3>{{ t('admin.defaultDisplay') }}</h3>
+          <p class="section-desc">{{ t('admin.startingDisplaySettingsForTheWhole') }}</p>
         </div>
       </div>
     <div class="mt-3">
@@ -55,8 +55,8 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
       </div>
         <div>
-          <h3>Search providers</h3>
-          <p class="section-desc">Optional API keys that give better results when you search for podcasts and YouTube channels to follow, and how the search bar at the top of the page works.</p>
+          <h3>{{ t('admin.searchProviders') }}</h3>
+          <p class="section-desc">{{ t('admin.optionalApiKeysThatGiveBetter') }}</p>
         </div>
       </div>
     <div v-for="platform in searchPlatforms" :key="platform.id" class="mt-3 pt-3 border-t">
@@ -66,7 +66,7 @@
           <input
             type="password"
             v-model="platformDrafts[platform.id]!.apiKey"
-            :placeholder="secretPlaceholder('API key', platform.apiKeyConfigured, platform.apiKeyHint)"
+            :placeholder="secretPlaceholder(t('admin.apiKey'), platform.apiKeyConfigured, platform.apiKeyHint)"
             :aria-label="`${platformLabels[platform.id]} API key`"
             autocomplete="off"
             class="form-input settings-search-input"
@@ -81,12 +81,12 @@
           data-testid="platform-clear-key"
           :disabled="savingPlatformId === platform.id"
           @click="clearPlatformSecret(platform.id, 'clearApiKey')"
-        >Clear key</button>
+        >{{ t('admin.clearKey') }}</button>
         <div class="search-input-wrapper" v-if="platform.id === 'podcastindex'">
           <input
             type="password"
             v-model="platformDrafts[platform.id]!.apiSecret"
-            :placeholder="secretPlaceholder('API secret', platform.apiSecretConfigured, platform.apiSecretHint)"
+            :placeholder="secretPlaceholder(t('admin.apiSecret'), platform.apiSecretConfigured, platform.apiSecretHint)"
             :aria-label="`${platformLabels[platform.id]} API secret`"
             autocomplete="off"
             class="form-input settings-search-input"
@@ -101,19 +101,19 @@
           data-testid="platform-clear-secret"
           :disabled="savingPlatformId === platform.id"
           @click="clearPlatformSecret(platform.id, 'clearApiSecret')"
-        >Clear secret</button>
+        >{{ t('admin.clearSecret') }}</button>
         <button type="submit" class="btn btn-secondary-dark" :disabled="savingPlatformId === platform.id">
-          {{ savingPlatformId === platform.id ? 'Saving...' : 'Save' }}
+          {{ savingPlatformId === platform.id ? t('admin.saving') : t('admin.save') }}
         </button>
       </form>
     </div>
       <div class="mt-3 pt-3 border-t">
-        <h4 class="results-header">Header search bar</h4>
-        <p class="section-desc">Search inside the current space only, or search videos, music and podcasts together on one results page.</p>
+        <h4 class="results-header">{{ t('admin.headerSearchBar') }}</h4>
+        <p class="section-desc">{{ t('admin.searchInsideTheCurrentSpaceOnly') }}</p>
         <div class="mt-2">
           <select v-model="contentSearchMode" class="form-select" :disabled="savingContentSearchMode" @change="handleSaveContentSearchMode">
-            <option value="per_space">Current space only</option>
-            <option value="global">All spaces together</option>
+            <option value="per_space">{{ t('admin.currentSpaceOnly') }}</option>
+            <option value="global">{{ t('admin.allSpacesTogether') }}</option>
           </select>
         </div>
       </div>
@@ -127,61 +127,61 @@
       <summary class="system-summary">
         <span class="system-chevron" aria-hidden="true"></span>
         <span class="system-summary-text">
-          <span class="system-summary-title">Tools &amp; logs</span>
-          <span class="section-desc">Check and update the download engine (yt-dlp and FFmpeg), tidy the video files on disk, match music albums, see how responsive the server is and read its recent log.</span>
+          <span class="system-summary-title">{{ t('admin.toolsLogs') }}</span>
+          <span class="section-desc">{{ t('admin.checkAndUpdateTheDownloadEngine') }}</span>
         </span>
       </summary>
       <div class="system-tools-body">
-        <h4 class="results-header">Download engine</h4>
-        <p class="section-desc">Check that yt-dlp and FFmpeg work on this server.</p>
+        <h4 class="results-header">{{ t('admin.downloadEngine') }}</h4>
+        <p class="section-desc">{{ t('admin.checkThatYtDlpAndFfmpeg') }}</p>
     <div class="binary-path-box mt-3">
-      <span class="path-label">yt-dlp path:</span>
-      <code class="path-code">{{ diagnosticYtdlPath || 'Looking up...' }}</code>
+      <span class="path-label">{{ t('admin.ytDlpPath') }}</span>
+      <code class="path-code">{{ diagnosticYtdlPath || t('admin.lookingUp') }}</code>
     </div>
 
     <div class="btn-group mt-3" style="width: 100%; display: flex; gap: 10px;">
       <button @click="handleTestBinary" class="btn btn-secondary-dark flex-1" :disabled="diagnosticBinaryTesting">
-        {{ diagnosticBinaryTesting ? 'Testing...' : 'Run check' }}
+        {{ diagnosticBinaryTesting ? t('admin.testing') : t('admin.runCheck') }}
       </button>
 
       <button @click="handleUpdateYtdl" class="btn btn-secondary-dark flex-1" :disabled="updatingYtdl">
-        {{ updatingYtdl ? 'Updating...' : 'Update yt-dlp' }}
+        {{ updatingYtdl ? t('admin.updating') : t('admin.updateYtDlp') }}
       </button>
     </div>
 
     <!-- Diagnostics results panel -->
     <div v-if="diagnosticBinaryResult" class="test-result-box mt-3 border-t pt-3">
       <div class="diagnostic-status-item">
-        <span class="diagnostic-label">yt-dlp:</span>
+        <span class="diagnostic-label">{{ t('admin.ytDlp') }}</span>
         <span :class="diagnosticBinaryResult.success ? 'badge-status badge-success' : 'badge-status badge-danger'">
-          {{ diagnosticBinaryResult.success ? 'Working' : 'Error' }}
+          {{ diagnosticBinaryResult.success ? t('admin.working') : t('admin.error2') }}
         </span>
         <div v-if="diagnosticBinaryResult.success" class="diagnostic-version-sub mt-1">
-          Version: <code>{{ diagnosticBinaryResult.version }}</code>
+          {{ t('admin.version') }} <code>{{ diagnosticBinaryResult.version }}</code>
         </div>
       </div>
 
       <div class="diagnostic-status-item mt-3">
-        <span class="diagnostic-label">FFmpeg:</span>
+        <span class="diagnostic-label">{{ t('admin.ffmpeg') }}</span>
         <span :class="diagnosticBinaryResult.ffmpegAvailable ? 'badge-status badge-success' : 'badge-status badge-warning'">
-          {{ diagnosticBinaryResult.ffmpegAvailable ? 'Found' : 'Not detected' }}
+          {{ diagnosticBinaryResult.ffmpegAvailable ? t('admin.found') : t('admin.notDetected') }}
         </span>
       </div>
 
       <div v-if="!diagnosticBinaryResult.ffmpegAvailable" class="ffmpeg-warning-box mt-3">
-        <strong class="warning-title">Without FFmpeg, downloads are limited to 720p:</strong>
-        <p class="warning-desc">FFmpeg was not detected in system execution paths. Thumbnails cannot be converted to JPG, and downloads will be capped at combined formats. Install <code>ffmpeg</code> on the host system to enable high-quality (1080p, 4K) downloads.</p>
+        <strong class="warning-title">{{ t('admin.withoutFfmpegDownloadsAreLimitedTo') }}</strong>
+        <p class="warning-desc">{{ t('admin.ffmpegWasNotDetectedInSystem') }} <code>ffmpeg</code> {{ t('admin.onTheHostSystemToEnable') }}</p>
       </div>
 
       <div v-if="diagnosticBinaryResult.stderr" class="diagnostic-stderr-box mt-3">
-        <h5>Error output:</h5>
+        <h5>{{ t('admin.errorOutput') }}</h5>
         <pre class="diagnostic-pre mt-1">{{ diagnosticBinaryResult.stderr }}</pre>
       </div>
     </div>
 
     <div v-if="updatingYtdl || updateConsoleOutput" class="test-result-box mt-3 border-t pt-3">
-      <h4>Update output:</h4>
-      <pre class="diagnostic-pre mt-2">{{ updateConsoleOutput || 'Updating yt-dlp...' }}</pre>
+      <h4>{{ t('admin.updateOutput') }}</h4>
+      <pre class="diagnostic-pre mt-2">{{ updateConsoleOutput || t('admin.updatingYtDlp') }}</pre>
     </div>
 
     <TidyLibraryPanel class="mt-3" />
@@ -198,16 +198,16 @@
     <div class="logs-header">
       <div class="flex-align-center gap-10">
         <span class="terminal-dot green"></span>
-        <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: white;">Server log</h3>
+        <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: white;">{{ t('admin.serverLog') }}</h3>
       </div>
-      <button @click="fetchDiagnostics" class="btn btn-secondary-dark btn-icon-sm" title="Refresh log">
+      <button @click="fetchDiagnostics" class="btn btn-secondary-dark btn-icon-sm" :title="t('admin.refreshLog')">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
       </button>
     </div>
     <DownloadsBlockedBanner />
     <div class="logs-terminal" ref="terminalBody">
       <div v-if="diagnosticLogs.length === 0" class="log-line text-muted">
-        The log is empty.
+        {{ t('admin.theLogIsEmpty') }}
       </div>
       <div
         v-for="(log, idx) in diagnosticLogs"
@@ -226,8 +226,8 @@
       <label class="advanced-switch" style="cursor: pointer;">
         <input type="checkbox" :checked="forceTotp" :disabled="savingForceTotp" data-testid="force-totp-toggle" @change="onForceTotpChange" />
         <span>
-          <strong>Force two-factor authentication</strong><br />
-          <span class="section-desc">Accounts without it are sent to their setup page after logging in.</span>
+          <strong>{{ t('admin.forceTwoFactorAuthentication') }}</strong><br />
+          <span class="section-desc">{{ t('admin.accountsWithoutItAreSentTo') }}</span>
         </span>
       </label>
     </div>
@@ -236,8 +236,8 @@
       <label class="advanced-switch" style="cursor: pointer;">
         <input type="checkbox" :checked="requireLogin" :disabled="savingRequireLogin" data-testid="require-login-toggle" @change="onRequireLoginChange" />
         <span>
-          <strong>Visitors must sign in</strong><br />
-          <span class="section-desc">Without an account, nothing is shown, public channels included. Turn this on when you use child accounts: otherwise signing out is enough to see everything that is public. Links to public videos then ask to sign in; share links with a token keep working.</span>
+          <strong>{{ t('admin.visitorsMustSignIn') }}</strong><br />
+          <span class="section-desc">{{ t('admin.withoutAnAccountNothingIsShown') }}</span>
         </span>
       </label>
     </div>
@@ -248,8 +248,8 @@
       <summary class="system-summary">
         <span class="system-chevron" aria-hidden="true"></span>
         <span class="system-summary-text">
-          <span class="system-summary-title">Security log</span>
-          <span class="section-desc">Recent sign-in failures, sign-ins from new addresses, and password, token and account changes.</span>
+          <span class="system-summary-title">{{ t('admin.securityLog') }}</span>
+          <span class="section-desc">{{ t('admin.recentSignInFailuresSignIns') }}</span>
         </span>
       </summary>
       <SecurityLogPanel v-if="securityOpen" class="mt-3" />
@@ -259,43 +259,42 @@
       <summary class="system-summary">
         <span class="system-chevron" aria-hidden="true"></span>
         <span class="system-summary-text">
-          <span class="system-summary-title">Danger zone</span>
-          <span class="section-desc">Permanently delete every video, music track and podcast episode — files and database records. This cannot be undone.</span>
+          <span class="system-summary-title">{{ t('admin.dangerZone') }}</span>
+          <span class="section-desc">{{ t('admin.permanentlyDeleteEveryVideoMusicTrack') }}</span>
         </span>
       </summary>
   <div v-if="wipeInProgress" class="mt-3 danger-zone-progress">
     <p v-if="wipeCurrent">
-      Deleting: {{ wipeCurrent.type }} "{{ wipeCurrent.name }}" ({{ wipeCurrent.index }}/{{ wipeCurrent.total }})
+      {{ t('admin.deleting', { type: wipeCurrent.type, name: wipeCurrent.name, index: wipeCurrent.index, total: wipeCurrent.total }) }}
     </p>
-    <p v-else>Starting...</p>
+    <p v-else>{{ t('admin.starting') }}</p>
   </div>
 
   <div v-else-if="wipeReport" class="mt-3 danger-zone-report">
-    <p class="settings-success-msg">{{ wipeReport.succeeded.length }} item(s) deleted successfully.</p>
+    <p class="settings-success-msg">{{ t('admin.itemSDeletedSuccessfully', { succeeded: wipeReport.succeeded.length }) }}</p>
     <div v-if="wipeReport.failed.length > 0" class="settings-error-msg mt-2">
-      <p>{{ wipeReport.failed.length }} item(s) failed:</p>
+      <p>{{ t('admin.itemSFailed', { failed: wipeReport.failed.length }) }}</p>
       <ul>
         <li v-for="f in wipeReport.failed" :key="f.id">{{ f.type }} "{{ f.name }}": {{ f.error }}</li>
       </ul>
     </div>
-    <button @click="resetDangerZone" class="btn btn-secondary-dark mt-3">Done</button>
+    <button @click="resetDangerZone" class="btn btn-secondary-dark mt-3">{{ t('admin.done') }}</button>
   </div>
 
   <div v-else-if="!wipePreview" class="mt-3">
     <button @click="loadWipePreview" class="btn btn-secondary-dark" :disabled="loadingWipePreview">
-      {{ loadingWipePreview ? 'Loading...' : 'Show what will be deleted' }}
+      {{ loadingWipePreview ? t('admin.loading') : t('admin.showWhatWillBeDeleted') }}
     </button>
   </div>
 
   <div v-else class="mt-3 danger-zone-preview">
     <p class="danger-zone-summary">
-      This will permanently delete
-      <strong>{{ wipePreview.channelCount }}</strong> channel(s) ({{ wipePreview.videoCount }} video(s)),
-      <strong>{{ wipePreview.artistCount }}</strong> artist(s) ({{ wipePreview.trackCount }} track(s)), and
-      <strong>{{ wipePreview.showCount }}</strong> show(s) ({{ wipePreview.episodeCount }} episode(s)) —
-      an estimated <strong>{{ formatBytes(wipePreview.estimatedBytes) }}</strong> of files.
+      {{ t('admin.thisWillPermanentlyDelete') }}
+      <strong>{{ wipePreview.channelCount }}</strong> {{ t('admin.channelSVideoS', { videoCount: wipePreview.videoCount }) }}
+      <strong>{{ wipePreview.artistCount }}</strong> {{ t('admin.artistSTrackSAnd', { trackCount: wipePreview.trackCount }) }}
+      <strong>{{ wipePreview.showCount }}</strong> {{ t('admin.showSEpisodeSAnEstimated', { episodeCount: wipePreview.episodeCount }) }} <strong>{{ formatBytes(wipePreview.estimatedBytes) }}</strong> {{ t('admin.ofFiles') }}
     </p>
-    <p class="danger-zone-hint">Type <code>{{ WIPE_CONFIRM_WORD }}</code> below to enable the button.</p>
+    <p class="danger-zone-hint">{{ t('admin.type') }} <code>{{ WIPE_CONFIRM_WORD }}</code> {{ t('admin.belowToEnableTheButton') }}</p>
     <input
       v-model="wipeConfirmText"
       type="text"
@@ -308,7 +307,7 @@
       class="btn btn-danger mt-3"
       :disabled="wipeConfirmText !== WIPE_CONFIRM_WORD || startingWipe"
     >
-      {{ startingWipe ? 'Starting...' : 'Delete everything' }}
+      {{ startingWipe ? t('admin.starting') : t('admin.deleteEverything') }}
     </button>
   </div>
     </details>
@@ -330,6 +329,7 @@ import SecurityLogPanel from '~/components/settings/SecurityLogPanel.vue';
 import InternetExposurePanel from '~/components/settings/InternetExposurePanel.vue';
 import DownloadsBlockedBanner from '~/components/settings/DownloadsBlockedBanner.vue';
 
+const { t } = useI18n();
 const toast = useToast();
 const WIPE_CONFIRM_WORD = 'DELETE';
 const { diagnosticLogs, diagnosticYtdlPath, fetchDiagnostics } = useDownloadsQueue();
@@ -364,13 +364,13 @@ const handleTestBinary = async () => {
   try {
     const res = await $fetch<any>('/api/admin/downloader/test-binary', { method: 'POST' });
     diagnosticBinaryResult.value = res;
-    toast.success('Check finished.');
+    toast.success(t('admin.checkFinished'));
   } catch (err: any) {
     diagnosticBinaryResult.value = {
       success: false,
-      stderr: err.data?.statusMessage || err.message || 'Unknown error'
+      stderr: err.data?.statusMessage || err.message || t('admin.unknownError')
     };
-    toast.error('Check failed.');
+    toast.error(t('admin.checkFailed'));
   } finally {
     diagnosticBinaryTesting.value = false;
   }
@@ -378,14 +378,14 @@ const handleTestBinary = async () => {
 
 const handleUpdateYtdl = async () => {
   updatingYtdl.value = true;
-  updateConsoleOutput.value = 'Launching update...';
+  updateConsoleOutput.value = t('admin.launchingUpdate');
   try {
     const res = await $fetch<any>('/api/admin/downloader/update-ytdl', { method: 'POST' });
-    updateConsoleOutput.value = res.output || 'Update completed successfully.';
-    toast.success('yt-dlp updated.');
+    updateConsoleOutput.value = res.output || t('admin.updateCompletedSuccessfully');
+    toast.success(t('admin.ytDlpUpdated'));
   } catch (err: any) {
-    updateConsoleOutput.value = err.data?.statusMessage || err.message || 'Update failed.';
-    toast.error('Update failed.');
+    updateConsoleOutput.value = err.data?.statusMessage || err.message || t('admin.updateFailed');
+    toast.error(t('admin.updateFailed'));
   } finally {
     updatingYtdl.value = false;
   }
@@ -411,7 +411,7 @@ async function loadWipePreview() {
     // The explicit type keeps TypeScript from expanding the whole route table here.
     wipePreview.value = await $fetch<NonNullable<typeof wipePreview.value>>('/api/admin/system/wipe-preview');
   } catch (e: any) {
-    toast.error(e?.data?.statusMessage || 'Failed to load the wipe preview.');
+    toast.error(e?.data?.statusMessage || t('admin.failedToLoadTheWipePreview'));
   } finally {
     loadingWipePreview.value = false;
   }
@@ -426,7 +426,7 @@ async function handleStartWipe() {
     wipeConfirmText.value = '';
     pollWipeStatus();
   } catch (e: any) {
-    toast.error(e?.data?.statusMessage || 'Failed to start the wipe.');
+    toast.error(e?.data?.statusMessage || t('admin.failedToStartTheWipe'));
   } finally {
     startingWipe.value = false;
   }
@@ -497,7 +497,7 @@ const platformLabels: Record<string, string> = {
 
 const secretPlaceholder = (label: string, configured: boolean, hint: string) => {
   if (!configured) return label;
-  return hint ? `Configured (…${hint})` : 'Configured';
+  return hint ? t('admin.configured', { hint }) : t('admin.configured2');
 };
 
 const fetchSearchPlatforms = async () => {
@@ -523,7 +523,7 @@ const postSearchPlatform = async (id: string, body: Record<string, unknown>, suc
     toast.success(success);
     await fetchSearchPlatforms();
   } catch (err: any) {
-    toast.error(err.data?.statusMessage || `Failed to save ${platformLabels[id]} credentials.`);
+    toast.error(err.data?.statusMessage || t('admin.failedToSaveCredentials', { id: platformLabels[id] }));
   } finally {
     savingPlatformId.value = null;
   }
@@ -536,14 +536,14 @@ const handleSaveSearchPlatform = async (id: string) => {
   if (draft.apiKey.trim()) body.apiKey = draft.apiKey.trim();
   if (draft.apiSecret.trim()) body.apiSecret = draft.apiSecret.trim();
   if (Object.keys(body).length === 0) {
-    toast.error('Type a new value to save, or use Clear to remove the stored one.');
+    toast.error(t('admin.typeANewValueToSave'));
     return;
   }
   await postSearchPlatform(id, body, `${platformLabels[id]} credentials saved.`);
 };
 
 const clearPlatformSecret = async (id: string, flag: 'clearApiKey' | 'clearApiSecret') => {
-  const what = flag === 'clearApiKey' ? 'API key' : 'API secret';
+  const what = flag === 'clearApiKey' ? t('admin.apiKey') : t('admin.apiSecret');
   await postSearchPlatform(id, { [flag]: true }, `${platformLabels[id]} ${what} removed.`);
 };
 
@@ -566,9 +566,9 @@ const handleSaveContentSearchMode = async () => {
       method: 'POST',
       body: { mode: contentSearchMode.value }
     });
-    toast.success('Search mode updated.');
+    toast.success(t('admin.searchModeUpdated'));
   } catch (err: any) {
-    toast.error(err.data?.statusMessage || 'Could not update the search mode.');
+    toast.error(err.data?.statusMessage || t('admin.couldNotUpdateTheSearchMode'));
   } finally {
     savingContentSearchMode.value = false;
   }
@@ -580,9 +580,9 @@ const { modules, refresh: refreshModules } = useModules();
 const savingModuleId = ref<ModuleKey | null>(null);
 
 const moduleOptions: { id: ModuleKey; label: string; description: string }[] = [
-  { id: 'video', label: 'Videos', description: 'Home, Shorts, Channels, Subscriptions, Playlists and the video player.' },
-  { id: 'music', label: 'Music', description: 'Music library, artists and the audio player.' },
-  { id: 'podcasts', label: 'Podcasts', description: 'Podcast library and player.' },
+  { id: 'video', label: t('admin.videos'), description: t('admin.homeShortsChannelsSubscriptionsPlaylistsAnd') },
+  { id: 'music', label: t('admin.music'), description: t('admin.musicLibraryArtistsAndTheAudio') },
+  { id: 'podcasts', label: t('admin.podcasts'), description: t('admin.podcastLibraryAndPlayer') },
 ];
 
 const enabledModuleCount = computed(() => moduleOptions.filter((m) => modules.value[m.id]).length);
@@ -594,9 +594,9 @@ const onModuleChange = async (id: ModuleKey, event: Event) => {
   savingModuleId.value = id;
   try {
     await $fetch('/api/admin/settings/modules', { method: 'POST', body: { [id]: enabled } });
-    toast.success(enabled ? 'Space turned on.' : 'Space turned off.');
+    toast.success(enabled ? t('admin.spaceTurnedOn') : t('admin.spaceTurnedOff'));
   } catch (err: any) {
-    toast.error(err.data?.statusMessage || 'Could not update this space.');
+    toast.error(err.data?.statusMessage || t('admin.couldNotUpdateThisSpace'));
   } finally {
     // Always re-read the truth from the server so the switches and the space
     // switcher reflect what was actually saved (e.g. after a refused change).
@@ -625,7 +625,7 @@ async function onForceTotpChange(event: Event) {
     await $fetch('/api/admin/settings/force-totp', { method: 'POST', body: { enabled: desired } });
     forceTotp.value = desired;
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not save the two-factor setting.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotSaveTheTwoFactor'));
     // One-way binding: make the box match the saved value.
     (event.target as HTMLInputElement).checked = forceTotp.value;
   } finally {
@@ -649,7 +649,7 @@ async function onRequireLoginChange(event: Event) {
   try {
     requireLogin.value = (await $fetch<{ enabled: boolean }>('/api/admin/settings/require-login', { method: 'POST', body: { enabled: input.checked } })).enabled;
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not save the sign-in setting.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotSaveTheSignIn'));
   } finally {
     input.checked = requireLogin.value;
     savingRequireLogin.value = false;

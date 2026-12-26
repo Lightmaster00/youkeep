@@ -16,7 +16,7 @@
 .settings-container .metric-label {
   font-size: 12px;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-weight: 700;
   letter-spacing: 0.05em;
   margin-bottom: 8px;

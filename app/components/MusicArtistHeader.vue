@@ -1,6 +1,6 @@
 <template>
   <div class="mah" :class="{ 'has-banner': !!artist.banner_url }">
-    <img v-if="artist.banner_url" :src="artist.banner_url" class="mah-banner" alt="" @error="hideBanner" />
+    <img v-if="artist.banner_url" :src="artUrl(artist.banner_url)" class="mah-banner" alt="" @error="hideBanner" />
     <MusicCollectionHeader
       :kicker="t('music.kicker.artist')"
       :subtitle="countsLabel"
@@ -9,7 +9,7 @@
       @shuffle="emit('shuffle')"
     >
       <template #art>
-        <img :src="artist.avatar_url || fallbackAvatar" class="mah-avatar" alt="" @error="onAvatarError" />
+        <img :src="artUrl(artist.avatar_url) || fallbackAvatar" class="mah-avatar" alt="" @error="onAvatarError" />
       </template>
       <template #title>
         <div class="mah-title-row">
@@ -23,6 +23,7 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { setImageFallback } from '~/utils/imageFallback';
 import { computed } from 'vue';
 import { useAuth } from '~/composables/useAuth';

@@ -60,8 +60,8 @@ describe('i18n catalogues', () => {
 });
 
 // Hard-coded text guard: every non-admin file under app/ must take its visible words from the
-// catalogue. The scan covers ALL of app/ except the admin files below (they stay English on
-// purpose, see englishOnly.test.ts), so a new file is checked without anyone remembering to list it.
+// catalogue. The scan covers ALL of app/ except the admin files below (translated through
+// admin.* keys in English and French; other languages fall back to English), so a new file is checked without anyone remembering to list it.
 function filesUnder(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
@@ -80,6 +80,8 @@ const ADMIN_PREFIXES = [
 const ADMIN_FILES = new Set([
   // englishOnly.test.ts: 'admin copy in shared utils/composables'
   'app/utils/librarySources.ts',
+  // The English texts of the admin utils, mapped to their keys (useAdminText).
+  'app/utils/adminTextKeys.ts',
   'app/utils/allDownloads.ts',
   'app/utils/schedulePresets.ts',
   'app/utils/settingsTabs.ts',
