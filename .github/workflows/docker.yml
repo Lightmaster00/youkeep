@@ -55,8 +55,10 @@ jobs:
   image-arm64:
     # The published image is also built for 64-bit ARM (Raspberry Pi 4/5,
     # ARM NAS, Apple silicon): build it here too, so a pull request that
-    # breaks it is seen before it reaches main. Emulated, so slower.
+    # breaks it is seen before it reaches main. Only the last stage is
+    # emulated; a stuck build stops instead of holding the publish for hours.
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     permissions:
       contents: read
     steps:
@@ -79,6 +81,7 @@ jobs:
     # the image started. Its layers come from the cache the image job filled.
     needs: [test, image, image-arm64]
     if: github.event_name != 'pull_request'
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -1,5 +1,8 @@
-# Build stage
-FROM node:24-alpine AS builder
+# Build stage. It runs on the machine that builds (amd64 in CI) even for the
+# arm64 image: emulating the whole Nuxt build is very slow. The output has no
+# per-machine code but better-sqlite3, which ships a prebuilt binary for every
+# platform (linuxmusl-arm64 included) and picks the right one when it loads.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS builder
 WORKDIR /app
 
 # Install compilation dependencies for better-sqlite3 native build on Alpine
