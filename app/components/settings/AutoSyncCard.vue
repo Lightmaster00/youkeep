@@ -1,12 +1,12 @@
 <template>
   <div class="auto-sync-card" :class="{ 'glass-panel': !compact, compact }" data-testid="auto-sync">
-    <h3 v-if="!compact" class="auto-sync-title">Automatic sync</h3>
-    <p v-if="!compact" class="section-desc">Followed channels, artists and shows are checked for new items on a schedule (change it under Advanced).</p>
-    <p v-if="loadFailed" class="section-desc" data-testid="auto-sync-error">Could not load the sync status.</p>
+    <h3 v-if="!compact" class="auto-sync-title">{{ t('admin.automaticSync') }}</h3>
+    <p v-if="!compact" class="section-desc">{{ t('admin.followedChannelsArtistsAndShowsAre') }}</p>
+    <p v-if="loadFailed" class="section-desc" data-testid="auto-sync-error">{{ t('admin.couldNotLoadTheSyncStatus') }}</p>
     <ul v-else-if="status" class="auto-sync-list">
       <li v-for="kind in kinds" :key="kind" :data-testid="`auto-sync-${kind}`">
         <div class="auto-sync-row">
-          <span class="auto-sync-label">{{ KIND_LABELS[kind] }}</span>
+          <span class="auto-sync-label">{{ at(KIND_LABELS[kind]) }}</span>
           <span class="auto-sync-line" :data-testid="`auto-sync-${kind}-line`">{{ syncLine(status[kind], now) }}</span>
           <button
             v-if="!compact"
@@ -15,14 +15,14 @@
             :disabled="syncing[kind] || status[kind].running"
             :data-testid="`auto-sync-${kind}-now`"
             @click="syncNow(kind)"
-          >{{ syncing[kind] || status[kind].running ? 'Syncing...' : 'Sync now' }}</button>
+          >{{ syncing[kind] || status[kind].running ? t('admin.syncing') : t('admin.syncNow') }}</button>
         </div>
         <p v-if="stuckNotice(status[kind], now)" class="auto-sync-stuck" role="alert" :data-testid="`auto-sync-${kind}-stuck`">
           {{ stuckNotice(status[kind], now) }}
         </p>
       </li>
     </ul>
-    <p v-else class="section-desc">Loading...</p>
+    <p v-else class="section-desc">{{ t('admin.loading') }}</p>
   </div>
 </template>
 
@@ -33,7 +33,9 @@ import { useModules } from '~/composables/useModules';
 import { DOWNLOAD_KINDS, KIND_API_BASE, KIND_LABELS, type DownloadKind } from '~/utils/allDownloads';
 import { isSyncStatus, stuckNotice, syncLine, type SyncStatus } from '~/utils/syncStatus';
 
-// Last and next automatic sync per library, a stuck warning, and "Sync now"
+const { t } = useI18n();
+const at = useAdminText();
+// Last and next automatic sync per library, a stuck warning, and t('admin.syncNow')
 // (the existing sync-all routes). `compact`: one line per type (Overview).
 defineProps<{ compact?: boolean }>();
 
@@ -67,10 +69,10 @@ async function syncNow(kind: DownloadKind) {
   syncing[kind] = true;
   try {
     const res = await $fetch<{ success?: boolean; message?: string }>(`${KIND_API_BASE[kind]}/sync-all`, { method: 'POST' });
-    if (res?.success === false) toast.info(res.message || 'A sync is already running.');
-    else toast.success(res?.message || `${KIND_LABELS[kind]}: sync started.`);
+    if (res?.success === false) toast.info(res.message || t('admin.aSyncIsAlreadyRunning'));
+    else toast.success(res?.message || t('admin.kindSyncStarted', { kind: at(KIND_LABELS[kind]) }));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not start the sync.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotStartTheSync'));
   } finally {
     syncing[kind] = false;
     await load();

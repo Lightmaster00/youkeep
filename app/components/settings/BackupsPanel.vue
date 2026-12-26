@@ -3,54 +3,54 @@
     <summary class="system-summary">
       <span class="system-chevron" aria-hidden="true"></span>
       <span class="system-summary-text">
-        <span class="system-summary-title">Database backups</span>
-        <span class="section-desc">A copy of the database every night: users, settings, history, playlists and the list of your media (not the media files).</span>
+        <span class="system-summary-title">{{ t('admin.databaseBackups') }}</span>
+        <span class="section-desc">{{ t('admin.aCopyOfTheDatabaseEvery') }}</span>
       </span>
     </summary>
 
     <p v-if="loadFailed" class="settings-error-msg mt-3" data-testid="backups-load-error">
-      Could not load the backups.
-      <button type="button" class="btn btn-secondary-dark" @click="load">Retry</button>
+      {{ t('admin.couldNotLoadTheBackups') }}
+      <button type="button" class="btn btn-secondary-dark" @click="load">{{ t('admin.retry') }}</button>
     </p>
 
     <div v-if="data" class="backups-body">
       <div v-if="data.restorePreparedAt" class="ffmpeg-warning-box" data-testid="backups-pending">
-        <strong class="warning-title">A restore is ready: restart YouKeep to apply it.</strong>
-        <p class="warning-desc">Until then nothing changes. What happens between that backup and the restart will not be in the restored database. Everyone will have to sign in again.</p>
-        <button type="button" class="btn btn-secondary-dark mt-2" :disabled="busy" data-testid="backups-cancel-restore" @click="cancelRestore">Cancel the restore</button>
+        <strong class="warning-title">{{ t('admin.aRestoreIsReadyRestartYoukeep') }}</strong>
+        <p class="warning-desc">{{ t('admin.untilThenNothingChangesWhatHappens') }}</p>
+        <button type="button" class="btn btn-secondary-dark mt-2" :disabled="busy" data-testid="backups-cancel-restore" @click="cancelRestore">{{ t('admin.cancelTheRestore') }}</button>
       </div>
 
-      <p v-if="data.lastError" class="settings-error-msg" data-testid="backups-last-error">The last backup failed: {{ data.lastError }}</p>
+      <p v-if="data.lastError" class="settings-error-msg" data-testid="backups-last-error">{{ t('admin.theLastBackupFailed', { lastError: data.lastError }) }}</p>
 
       <form class="backups-form" data-testid="backups-form" @submit.prevent="saveSettings">
         <label class="backups-switch">
           <input v-model="form.enabled" type="checkbox" data-testid="backups-enabled" />
-          <span>Back up every night at 2:10 AM</span>
+          <span>{{ t('admin.backUpEveryNightAt2') }}</span>
         </label>
         <div class="form-group">
-          <label class="form-label" for="backups-keep">Copies to keep</label>
+          <label class="form-label" for="backups-keep">{{ t('admin.copiesToKeep') }}</label>
           <input id="backups-keep" v-model.number="form.keep" type="number" min="1" max="90" step="1" class="form-input" data-testid="backups-keep" />
         </div>
         <div class="form-group">
-          <label class="form-label" for="backups-dir">Folder (as the server sees it)</label>
+          <label class="form-label" for="backups-dir">{{ t('admin.folderAsTheServerSeesIt') }}</label>
           <input id="backups-dir" v-model="form.dir" type="text" class="form-input" :placeholder="data.defaultDir" autocomplete="off" spellcheck="false" data-testid="backups-dir" />
-          <p class="section-desc">Leave empty for the data folder. Another disk protects you from losing this one.</p>
+          <p class="section-desc">{{ t('admin.leaveEmptyForTheDataFolder') }}</p>
         </div>
         <div class="backups-actions">
-          <button type="submit" class="btn btn-secondary-dark" :disabled="busy">Save</button>
-          <button type="button" class="btn btn-secondary-dark" :disabled="busy || data.running" data-testid="backups-run" @click="backUpNow">{{ running || data.running ? 'Backing up...' : 'Back up now' }}</button>
+          <button type="submit" class="btn btn-secondary-dark" :disabled="busy">{{ t('admin.save') }}</button>
+          <button type="button" class="btn btn-secondary-dark" :disabled="busy || data.running" data-testid="backups-run" @click="backUpNow">{{ running || data.running ? t('admin.backingUp') : t('admin.backUpNow') }}</button>
         </div>
       </form>
 
-      <p v-if="data.backups.length === 0" class="section-desc" data-testid="backups-empty">No backup yet. The first one is made a few minutes after YouKeep starts.</p>
+      <p v-if="data.backups.length === 0" class="section-desc" data-testid="backups-empty">{{ t('admin.noBackupYetTheFirstOne') }}</p>
       <ul v-else class="backups-list">
         <li v-for="file in data.backups" :key="file.name" data-testid="backup-row">
           <span class="backups-file">
             <strong>{{ formatDate(file.createdAt) }}</strong>
-            <span class="section-desc">{{ formatSize(file.size) }}<template v-if="file.beforeRestore"> · database replaced by a restore</template></span>
+            <span class="section-desc">{{ formatSize(file.size) }}<template v-if="file.beforeRestore"> {{ t('admin.databaseReplacedByARestore') }}</template></span>
           </span>
-          <a class="btn btn-secondary-dark" :href="`/api/admin/backups/${file.name}`" :download="file.name">Download</a>
-          <button type="button" class="btn btn-secondary-dark" :disabled="busy" data-testid="backup-restore" @click="restore(file)">Restore</button>
+          <a class="btn btn-secondary-dark" :href="`/api/admin/backups/${file.name}`" :download="file.name">{{ t('admin.download') }}</a>
+          <button type="button" class="btn btn-secondary-dark" :disabled="busy" data-testid="backup-restore" @click="restore(file)">{{ t('admin.restore') }}</button>
         </li>
       </ul>
     </div>
@@ -62,6 +62,7 @@ import { reactive, ref } from 'vue';
 import { confirmAction } from '~/composables/useConfirm';
 import { useToast } from '~/composables/useToast';
 
+const { t } = useI18n();
 interface BackupFile { name: string; size: number; createdAt: number; beforeRestore: boolean }
 interface Backups {
   settings: { enabled: boolean; keep: number; dir: string };
@@ -124,13 +125,13 @@ async function act(request: () => Promise<Backups>, done: string, failed: string
 
 async function saveSettings() {
   const body = { enabled: form.enabled, keep: Number(form.keep) || 0, dir: form.dir.trim() };
-  const saved = await act(() => $fetch<Backups>(`${ENDPOINT}/settings`, { method: 'POST', body }), 'Backup settings saved.', 'Could not save the backup settings.');
+  const saved = await act(() => $fetch<Backups>(`${ENDPOINT}/settings`, { method: 'POST', body }), t('admin.backupSettingsSaved'), t('admin.couldNotSaveTheBackupSettings'));
   if (saved && data.value) Object.assign(form, data.value.settings);
 }
 
 async function backUpNow() {
   running.value = true;
-  const done = await act(() => $fetch<Backups>(ENDPOINT, { method: 'POST' }), 'Database saved.', 'The backup failed.');
+  const done = await act(() => $fetch<Backups>(ENDPOINT, { method: 'POST' }), t('admin.databaseSaved'), t('admin.theBackupFailed'));
   running.value = false;
   if (!done) {
     // The reason is in the list's answer; what was typed in the form stays.
@@ -140,16 +141,16 @@ async function backUpNow() {
 
 async function restore(file: BackupFile) {
   const ok = await confirmAction({
-    title: 'Restore this backup?',
-    message: `The database of ${formatDate(file.createdAt)} will replace the current one the next time YouKeep restarts. Anything added since (videos, history, playlists, accounts) will be missing from the app; the media files stay on disk. The current database is kept, so you can go back.`,
-    confirmLabel: 'Prepare the restore',
+    title: t('admin.restoreThisBackup'),
+    message: t('admin.theDatabaseOfWillReplaceThe', { createdAt: formatDate(file.createdAt) }),
+    confirmLabel: t('admin.prepareTheRestore'),
   });
   if (!ok) return;
-  await act(() => $fetch<Backups>(`${ENDPOINT}/restore`, { method: 'POST', body: { name: file.name } }), 'Restore ready. Restart YouKeep to apply it.', 'Could not prepare the restore.');
+  await act(() => $fetch<Backups>(`${ENDPOINT}/restore`, { method: 'POST', body: { name: file.name } }), t('admin.restoreReadyRestartYoukeepToApply'), t('admin.couldNotPrepareTheRestore'));
 }
 
 async function cancelRestore() {
-  await act(() => $fetch<Backups>(`${ENDPOINT}/restore`, { method: 'DELETE' }), 'Restore cancelled.', 'Could not cancel the restore.');
+  await act(() => $fetch<Backups>(`${ENDPOINT}/restore`, { method: 'DELETE' }), t('admin.restoreCancelled'), t('admin.couldNotCancelTheRestore'));
 }
 </script>
 

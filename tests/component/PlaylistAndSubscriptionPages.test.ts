@@ -66,7 +66,7 @@ describe('personal playlist page', () => {
     expect(rows).toHaveLength(2);
     for (const f of rows) expect(f.classes()).toContain('media-frame--video');
     expect(w.findAll('.video-row img').map((i) => i.attributes('src')))
-      .toEqual(['https://i.ytimg.com/vi/v1/mqdefault.jpg', 'https://i.ytimg.com/vi/v2/mqdefault.jpg']);
+      .toEqual([`/api/artwork?u=${encodeURIComponent('https://i.ytimg.com/vi/v1/mqdefault.jpg')}`, `/api/artwork?u=${encodeURIComponent('https://i.ytimg.com/vi/v2/mqdefault.jpg')}`]);
   });
 
   it('a playlist holding Shorts lists its long videos, then its Shorts, under two headers', async () => {

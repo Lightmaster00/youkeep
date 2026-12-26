@@ -8,8 +8,8 @@
     <summary class="library-section-summary">
       <span class="library-chevron" aria-hidden="true" data-testid="library-chevron"></span>
       <span class="library-section-text">
-        <span class="library-section-title">{{ config.title }}</span>
-        <span class="section-desc">{{ config.description }}</span>
+        <span class="library-section-title">{{ at(config.title) }}</span>
+        <span class="section-desc">{{ at(config.description) }}</span>
       </span>
     </summary>
 
@@ -19,7 +19,7 @@
           v-model="query"
           type="text"
           class="form-input settings-search-input"
-          :placeholder="config.searchPlaceholder"
+          :placeholder="at(config.searchPlaceholder)"
           :disabled="searching || adding"
           data-testid="follow-search-input"
         />
@@ -30,7 +30,7 @@
     </form>
 
     <div v-if="results.length > 0" class="search-results-list mt-4">
-      <h4 class="results-header">Results</h4>
+      <h4 class="results-header">{{ t('admin.results') }}</h4>
       <div class="search-results-grid">
         <div v-for="(view, index) in resultViews" :key="index" class="search-channel-card">
           <img
@@ -51,50 +51,50 @@
             :disabled="adding"
             :data-testid="`follow-result-${index}`"
             @click="followResult(results[index])"
-          >Follow</button>
+          >{{ t('admin.follow') }}</button>
         </div>
       </div>
     </div>
 
     <details class="follow-options mt-3" data-testid="follow-options">
-      <summary>Options for new follows</summary>
+      <summary>{{ t('admin.optionsForNewFollows') }}</summary>
       <div class="follow-options-body">
         <label class="checkbox-container">
           <input v-model="options.autoSync" type="checkbox" data-testid="option-auto-sync" />
           <span class="checkmark"></span>
-          Sync automatically (start downloading right away)
+          {{ t('admin.syncAutomaticallyStartDownloadingRightAway') }}
         </label>
         <div class="form-group">
-          <label class="form-label" :for="`follow-visibility-${config.kind}`">Visibility</label>
+          <label class="form-label" :for="`follow-visibility-${config.kind}`">{{ t('admin.visibility') }}</label>
           <select :id="`follow-visibility-${config.kind}`" v-model="options.visibility" class="form-select" data-testid="option-visibility">
-            <option v-if="!config.hasVideoOptions" value="">Keep current (Public if new)</option>
-            <option value="public">Public (everyone)</option>
-            <option value="private">Private (signed-in users)</option>
-            <option value="ultra_private">Ultra private (admins and chosen users)</option>
+            <option v-if="!config.hasVideoOptions" value="">{{ t('admin.keepCurrentPublicIfNew') }}</option>
+            <option value="public">{{ t('admin.publicEveryone2') }}</option>
+            <option value="private">{{ t('admin.privateSignedInUsers') }}</option>
+            <option value="ultra_private">{{ t('admin.ultraPrivateAdminsAndChosenUsers') }}</option>
           </select>
         </div>
         <template v-if="config.hasVideoOptions">
           <div class="form-group">
-            <span class="form-label">Download</span>
+            <span class="form-label">{{ t('admin.download') }}</span>
             <div class="follow-options-checks">
-              <label class="checkbox-container"><input v-model="options.downloadVideos" type="checkbox" data-testid="option-videos" /><span class="checkmark"></span>Videos</label>
-              <label class="checkbox-container"><input v-model="options.downloadShorts" type="checkbox" data-testid="option-shorts" /><span class="checkmark"></span>Shorts</label>
-              <label class="checkbox-container"><input v-model="options.downloadLives" type="checkbox" data-testid="option-lives" /><span class="checkmark"></span>Live recordings</label>
+              <label class="checkbox-container"><input v-model="options.downloadVideos" type="checkbox" data-testid="option-videos" /><span class="checkmark"></span>{{ t('admin.videos') }}</label>
+              <label class="checkbox-container"><input v-model="options.downloadShorts" type="checkbox" data-testid="option-shorts" /><span class="checkmark"></span>{{ t('admin.shorts') }}</label>
+              <label class="checkbox-container"><input v-model="options.downloadLives" type="checkbox" data-testid="option-lives" /><span class="checkmark"></span>{{ t('admin.liveRecordings') }}</label>
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label" for="follow-date-after">Only videos published after (optional)</label>
+            <label class="form-label" for="follow-date-after">{{ t('admin.onlyVideosPublishedAfterOptional') }}</label>
             <input id="follow-date-after" v-model="options.dateAfter" type="date" class="form-input" data-testid="option-date-after" />
           </div>
           <div class="form-group">
-            <label class="form-label" for="follow-save-folder">Save folder</label>
+            <label class="form-label" for="follow-save-folder">{{ t('admin.saveFolder') }}</label>
             <div class="input-action-row">
               <input id="follow-save-folder" v-model="options.saveFolder" type="text" class="form-input" data-testid="option-save-folder" />
               <button type="button" class="btn btn-secondary-dark btn-sm" :disabled="savingDefaultFolder" data-testid="save-default-folder" @click="saveDefaultFolder">
-                {{ savingDefaultFolder ? 'Saving...' : 'Save as default' }}
+                {{ savingDefaultFolder ? t('admin.saving') : t('admin.saveAsDefault') }}
               </button>
             </div>
-            <p class="section-desc">YouKeep adds a folder per channel and per video inside this folder.</p>
+            <p class="section-desc">{{ t('admin.youkeepAddsAFolderPerChannel') }}</p>
           </div>
         </template>
       </div>
@@ -102,20 +102,20 @@
 
     <div class="following-block mt-4">
       <div class="following-head">
-        <h4 class="results-header">Following ({{ rows.length }})</h4>
+        <h4 class="results-header">{{ t('admin.following2', { rows: rows.length }) }}</h4>
         <button
           type="button"
           class="btn btn-secondary-dark btn-sm"
           :disabled="syncingAll || rows.length === 0"
           data-testid="sync-all"
           @click="onSyncAll"
-        >{{ syncingAll ? 'Starting...' : 'Sync all' }}</button>
+        >{{ syncingAll ? t('admin.starting') : t('admin.syncAll') }}</button>
       </div>
-      <p class="section-desc" data-testid="sync-all-hint">Also resumes paused sources.</p>
+      <p class="section-desc" data-testid="sync-all-hint">{{ t('admin.alsoResumesPausedSources') }}</p>
 
-      <p v-if="!loaded" class="section-desc mt-2" data-testid="following-loading">Loading…</p>
-      <p v-else-if="listError" class="settings-error-msg mt-2" data-testid="following-error">Couldn't load the list. Reload the page to try again.</p>
-      <p v-else-if="rows.length === 0" class="section-desc mt-2" data-testid="following-empty">{{ config.emptyFollowingMessage }}</p>
+      <p v-if="!loaded" class="section-desc mt-2" data-testid="following-loading">{{ t('admin.loading2') }}</p>
+      <p v-else-if="listError" class="settings-error-msg mt-2" data-testid="following-error">{{ t('admin.couldnTLoadTheListReload') }}</p>
+      <p v-else-if="rows.length === 0" class="section-desc mt-2" data-testid="following-empty">{{ at(config.emptyFollowingMessage) }}</p>
       <ul v-else class="following-list">
         <li v-for="row in rows" :key="row.id" class="following-row" :data-testid="`following-${row.id}`">
           <img
@@ -127,12 +127,12 @@
           />
           <div class="following-info">
             <NuxtLink :to="row.href" class="following-name">{{ row.name }}</NuxtLink>
-            <span class="section-desc">{{ row.countLabel }}</span>
+            <span class="section-desc">{{ countText(row.countLabel) }}</span>
             <span v-if="row.importStatus === 'importing'" class="import-state" :data-testid="`importing-${row.id}`">
-              <span class="badge import-badge">Importing…</span>
+              <span class="badge import-badge">{{ t('admin.importing') }}</span>
             </span>
             <span v-else-if="row.importStatus === 'failed'" class="import-state">
-              <span class="badge import-failed-badge" :title="row.importError || undefined" :data-testid="`import-failed-${row.id}`">Import failed</span>
+              <span class="badge import-failed-badge" :title="row.importError || undefined" :data-testid="`import-failed-${row.id}`">{{ t('admin.importFailed') }}</span>
               <button
                 v-if="config.reimportUrl"
                 type="button"
@@ -140,10 +140,10 @@
                 :disabled="isBusy(row.id)"
                 :data-testid="`retry-import-${row.id}`"
                 @click="onRetryImport(row)"
-              >Retry</button>
+              >{{ t('admin.retry') }}</button>
             </span>
           </div>
-          <label class="following-sync" :title="row.syncActive ? 'New items download automatically' : 'Nothing new is downloaded'">
+          <label class="following-sync" :title="row.syncActive ? t('admin.newItemsDownloadAutomatically') : t('admin.nothingNewIsDownloaded')">
             <input
               type="checkbox"
               :checked="row.syncActive"
@@ -151,7 +151,7 @@
               :data-testid="`sync-switch-${row.id}`"
               @change="onToggleSync(row, $event)"
             />
-            <span>{{ row.syncActive ? 'Active' : 'Paused' }}</span>
+            <span>{{ row.syncActive ? t('admin.active') : t('admin.paused') }}</span>
           </label>
           <button
             type="button"
@@ -159,7 +159,7 @@
             :disabled="isBusy(row.id)"
             :data-testid="`sync-now-${row.id}`"
             @click="onSyncNow(row)"
-          >Sync now</button>
+          >{{ t('admin.syncNow') }}</button>
           <select
             v-if="config.visibilityUrl"
             class="form-select following-visibility"
@@ -168,18 +168,18 @@
             :data-testid="`visibility-${row.id}`"
             @change="onVisibilityChange(row, $event)"
           >
-            <option value="public">Public</option>
-            <option value="private">Private</option>
-            <option value="ultra_private">Ultra private</option>
+            <option value="public">{{ t('admin.public') }}</option>
+            <option value="private">{{ t('admin.private') }}</option>
+            <option value="ultra_private">{{ t('admin.ultraPrivate') }}</option>
           </select>
-          <span v-else class="badge visibility-badge" :data-testid="`visibility-${row.id}`">{{ visibilityLabel(row.visibility) }}</span>
+          <span v-else class="badge visibility-badge" :data-testid="`visibility-${row.id}`">{{ at(visibilityLabel(row.visibility)) }}</span>
           <button
             v-if="config.hasVideoOptions"
             type="button"
             class="btn btn-secondary-dark btn-xs"
             :data-testid="`edit-options-${row.id}`"
             @click="editingRow = row"
-          >Edit options</button>
+          >{{ t('admin.editOptions') }}</button>
         </li>
       </ul>
     </div>
@@ -203,6 +203,15 @@ import {
   DEFAULT_SAVE_FOLDER, IMPORT_POLL_MS, defaultFollowOptions, visibilityLabel,
   type FollowedSource, type FollowOptions, type LibrarySourceConfig,
 } from '~/utils/librarySources';
+const { t } = useI18n();
+const at = useAdminText();
+// "3 tracks" from the library config, in the reader's language.
+const countText = (label: string): string => {
+  const m = /^(\d+) (track|episode|video)s?$/.exec(label);
+  if (!m) return label;
+  const count = Number(m[1]);
+  return t(`admin.count.${m[2]}`, { count }, count);
+};
 
 const props = withDefaults(defineProps<{ config: LibrarySourceConfig; open?: boolean }>(), { open: true });
 
@@ -235,16 +244,16 @@ async function loadDefaultFolder() {
 async function saveDefaultFolder() {
   const path = options.saveFolder.trim();
   if (!path) {
-    toast.error('Enter a folder first.');
+    toast.error(t('admin.enterAFolderFirst'));
     return;
   }
   savingDefaultFolder.value = true;
   try {
     await $fetch('/api/admin/downloader/default-dir', { method: 'POST', body: { path } });
     options.defaultFolder = path;
-    toast.success('Default save folder updated.');
+    toast.success(t('admin.defaultSaveFolderUpdated'));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not save the default folder.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotSaveTheDefaultFolder'));
     await loadDefaultFolder();
   } finally {
     savingDefaultFolder.value = false;
@@ -263,9 +272,9 @@ async function onVisibilityChange(row: FollowedSource, event: Event) {
   busyRows.add(row.id);
   try {
     await $fetch(url(row.id), { method: 'PUT', body: { visibility } });
-    toast.success(`${row.name} is now ${visibilityLabel(visibility).toLowerCase()}.`);
+    toast.success(t('admin.nameIsNowVisibility', { name: row.name, visibility: at(visibilityLabel(visibility)).toLowerCase() }));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not change the visibility.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotChangeTheVisibility'));
   } finally {
     await loadFollowing();
     // Defensive redundancy: Vue re-patches a select's value on re-render, so tests cannot prove this line.
@@ -277,9 +286,9 @@ async function onVisibilityChange(row: FollowedSource, event: Event) {
 
 const resultViews = computed(() => results.value.map((raw) => props.config.toResultView(raw)));
 const submitLabel = computed(() => {
-  if (searching.value) return 'Searching...';
-  if (adding.value) return 'Following...';
-  return props.config.directTarget(query.value) ? 'Follow' : 'Search';
+  if (searching.value) return t('admin.searching');
+  if (adding.value) return t('admin.following');
+  return props.config.directTarget(query.value) ? t('admin.follow') : t('admin.search');
 });
 
 // Sets the fallback at most once (the old fallback file did not exist and looped).
@@ -319,9 +328,9 @@ async function onRetryImport(row: FollowedSource) {
   busyRows.add(row.id);
   try {
     await $fetch(url(row.id), { method: 'POST' });
-    toast.success(`Importing ${row.name} again.`);
+    toast.success(t('admin.importingAgain', { name: row.name }));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || `Could not import ${row.name} again.`);
+    toast.error(err?.data?.statusMessage || t('admin.couldNotImportAgain', { name: row.name }));
   } finally {
     busyRows.delete(row.id);
     await loadFollowing();
@@ -343,9 +352,9 @@ async function onSubmit() {
   try {
     const data = await $fetch<any>(props.config.searchEndpoint, { params: { q } });
     results.value = props.config.readSearchResults(data);
-    if (results.value.length === 0) toast.info(props.config.noResultsMessage);
+    if (results.value.length === 0) toast.info(at(props.config.noResultsMessage));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Search failed.');
+    toast.error(err?.data?.statusMessage || t('admin.searchFailed'));
   } finally {
     searching.value = false;
   }
@@ -355,7 +364,7 @@ async function followResult(raw: any) {
   if (adding.value) return;
   const target = props.config.followTarget(raw);
   if (!target) {
-    toast.error(props.config.noTargetMessage);
+    toast.error(at(props.config.noTargetMessage));
     return;
   }
   // Results stay on screen when the add fails, so Follow can be retried.
@@ -372,14 +381,14 @@ async function follow(target: string, raw: any | null): Promise<boolean> {
       method: 'POST',
       body: props.config.buildIngestBody(target, options, raw),
     });
-    toast.success(`Now following ${raw ? props.config.toResultView(raw).title : target}.`);
+    toast.success(t('admin.nowFollowing', { target: raw ? props.config.toResultView(raw).title : target }));
     if (result?.savePathKept) {
-      toast.info('Channel already followed: its save folder was not changed. Use Edit options to change it.', 8000);
+      toast.info(t('admin.channelAlreadyFollowedItsSaveFolder'), 8000);
     }
     await loadFollowing();
     return true;
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not follow. Check the address and try again.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotFollowCheckTheAddress'));
     return false;
   } finally {
     adding.value = false;
@@ -402,7 +411,7 @@ async function onToggleSync(row: FollowedSource, event: Event) {
     await $fetch(wantActive ? props.config.syncUrl(row.id) : props.config.pauseUrl(row.id), { method: 'POST' });
     toast.success(wantActive ? `${row.name} is active.` : `${row.name} is paused.`);
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not change the sync state.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotChangeTheSyncState'));
   } finally {
     await loadFollowing();
     // One-way binding: the browser already flipped the box, force it back to server truth.
@@ -416,9 +425,9 @@ async function onSyncNow(row: FollowedSource) {
   busyRows.add(row.id);
   try {
     await $fetch(props.config.syncUrl(row.id), { method: 'POST' });
-    toast.success(`Sync started for ${row.name}.`);
+    toast.success(t('admin.syncStartedFor', { name: row.name }));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || `Could not sync ${row.name}.`);
+    toast.error(err?.data?.statusMessage || t('admin.couldNotSync', { name: row.name }));
   } finally {
     busyRows.delete(row.id);
     await loadFollowing();
@@ -429,10 +438,10 @@ async function onSyncAll() {
   syncingAll.value = true;
   try {
     const res = await $fetch<{ success?: boolean }>(props.config.syncAllEndpoint, { method: 'POST' });
-    if (res?.success === false) toast.info('A sync is already running.');
-    else toast.success(props.config.syncAllStartedMessage);
+    if (res?.success === false) toast.info(t('admin.aSyncIsAlreadyRunning'));
+    else toast.success(at(props.config.syncAllStartedMessage));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not start the sync.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotStartTheSync'));
   } finally {
     syncingAll.value = false;
     await loadFollowing();

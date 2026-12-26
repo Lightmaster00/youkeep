@@ -3,8 +3,8 @@
     <DownloadsBlockedBanner />
     <div class="downloads-header-panel glass-panel">
       <div class="header-text">
-        <h2>Downloads</h2>
-        <p>Everything that is queued, downloading or failed, for videos, music and podcasts.</p>
+        <h2>{{ t('admin.downloads') }}</h2>
+        <p>{{ t('admin.everythingThatIsQueuedDownloadingOr') }}</p>
       </div>
     </div>
 
@@ -15,7 +15,7 @@
     </div>
 
     <div class="queue-box glass-panel">
-      <div class="queue-filter" role="group" aria-label="Filter the queue">
+      <div class="queue-filter" role="group" :aria-label="t('admin.filterTheQueue')">
         <button
           v-for="f in FILTERS"
           :key="f.key"
@@ -25,7 +25,7 @@
           :aria-pressed="filter === f.key"
           :data-testid="`filter-${f.key}`"
           @click="filter = f.key"
-        >{{ f.label }} <span class="queue-filter-count">{{ counts[f.key] }}</span></button>
+        >{{ at(f.label) }} <span class="queue-filter-count">{{ counts[f.key] }}</span></button>
       </div>
 
       <p v-if="notice" class="queue-truncated-notice" data-testid="queue-cap-notice">{{ notice }}</p>
@@ -51,13 +51,15 @@ import { useAllDownloads } from '~/composables/useAllDownloads';
 import { useToast } from '~/composables/useToast';
 import { DOWNLOAD_KINDS, FILTERS, queueActionRequest, type QueueAction, type QueueItem } from '~/utils/allDownloads';
 
+const { t } = useI18n();
+const at = useAdminText();
 const toast = useToast();
 const { filter, states, counts, visible, notice, progressFor, refreshAll, startPolling, stopPolling } = useAllDownloads();
 
 const ACTION_DONE: Record<QueueAction, string> = {
-  prioritize: 'Moved to the front of the queue.',
-  cancel: 'Download cancelled.',
-  retry: 'Queued again.',
+  prioritize: t('admin.movedToTheFrontOfThe'),
+  cancel: t('admin.downloadCancelled'),
+  retry: t('admin.queuedAgain'),
 };
 
 async function onQueueAction(item: QueueItem, action: QueueAction) {
@@ -66,7 +68,7 @@ async function onQueueAction(item: QueueItem, action: QueueAction) {
     await $fetch(request.url, { method: 'POST', ...(request.body ? { body: request.body } : {}) });
     toast.success(ACTION_DONE[action]);
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'That action failed.');
+    toast.error(err?.data?.statusMessage || t('admin.thatActionFailed'));
   } finally {
     await refreshAll();
   }

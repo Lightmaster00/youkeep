@@ -58,7 +58,7 @@
       </h4>
       <div v-if="showChannelInfo" class="channel-row">
         <img
-          :src="video.channel_avatar || fallbackAvatar"
+          :src="artUrl(video.channel_avatar) || fallbackAvatar"
           @error="handleAvatarError"
           class="channel-avatar"
           :alt="t('video.avatar')"
@@ -87,7 +87,7 @@
 <script setup lang="ts">
 import { isAudioOnlyVideo } from '~/utils/audioOnly';
 import { setImageFallback } from '~/utils/imageFallback';
-import { videoThumbSrc, youtubeThumb } from '~/utils/thumb';
+import { videoThumbSrc, youtubeThumb, artUrl } from '~/utils/thumb';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { useVideoPreview } from '~/composables/useVideoPreview';
 import { highlightMatch } from '../utils/highlightMatch';

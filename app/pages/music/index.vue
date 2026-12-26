@@ -1,5 +1,6 @@
 <template>
   <div class="music-page">
+    <h1 class="sr-only">{{ t('nav.music') }}</h1>
     <!-- GRID VIEW -->
     <div v-if="!artistId">
       <div class="music-filters-bar">
@@ -10,15 +11,15 @@
           class="form-input music-search-input"
         />
         <template v-if="!search">
-          <select v-model="genre" class="form-input">
+          <select v-model="genre" class="form-input" :aria-label="t('music.allGenres')">
             <option value="">{{ t('music.allGenres') }}</option>
             <option v-for="g in facets.genres" :key="g" :value="g">{{ g }}</option>
           </select>
-          <select v-model="language" class="form-input">
+          <select v-model="language" class="form-input" :aria-label="t('music.allLanguages')">
             <option value="">{{ t('music.allLanguages') }}</option>
             <option v-for="l in facets.languages" :key="l" :value="l">{{ languageName(l, locale) }}</option>
           </select>
-          <select v-model="year" class="form-input">
+          <select v-model="year" class="form-input" :aria-label="t('music.allYears')">
             <option value="">{{ t('music.allYears') }}</option>
             <option v-for="y in facets.years" :key="y" :value="y">{{ y }}</option>
           </select>
@@ -85,7 +86,7 @@
             class="artist-card"
             @click="router.push({ path: '/music', query: { artistId: a.id } })"
           >
-            <img :src="a.avatar_url || fallbackAvatar" @error="handleAvatarError" class="artist-card-avatar" alt="" />
+            <img :src="artUrl(a.avatar_url) || fallbackAvatar" @error="handleAvatarError" class="artist-card-avatar" alt="" />
             <div class="artist-card-body">
               <h3 class="artist-card-name">{{ a.name }}</h3>
               <p class="artist-card-meta">{{ t('music.trackCountPlain', { count: a.track_count.toLocaleString(locale) }, a.track_count) }}</p>
@@ -102,6 +103,7 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { languageName } from '~/utils/languageName';
 import { setImageFallback } from '~/utils/imageFallback';
 import { ref, computed, watch, onMounted } from 'vue';

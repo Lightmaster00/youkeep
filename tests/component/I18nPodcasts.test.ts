@@ -62,9 +62,10 @@ describe('podcasts library in French', () => {
     expect(w.find('input.podcast-search-input').attributes('placeholder')).toBe('Rechercher un podcast ou un épisode...');
     expect(w.findAll('.show-card-title').map((l) => l.text())).toEqual(['Show a', 'Show b']);
     expect(w.findAll('.show-card-meta').map((l) => l.text())).toEqual(['1 épisode', '1 200 épisodes']);
-    expect(w.findAll('.show-follow-btn').map((b) => b.text())).toEqual(['Suivi', 'Suivre']);
-    expect(w.findAll('.show-card')[1]!.attributes('aria-label')).toBe('Ouvrir Show b');
-    expect(w.findAll('.show-follow-btn')[1]!.attributes('aria-label')).toBe('Suivre Show b');
+    expect(w.findAll('.show-follow-btn').map((b) => b.find('.show-follow-text').text())).toEqual(['Suivi', 'Suivre']);
+    // The card and the button are named by their visible text (and the show's title for the button).
+    expect(w.findAll('.show-card')[1]!.attributes('aria-label')).toBeUndefined();
+    expect(w.findAll('.show-follow-btn')[1]!.find('.sr-only').text()).toBe('Show b');
     w.unmount();
   });
 
@@ -121,7 +122,7 @@ describe('subscribed in French', () => {
     expect(w.findAll('.show-card-new').map((b) => b.text())).toEqual(['3 nouveaux']);
     // 0 is singular in French.
     expect(w.findAll('.show-card-meta').map((b) => b.text())).toEqual(['4 épisodes', '0 épisode']);
-    expect(w.findAll('.show-follow-btn').map((b) => b.text())).toEqual(['Suivi', 'Suivi']);
+    expect(w.findAll('.show-follow-btn').map((b) => b.find('.show-follow-text').text())).toEqual(['Suivi', 'Suivi']);
     expect(w.find('.continue-row [role="progressbar"]').attributes('aria-label')).toBe('Progression d\'écoute');
     expect(w.find('.episode-progress-played').text()).toBe('Écouté');
     expect(buttonByText(w, 'Charger plus')).toBeTruthy();

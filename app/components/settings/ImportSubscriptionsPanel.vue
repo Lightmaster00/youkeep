@@ -1,80 +1,80 @@
 <template>
   <details class="glass-panel import-subscriptions" data-testid="import-subscriptions">
     <summary class="import-summary">
-      <span class="import-title">Import subscriptions</span>
-      <span class="section-desc">Google Takeout (YouTube channels) or an OPML export (podcasts).</span>
+      <span class="import-title">{{ t('admin.importSubscriptions') }}</span>
+      <span class="section-desc">{{ t('admin.googleTakeoutYoutubeChannelsOrAn') }}</span>
     </summary>
 
     <div class="import-body">
       <!-- Step 1: the file -->
       <div v-if="!batchId" class="import-step">
         <div class="import-file-row">
-          <label class="form-label" for="import-source">File type</label>
+          <label class="form-label" for="import-source">{{ t('admin.fileType') }}</label>
           <select id="import-source" v-model="source" class="form-select" data-testid="import-source">
-            <option value="auto">Auto-detect</option>
-            <option value="takeout">Google Takeout — subscriptions.csv (YouTube)</option>
-            <option value="opml">OPML export (podcasts)</option>
+            <option value="auto">{{ t('admin.autoDetect') }}</option>
+            <option value="takeout">{{ t('admin.googleTakeoutSubscriptionsCsvYoutube') }}</option>
+            <option value="opml">{{ t('admin.opmlExportPodcasts') }}</option>
           </select>
           <input id="import-file" type="file" accept=".csv,.opml,.xml,text/csv,application/xml,text/xml" data-testid="import-file" @change="onFilePicked" />
         </div>
         <p v-if="fileName" class="section-desc" data-testid="import-file-name">{{ fileName }}</p>
         <button type="button" class="btn btn-secondary-dark" :disabled="!fileText || analysing" data-testid="import-analyse" @click="analyse">
-          {{ analysing ? 'Reading the file...' : 'Analyse' }}
+          {{ analysing ? t('admin.readingTheFile') : t('admin.analyse') }}
         </button>
         <p v-if="previewError" class="settings-error-msg" data-testid="import-preview-error">{{ previewError }}</p>
       </div>
 
       <!-- Step 2: what to follow -->
       <div v-if="items !== null && !batchId" class="import-step">
-        <p class="section-desc">{{ selectableCount }} of {{ items.length }} entries selected. Already-followed ones are never touched.</p>
+        <p class="section-desc">{{ t('admin.ofEntriesSelectedAlreadyFollowedOnes', { selectableCount, items: items.length }) }}</p>
         <ul class="import-list" data-testid="import-preview-list">
           <li v-for="(item, i) in items" :key="i" data-testid="import-preview-item">
             <label>
               <input v-if="!item.alreadyFollowed && !item.invalid" type="checkbox" v-model="selected[i]" />
               <strong>{{ item.name }}</strong>
-              <span class="section-desc"> — {{ item.kind === 'channel' ? 'YouTube channel' : 'podcast feed' }}<template v-if="item.alreadyFollowed"> (already followed)</template></span>
+              <span class="section-desc"> — {{ item.kind === 'channel' ? t('admin.youtubeChannel') : t('admin.podcastFeed') }}<template v-if="item.alreadyFollowed"> {{ t('admin.alreadyFollowed') }}</template></span>
             </label>
           </li>
         </ul>
         <p v-for="(problem, i) in problems" :key="`p${i}`" class="section-desc import-problem" data-testid="import-problem">
-          Line {{ problem.line }}: {{ problem.reason }} — skipped.
+          {{ t('admin.lineSkipped', { line: problem.line, reason: problem.reason }) }}
         </p>
 
         <div class="import-options">
-          <span class="form-label">Common options</span>
+          <span class="form-label">{{ t('admin.commonOptions') }}</span>
           <div class="import-option-row">
-            <label class="checkbox-container"><input v-model="options.downloadVideos" type="checkbox" data-testid="import-opt-videos" /><span class="checkmark"></span>Videos</label>
-            <label class="checkbox-container"><input v-model="options.downloadShorts" type="checkbox" data-testid="import-opt-shorts" /><span class="checkmark"></span>Shorts (channels)</label>
-            <label class="checkbox-container"><input v-model="options.downloadLives" type="checkbox" data-testid="import-opt-lives" /><span class="checkmark"></span>Live recordings (channels)</label>
+            <label class="checkbox-container"><input v-model="options.downloadVideos" type="checkbox" data-testid="import-opt-videos" /><span class="checkmark"></span>{{ t('admin.videos') }}</label>
+            <label class="checkbox-container"><input v-model="options.downloadShorts" type="checkbox" data-testid="import-opt-shorts" /><span class="checkmark"></span>{{ t('admin.shortsChannels') }}</label>
+            <label class="checkbox-container"><input v-model="options.downloadLives" type="checkbox" data-testid="import-opt-lives" /><span class="checkmark"></span>{{ t('admin.liveRecordingsChannels') }}</label>
           </div>
           <div class="import-option-row">
-            <label class="form-label" for="import-date">Only after</label>
+            <label class="form-label" for="import-date">{{ t('admin.onlyAfter') }}</label>
             <input id="import-date" v-model="options.dateAfter" type="date" class="form-input" />
-            <label class="form-label" for="import-visibility">Visibility</label>
+            <label class="form-label" for="import-visibility">{{ t('admin.visibility') }}</label>
             <select id="import-visibility" v-model="options.visibility" class="form-select">
-              <option value="public">Public</option>
-              <option value="private">Private (logged-in users)</option>
-              <option value="ultra_private">Ultra private (admins only)</option>
+              <option value="public">{{ t('admin.public') }}</option>
+              <option value="private">{{ t('admin.privateLoggedInUsers2') }}</option>
+              <option value="ultra_private">{{ t('admin.ultraPrivateAdminsOnly2') }}</option>
             </select>
           </div>
           <div class="import-option-row">
-            <label class="form-label" for="import-sync">After import</label>
+            <label class="form-label" for="import-sync">{{ t('admin.afterImport') }}</label>
             <select id="import-sync" v-model="options.syncStatus" class="form-select" data-testid="import-sync">
-              <option value="paused">Pause (listings start when you resume)</option>
-              <option value="downloading">Sync now</option>
+              <option value="paused">{{ t('admin.pauseListingsStartWhenYouResume') }}</option>
+              <option value="downloading">{{ t('admin.syncNow') }}</option>
             </select>
-            <label class="form-label" for="import-quality">Quality (channels)</label>
+            <label class="form-label" for="import-quality">{{ t('admin.qualityChannels') }}</label>
             <select id="import-quality" v-model="options.quality" class="form-select">
-              <option value="">Server default</option>
-              <option v-for="q in qualities" :key="q" :value="q" :disabled="q === 'audio' && !ffmpegAvailable">{{ q === 'best' ? 'Best available' : q === 'audio' ? 'Audio only' : `${q}p max` }}</option>
+              <option value="">{{ t('admin.serverDefault') }}</option>
+              <option v-for="q in qualities" :key="q" :value="q" :disabled="q === 'audio' && !ffmpegAvailable">{{ q === 'best' ? t('admin.bestAvailable') : q === 'audio' ? t('admin.audioOnly') : `${q}p max` }}</option>
             </select>
           </div>
         </div>
 
         <div class="import-actions">
-          <button type="button" class="btn btn-secondary" @click="reset">Cancel</button>
+          <button type="button" class="btn btn-secondary" @click="reset">{{ t('admin.cancel') }}</button>
           <button type="button" class="btn btn-primary" :disabled="selectableCount === 0 || committing" data-testid="import-commit" @click="commit">
-            {{ committing ? 'Starting...' : `Import ${selectableCount} entr${selectableCount === 1 ? 'y' : 'ies'}` }}
+            {{ committing ? t('admin.starting') : t('admin.importEntries', { count: selectableCount }, selectableCount) }}
           </button>
         </div>
       </div>
@@ -82,8 +82,8 @@
       <!-- Step 3: the tracking screen -->
       <div v-if="batchId" class="import-step">
         <p data-testid="import-progress">
-          <strong>{{ doneCount }} / {{ batch?.items.length }} imported</strong><template v-if="failedCount">, {{ failedCount }} failed</template>
-          <span v-if="runningCount"> — {{ runningCount }} in progress…</span>
+          <strong>{{ t('admin.imported', { doneCount, items: batch?.items.length }) }}</strong><template v-if="failedCount">{{ t('admin.failed3', { failedCount }) }}</template>
+          <span v-if="runningCount"> {{ t('admin.inProgress', { runningCount }) }}</span>
         </p>
         <ul v-if="failedItems.length" class="import-list import-failures" data-testid="import-failures">
           <li v-for="item in failedItems" :key="item.key" data-testid="import-failure">
@@ -92,9 +92,9 @@
         </ul>
         <div class="import-actions">
           <button v-if="failedCount" type="button" class="btn btn-secondary-dark" :disabled="retrying" data-testid="import-retry" @click="retryFailed">
-            {{ retrying ? 'Retrying...' : `Retry the ${failedCount} failure${failedCount === 1 ? '' : 's'}` }}
+            {{ retrying ? t('admin.retrying') : t('admin.retryFailures', { count: failedCount }, failedCount) }}
           </button>
-          <button v-if="!runningCount && !failedCount" type="button" class="btn btn-secondary" data-testid="import-done-close" @click="reset">Done</button>
+          <button v-if="!runningCount && !failedCount" type="button" class="btn btn-secondary" data-testid="import-done-close" @click="reset">{{ t('admin.done') }}</button>
         </div>
       </div>
     </div>
@@ -105,6 +105,7 @@
 import { computed, onUnmounted, reactive, ref } from 'vue';
 import { useToast } from '~/composables/useToast';
 
+const { t } = useI18n();
 interface PreviewItem { kind: 'channel' | 'feed'; name: string; url: string; channelId?: string; alreadyFollowed: boolean; invalid?: boolean }
 interface Problem { line: number; reason: string }
 interface BatchItem { key: string; kind: string; name: string; url: string; status: 'queued' | 'done' | 'failed'; error?: string }
@@ -153,7 +154,7 @@ function onFilePicked(event: Event) {
   items.value = null;
   const reader = new FileReader();
   reader.onload = () => { fileText.value = String(reader.result ?? ''); };
-  reader.onerror = () => { previewError.value = 'The file could not be read.'; };
+  reader.onerror = () => { previewError.value = t('admin.theFileCouldNotBeRead'); };
   reader.readAsText(file);
 }
 
@@ -171,7 +172,7 @@ async function analyse() {
     selected.value = items.value.map((item) => !item.alreadyFollowed);
     loadQualityDefaults();
   } catch (err: any) {
-    previewError.value = err?.data?.statusMessage || 'The file could not be read.';
+    previewError.value = err?.data?.statusMessage || t('admin.theFileCouldNotBeRead');
   } finally {
     analysing.value = false;
   }
@@ -188,7 +189,7 @@ async function commit() {
       body: { items: chosen, options },
     });
     if (!data.batchId) {
-      toast.success('Everything selected is already followed.');
+      toast.success(t('admin.everythingSelectedIsAlreadyFollowed'));
       reset();
       return;
     }
@@ -196,7 +197,7 @@ async function commit() {
     await refreshBatch();
     pollTimer = setInterval(refreshBatch, 2000);
   } catch (err: any) {
-    previewError.value = err?.data?.statusMessage || 'The import could not start.';
+    previewError.value = err?.data?.statusMessage || t('admin.theImportCouldNotStart');
   } finally {
     committing.value = false;
   }
@@ -218,11 +219,11 @@ async function retryFailed() {
   retrying.value = true;
   try {
     await $fetch('/api/admin/import/retry', { method: 'POST', body: { batchId: batchId.value } });
-    toast.success('The failures are queued again.');
+    toast.success(t('admin.theFailuresAreQueuedAgain'));
     await refreshBatch();
     if (!pollTimer) pollTimer = setInterval(refreshBatch, 2000);
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not retry the failures.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotRetryTheFailures'));
   } finally {
     retrying.value = false;
   }

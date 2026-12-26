@@ -3,6 +3,7 @@
     ref="audioElRef"
     :style="{ opacity: clipMode && showBar ? 1 : 0, pointerEvents: clipMode && showBar ? 'auto' : 'none' }"
     class="mini-player-video"
+    :aria-hidden="clipMode && showBar ? undefined : 'true'"
     playsinline
     webkit-playsinline
     @timeupdate="onTimeUpdate"

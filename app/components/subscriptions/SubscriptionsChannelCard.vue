@@ -3,7 +3,7 @@
     <NuxtLink :to="`/channels?channelId=${channel.id}`" class="sub-card__main">
       <span class="sub-card__avatar-wrap">
         <img
-          :src="channel.avatar_url || FALLBACK_AVATAR"
+          :src="artUrl(channel.avatar_url) || FALLBACK_AVATAR"
           class="sub-card__avatar"
           alt=""
           width="56"
@@ -38,6 +38,7 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { computed } from 'vue';
 import { FALLBACK_AVATAR, setImageFallback } from '~/utils/imageFallback';
 import { relativeDay } from '~/utils/dayGroups';

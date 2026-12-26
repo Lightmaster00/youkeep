@@ -1,7 +1,7 @@
 <template>
   <div v-if="items.length === 0" class="queue-empty-state" data-testid="queue-empty">
-    <h4>Nothing is downloading</h4>
-    <p>New items appear here as soon as something you follow has new content.</p>
+    <h4>{{ t('admin.nothingIsDownloading') }}</h4>
+    <p>{{ t('admin.newItemsAppearHereAsSoon') }}</p>
   </div>
   <div v-else class="queue-list-premium" data-testid="queue-list">
     <DownloadQueueCard
@@ -18,6 +18,7 @@
 import DownloadQueueCard from '~/components/settings/DownloadQueueCard.vue';
 import type { QueueItem, QueueAction } from '~/utils/allDownloads';
 
+const { t } = useI18n();
 defineProps<{ items: QueueItem[]; progressFor: (item: QueueItem) => number }>();
 defineEmits<{ action: [QueueItem, QueueAction] }>();
 </script>

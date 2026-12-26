@@ -2,11 +2,11 @@
   <div class="queue-card-premium" :data-testid="`queue-item-${item.kind}-${item.id}`">
     <div class="queue-card-details">
       <div class="queue-card-meta-main">
-        <span class="type-pill" :class="`type-pill-${item.kind}`">{{ KIND_PILL[item.kind] }}</span>
+        <span class="type-pill" :class="`type-pill-${item.kind}`">{{ at(KIND_PILL[item.kind]) }}</span>
         <h4 class="queue-card-title" :title="item.title">{{ item.title }}</h4>
         <span class="queue-card-channel-name">{{ item.source }}</span>
       </div>
-      <span class="status-badge" :class="`status-${item.status}`" data-testid="queue-item-status">{{ STATUS_LABELS[item.status] }}</span>
+      <span class="status-badge" :class="`status-${item.status}`" data-testid="queue-item-status">{{ at(STATUS_LABELS[item.status]) }}</span>
     </div>
 
     <div class="queue-progress-container">
@@ -17,12 +17,12 @@
     </div>
 
     <div v-if="item.status === 'downloading'" class="queue-diagnostics-row">
-      <span v-if="item.speed" class="diag-meta-spec">Speed: {{ item.speed }}</span>
-      <span v-if="item.eta" class="diag-meta-spec">ETA: {{ item.eta }}</span>
+      <span v-if="item.speed" class="diag-meta-spec">{{ t('admin.speed', { speed: item.speed }) }}</span>
+      <span v-if="item.eta" class="diag-meta-spec">{{ t('admin.eta', { eta: item.eta }) }}</span>
     </div>
 
     <div v-if="item.status === 'failed' && item.lastError" class="queue-error-box">
-      <strong>Error:</strong> {{ item.lastError }}
+      <strong>{{ t('admin.error') }}</strong> {{ item.lastError }}
     </div>
 
     <div v-if="actions.length > 0" class="queue-card-action-bar">
@@ -34,7 +34,7 @@
         :class="{ 'btn-action-danger': action === 'cancel' }"
         :data-testid="`queue-action-${action}`"
         @click="$emit('action', action)"
-      >{{ ACTION_LABELS[action] }}</button>
+      >{{ at(ACTION_LABELS[action]) }}</button>
     </div>
   </div>
 </template>
@@ -43,6 +43,8 @@
 import { computed } from 'vue';
 import { KIND_PILL, STATUS_LABELS, ACTION_LABELS, queueActionsFor, type QueueItem, type QueueAction } from '~/utils/allDownloads';
 
+const { t } = useI18n();
+const at = useAdminText();
 const props = defineProps<{ item: QueueItem; progress: number }>();
 defineEmits<{ action: [QueueAction] }>();
 

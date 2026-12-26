@@ -1,13 +1,11 @@
 <template>
   <div class="album-match-panel" data-testid="album-match-panel">
-    <h4 class="results-header">Match albums</h4>
+    <h4 class="results-header">{{ t('admin.matchAlbums') }}</h4>
     <p class="section-desc">
-      Looks up each downloaded track on the iTunes Search API to find its real album, cover, release year and track number.
-      Only empty fields are filled. Tracks you edited, and tracks that came with an album from YouTube, are never changed.
+      {{ t('admin.looksUpEachDownloadedTrackOn') }}
     </p>
     <p class="section-desc" data-testid="album-match-privacy">
-      Privacy: the artist name and title of each track are sent to Apple's public iTunes Search API, one track every few seconds.
-      Turn matching off to stop this; new downloads are then not matched either.
+      {{ t('admin.privacyTheArtistNameAndTitle') }}
     </p>
 
     <label class="album-match-toggle">
@@ -18,7 +16,7 @@
         :disabled="savingSetting || preview === null"
         @change="toggleEnabled"
       />
-      <span>Match albums automatically ({{ enabled ? 'On' : 'Off' }})</span>
+      <span>{{ t('admin.matchAlbumsAutomatically', { enabled: enabled ? t('admin.on') : t('admin.off') }) }}</span>
     </label>
 
     <p v-if="errorMessage" class="settings-error-msg" data-testid="album-match-error">{{ errorMessage }}</p>
@@ -27,33 +25,32 @@
       <div class="album-match-bar" role="progressbar" :aria-valuenow="progressPercent" aria-valuemin="0" aria-valuemax="100">
         <div class="album-match-bar-fill" :style="{ transform: `scaleX(${progressPercent / 100})` }"></div>
       </div>
-      <p class="section-desc">{{ status.processed }} of {{ status.total }} tracks checked, {{ status.matched }} matched.</p>
+      <p class="section-desc">{{ t('admin.ofTracksCheckedMatched', { processed: status.processed, total: status.total, matched: status.matched }) }}</p>
       <button type="button" class="btn btn-secondary-dark" :disabled="cancelling" data-testid="album-match-cancel" @click="cancelRun">
-        {{ cancelling ? 'Cancelling...' : 'Cancel' }}
+        {{ cancelling ? t('admin.cancelling') : t('admin.cancel') }}
       </button>
     </div>
 
     <div v-else-if="report" class="album-match-report" data-testid="album-match-report">
       <p :class="report.state === 'done' && report.errors === 0 ? 'settings-success-msg' : 'settings-error-msg'">{{ reportTitle }}</p>
-      <p class="section-desc">{{ report.matched }} matched, {{ report.unmatched }} without a match, {{ report.errors }} failed.</p>
+      <p class="section-desc">{{ t('admin.matchedWithoutAMatchFailed', { matched: report.matched, unmatched: report.unmatched, errors: report.errors }) }}</p>
       <p v-if="report.lastError && report.state !== 'done'" class="settings-error-msg">{{ report.lastError }}</p>
-      <button type="button" class="btn btn-secondary-dark" data-testid="album-match-done" @click="closeReport">Done</button>
+      <button type="button" class="btn btn-secondary-dark" data-testid="album-match-done" @click="closeReport">{{ t('admin.done') }}</button>
     </div>
 
     <template v-else>
       <p v-if="preview" class="section-desc" data-testid="album-match-counts">
-        {{ preview.completedTracks }} downloaded track(s): {{ preview.unchecked }} not checked yet, {{ preview.matched }} matched,
-        {{ preview.unmatched }} without a match, {{ preview.manual }} set by hand or by YouTube.
+        {{ t('admin.downloadedTrackSNotCheckedYet', { completedTracks: preview.completedTracks, unchecked: preview.unchecked, matched: preview.matched, unmatched: preview.unmatched, manual: preview.manual }) }}
       </p>
       <div class="album-match-actions">
         <button type="button" class="btn btn-primary" :disabled="!canStartUnchecked" data-testid="album-match-start" @click="startRun('unchecked')">
-          {{ starting ? 'Starting...' : 'Match unchecked tracks' }}
+          {{ starting ? t('admin.starting') : t('admin.matchUncheckedTracks') }}
         </button>
         <button type="button" class="btn btn-secondary-dark" :disabled="!canRetryUnmatched" data-testid="album-match-retry" @click="startRun('unmatched')">
-          Retry tracks without a match
+          {{ t('admin.retryTracksWithoutAMatch') }}
         </button>
         <button type="button" class="btn btn-secondary-dark" :disabled="loadingPreview" data-testid="album-match-refresh" @click="loadPreview">
-          {{ loadingPreview ? 'Checking...' : 'Refresh counts' }}
+          {{ loadingPreview ? t('admin.checking') : t('admin.refreshCounts') }}
         </button>
       </div>
     </template>
@@ -63,6 +60,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 
+const { t } = useI18n();
 interface AlbumMatchPreview {
   completedTracks: number; unchecked: number; matched: number; unmatched: number; manual: number; enabled: boolean;
 }
@@ -98,9 +96,9 @@ const progressPercent = computed(() => {
 const reportTitle = computed(() => {
   const r = report.value;
   if (!r) return '';
-  if (r.state === 'cancelled') return 'Album matching was stopped. Start it again to check the remaining tracks.';
-  if (r.state === 'failed') return 'Album matching stopped because of an error.';
-  return r.errors > 0 ? 'Album matching finished with errors.' : 'Album matching finished.';
+  if (r.state === 'cancelled') return t('admin.albumMatchingWasStoppedStartIt');
+  if (r.state === 'failed') return t('admin.albumMatchingStoppedBecauseOfAn');
+  return r.errors > 0 ? t('admin.albumMatchingFinishedWithErrors') : t('admin.albumMatchingFinished');
 });
 
 function messageOf(err: any, fallback: string): string {
@@ -119,7 +117,7 @@ async function loadPreview() {
   try {
     preview.value = await $fetch<AlbumMatchPreview>(`${BASE}/preview`, { method: 'POST' });
   } catch (err) {
-    errorMessage.value = messageOf(err, 'Could not count the tracks.');
+    errorMessage.value = messageOf(err, t('admin.couldNotCountTheTracks'));
   } finally {
     loadingPreview.value = false;
   }
@@ -144,7 +142,7 @@ async function pollStatus() {
       authFailures++;
       if (authFailures >= AUTH_FAILURE_LIMIT) {
         status.value = null;
-        errorMessage.value = 'You are no longer signed in as an administrator. Reload the page to follow album matching.';
+        errorMessage.value = t('admin.youAreNoLongerSignedIn');
         return;
       }
     }
@@ -160,7 +158,7 @@ async function startRun(scope: 'unchecked' | 'unmatched') {
   try {
     await $fetch(`${BASE}/start`, { method: 'POST', body: { scope } });
   } catch (err) {
-    errorMessage.value = messageOf(err, 'Could not start album matching.');
+    errorMessage.value = messageOf(err, t('admin.couldNotStartAlbumMatching'));
     starting.value = false;
     return;
   }
@@ -175,7 +173,7 @@ async function cancelRun() {
     await $fetch(`${BASE}/cancel`, { method: 'POST' });
   } catch (err) {
     cancelling.value = false;
-    errorMessage.value = messageOf(err, 'Could not stop album matching.');
+    errorMessage.value = messageOf(err, t('admin.couldNotStopAlbumMatching'));
   }
 }
 
@@ -191,7 +189,7 @@ async function toggleEnabled(event: Event) {
     if (!result.enabled && status.value) schedulePoll();
   } catch (err) {
     input.checked = enabled.value;
-    errorMessage.value = messageOf(err, 'Could not save the setting.');
+    errorMessage.value = messageOf(err, t('admin.couldNotSaveTheSetting'));
   } finally {
     savingSetting.value = false;
   }

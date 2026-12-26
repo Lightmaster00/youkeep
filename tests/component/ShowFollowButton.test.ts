@@ -39,7 +39,7 @@ describe('ShowFollowButton', () => {
     await flushPromises();
     expect(statusCalls()).toHaveLength(1);
     expect(statusCalls()[0]![1]).toEqual({ method: 'POST', body: { ids: ['s1', 's2', 's3'] } });
-    expect(w.findAll('button').map((b) => b.text())).toEqual(['Follow', 'Following', 'Follow']);
+    expect(w.findAll('button').map((b) => b.find('.show-follow-text').text())).toEqual(['Follow', 'Following', 'Follow']);
     await mountSuspended(List, { props: { ids: ['s2', 's3'] } });
     await flushPromises();
     expect(statusCalls()).toHaveLength(1);
@@ -55,13 +55,15 @@ describe('ShowFollowButton', () => {
     const w = await mountSuspended(ShowFollowButton, { props: { showId: 's1', showTitle: 'Tech Talk' } });
     await flushPromises();
     const btn = w.find('button');
-    expect(btn.attributes('aria-label')).toBe('Follow Tech Talk');
+    // The visible word, then the show's title for screen readers.
+    expect(btn.find('.show-follow-text').text()).toBe('Follow');
+    expect(btn.find('.sr-only').text()).toBe('Tech Talk');
     await btn.trigger('click');
     expect(btn.attributes('aria-pressed')).toBe('true'); // before the server answered
     expect(fetchMock).toHaveBeenCalledWith('/api/podcasts/shows/s1/follow', { method: 'PUT' });
     resolvePut();
     await flushPromises();
-    expect(btn.text()).toBe('Following');
+    expect(btn.find('.show-follow-text').text()).toBe('Following');
     await btn.trigger('click');
     await flushPromises();
     expect(fetchMock).toHaveBeenLastCalledWith('/api/podcasts/shows/s1/follow', { method: 'DELETE' });

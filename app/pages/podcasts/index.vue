@@ -1,5 +1,6 @@
 <template>
   <div class="podcasts-page">
+    <h1 v-if="!show" class="sr-only">{{ t('nav.podcasts') }}</h1>
     <!-- GRID VIEW -->
     <div v-if="!showId">
       <div class="podcast-filters-bar">
@@ -65,7 +66,7 @@
 
       <template v-else-if="show">
         <div class="show-detail-header">
-          <img :src="show.cover_url || fallbackCover" @error="handleCoverError" class="show-detail-cover" alt="" />
+          <img :src="artUrl(show.cover_url) || fallbackCover" @error="handleCoverError" class="show-detail-cover" alt="" />
           <div class="show-detail-info">
             <div class="title-row" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
               <h1 class="show-detail-title">{{ show.title }}</h1>
@@ -121,6 +122,7 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { setImageFallback } from '~/utils/imageFallback';
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';

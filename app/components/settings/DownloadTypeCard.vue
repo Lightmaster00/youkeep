@@ -1,40 +1,40 @@
 <template>
   <div class="download-type-card glass-panel" :data-testid="`type-card-${kind}`">
     <div class="type-card-head">
-      <h3>{{ KIND_LABELS[kind] }}</h3>
+      <h3>{{ at(KIND_LABELS[kind]) }}</h3>
       <span :class="state.isPaused ? 'badge-paused-global' : 'badge-active-global'" data-testid="type-card-state">
-        {{ state.isPaused ? 'Paused' : 'Active' }}
+        {{ state.isPaused ? t('admin.paused') : t('admin.active') }}
       </span>
     </div>
 
     <p v-if="state.error" class="settings-error-msg" data-testid="type-card-error">
-      Couldn't load the {{ KIND_LABELS[kind].toLowerCase() }} queue. Retrying automatically.
+      {{ t('admin.couldnTLoadTheQueueRetrying', { kind: at(KIND_LABELS[kind]).toLowerCase() }) }}
     </p>
-    <p class="section-desc" data-testid="type-card-summary">{{ summary.downloading }} downloading · {{ summary.queued }} queued</p>
+    <p class="section-desc" data-testid="type-card-summary">{{ t('admin.downloadingQueued', { downloading: summary.downloading, queued: summary.queued }) }}</p>
 
     <div class="type-card-controls">
       <button type="button" class="btn" :class="state.isPaused ? 'btn-primary-glow' : 'btn-secondary-dark'" :disabled="toggling" data-testid="pause-toggle" @click="togglePause">
-        {{ state.isPaused ? 'Resume' : 'Pause' }}
+        {{ state.isPaused ? t('admin.resume') : t('admin.pause') }}
       </button>
 
       <div class="concurrency-control">
-        <label :for="`concurrency-${kind}`" class="type-card-label">Simultaneous downloads</label>
+        <label :for="`concurrency-${kind}`" class="type-card-label">{{ t('admin.simultaneousDownloads') }}</label>
         <input :id="`concurrency-${kind}`" v-model.number="concurrency" type="number" min="1" max="10" class="form-input type-card-number" data-testid="concurrency-input" />
         <button type="button" class="btn btn-secondary-dark btn-sm" :disabled="savingConcurrency" data-testid="concurrency-save" @click="saveConcurrency">
-          {{ savingConcurrency ? 'Saving...' : 'Save' }}
+          {{ savingConcurrency ? t('admin.saving') : t('admin.save') }}
         </button>
       </div>
     </div>
 
     <div v-if="state.failedCount > 0" class="type-card-failed">
-      <span>{{ state.failedCount }} failed</span>
+      <span>{{ t('admin.failed2', { failedCount: state.failedCount }) }}</span>
       <button type="button" class="btn btn-secondary-dark btn-sm" :disabled="retrying" data-testid="retry-failed" @click="retryFailed">
-        {{ retrying ? 'Retrying...' : 'Retry' }}
+        {{ retrying ? t('admin.retrying') : t('admin.retry') }}
       </button>
     </div>
 
     <button v-if="kind === 'video' && state.total > 0" type="button" class="btn btn-danger-outline btn-clean btn-sm" data-testid="clear-queue" @click="clearQueue">
-      Clear queue
+      {{ t('admin.clearQueue') }}
     </button>
   </div>
 </template>
@@ -45,6 +45,8 @@ import { ref, computed, onMounted } from 'vue';
 import { useToast } from '~/composables/useToast';
 import { KIND_LABELS, KIND_PILL, KIND_API_BASE, typeSummary, type DownloadKind, type TypeQueueState } from '~/utils/allDownloads';
 
+const { t } = useI18n();
+const at = useAdminText();
 const props = defineProps<{ kind: DownloadKind; state: TypeQueueState }>();
 const emit = defineEmits<{ changed: [] }>();
 
@@ -78,7 +80,7 @@ async function fetchConcurrency() {
 async function saveConcurrency() {
   const v = concurrency.value;
   if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > MAX_CONCURRENT) {
-    toast.error(`Enter a whole number from 1 to ${MAX_CONCURRENT}.`);
+    toast.error(t('admin.enterAWholeNumberFrom1', { MAX_CONCURRENT }));
     concurrency.value = lastServerConcurrency.value;
     return;
   }
@@ -87,7 +89,7 @@ async function saveConcurrency() {
     await $fetch(`${base}/concurrency`, { method: 'POST', body: { maxConcurrentDownloads: v } });
     toast.success(`${label}: simultaneous downloads saved.`);
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not save the number of simultaneous downloads.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotSaveTheNumberOf'));
   } finally {
     await fetchConcurrency();
     savingConcurrency.value = false;
@@ -101,7 +103,7 @@ async function togglePause() {
     await $fetch(`${base}/${resuming ? 'resume' : 'pause'}`, { method: 'POST' });
     toast.success(resuming ? `${noun} downloads resumed.` : `${noun} downloads paused.`);
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not change the download state.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotChangeTheDownloadState'));
   } finally {
     toggling.value = false;
     emit('changed');
@@ -112,9 +114,9 @@ async function retryFailed() {
   retrying.value = true;
   try {
     await $fetch(`${base}/retry-failed`, { method: 'POST' });
-    toast.success('Failed downloads queued again.');
+    toast.success(t('admin.failedDownloadsQueuedAgain'));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Retry failed.');
+    toast.error(err?.data?.statusMessage || t('admin.retryFailed'));
   } finally {
     retrying.value = false;
     emit('changed');
@@ -123,13 +125,13 @@ async function retryFailed() {
 
 async function clearQueue() {
   if (clearing.value) return;
-  if (!(await confirmAction({ title: 'Clear the video queue?', message: 'Remove every queued, downloading and failed video from the queue? Videos already downloaded are kept.', confirmLabel: 'Clear queue' }))) return;
+  if (!(await confirmAction({ title: t('admin.clearTheVideoQueue'), message: t('admin.removeEveryQueuedDownloadingAndFailed'), confirmLabel: t('admin.clearQueue') }))) return;
   clearing.value = true;
   try {
     await $fetch('/api/admin/downloader/clear-queue', { method: 'POST' });
-    toast.success('Video queue cleared.');
+    toast.success(t('admin.videoQueueCleared'));
   } catch (err: any) {
-    toast.error(err?.data?.statusMessage || 'Could not clear the queue.');
+    toast.error(err?.data?.statusMessage || t('admin.couldNotClearTheQueue'));
   } finally {
     clearing.value = false;
     emit('changed');

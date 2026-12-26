@@ -1,5 +1,6 @@
 <template>
   <div class="playlists-container">
+    <h1 v-if="playlists.length === 0" class="sr-only">{{ t('nav.playlists') }}</h1>
     <header v-if="playlists.length > 0" class="playlists-header">
       <div>
         <h1 class="page-title">{{ t('playlists.personalTitle') }}</h1>

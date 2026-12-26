@@ -74,14 +74,14 @@ describe('VideoCard framing', () => {
 
   it('falls back to the 16:9 mqdefault YouTube thumbnail without a local one', async () => {
     const w = await mountSuspended(VideoCard, { props: { video: { ...base, id: 'yt1' } } });
-    expect(w.find('.thumbnail-img').attributes('src')).toBe('https://i.ytimg.com/vi/yt1/mqdefault.jpg');
+    expect(w.find('.thumbnail-img').attributes('src')).toBe(`/api/artwork?u=${encodeURIComponent('https://i.ytimg.com/vi/yt1/mqdefault.jpg')}`);
   });
 
   it('falls back from a broken local thumbnail to mqdefault', async () => {
     const w = await mountSuspended(VideoCard, { props: { video: { ...base, id: 'yt2', local_thumbnail_path: '/downloads/c/x.jpg' } } });
     const img = w.find('.thumbnail-img');
     await img.trigger('error');
-    expect(img.attributes('src')).toBe('https://i.ytimg.com/vi/yt2/mqdefault.jpg');
+    expect(img.attributes('src')).toBe(`/api/artwork?u=${encodeURIComponent('https://i.ytimg.com/vi/yt2/mqdefault.jpg')}`);
   });
 });
 

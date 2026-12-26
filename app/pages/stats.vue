@@ -127,7 +127,7 @@ function duration(seconds: number): string {
   background: transparent; color: var(--text-secondary); border-radius: 999px;
   padding: 6px 14px; cursor: pointer; font-size: 0.85rem;
 }
-.period-btn.active { background: var(--accent-primary); border-color: var(--accent-primary); color: #fff; }
+.period-btn.active { background: #7c3aed; border-color: #7c3aed; color: #fff; }
 .stats-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; margin-bottom: 24px; }
 .total-card { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 16px; }
 .total-value { font-size: 1.8rem; font-weight: 700; }

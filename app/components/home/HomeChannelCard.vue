@@ -2,7 +2,7 @@
   <div class="channel-card" :data-testid="`channel-card-${channel.id}`">
     <NuxtLink :to="`/channels?channelId=${channel.id}`" class="channel-card__link">
       <img
-        :src="channel.avatar_url || FALLBACK_AVATAR"
+        :src="artUrl(channel.avatar_url) || FALLBACK_AVATAR"
         class="channel-card__avatar"
         alt=""
         width="72"
@@ -33,6 +33,7 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { computed } from 'vue';
 import { FALLBACK_AVATAR, setImageFallback } from '~/utils/imageFallback';
 import CategoryChip from '~/components/channels/CategoryChip.vue';

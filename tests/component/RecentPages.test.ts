@@ -31,7 +31,7 @@ describe('/music/recent', () => {
     await more.trigger('click');
     await flushPromises();
     expect(fetchMock.mock.calls[1]).toEqual(['/api/music/playlists/recently-added', { params: { limit: 30, offset: 2 } }]);
-    expect(w.findAll('.media-card').map((c) => c.find('.media-card-title').text())).toEqual(['Song 1', 'Song 2', 'Song 3']);
+    expect(w.findAll('.media-card').map((c) => c.find('.media-card-title-text').text())).toEqual(['Song 1', 'Song 2', 'Song 3']);
     expect(w.findAll('button').some((b) => b.text() === 'Load more')).toBe(false);
   });
 
