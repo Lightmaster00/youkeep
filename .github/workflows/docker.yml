@@ -17,9 +17,15 @@ permissions:
 # (.github/dependabot.yml) opens the update PRs; review and merge them like
 # any other dependency bump.
 
+# A newer push replaces the run still going for the same branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -36,6 +42,7 @@ jobs:
     # Builds the real Alpine image and starts it: the tests above run on
     # another system, with other native binaries.
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -127,6 +134,7 @@ jobs:
     needs: [publish]
     if: always() && (needs.publish.result == 'success' || needs.publish.result == 'skipped')
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions: {}
     steps:
       - name: Pull ghcr.io/lightmaster00/youkeep:latest without logging in
