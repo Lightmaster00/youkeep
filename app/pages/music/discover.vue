@@ -11,13 +11,14 @@
           :key="mix.key"
           :title="mixTitle(mix)"
           :count="mix.tracks.length"
+          :covers="trackCovers(mix.tracks)"
           @play="playAll(mix.tracks)"
         />
-        <MusicMixTile v-if="radioSeed" :title="t('music.mix.radio')" :subtitle="t('music.mix.radioFrom', { title: radioSeed.title })" @play="playRadio" />
+        <MusicMixTile v-if="radioSeed" :title="t('music.mix.radio')" :subtitle="t('music.mix.radioFrom', { title: radioSeed.title })" :covers="trackCovers([radioSeed])" @play="playRadio" />
       </DiscoverRow>
 
-      <DiscoverRow v-if="genres.length > 0" :title="t('music.discover.browseGenre')" layout="wrap">
-        <MusicGenreTile v-for="g in genres" :key="g.genre" :genre="g.genre" :track-count="g.trackCount" />
+      <DiscoverRow v-if="genres.length > 0" class="discover-genres" :title="t('music.discover.browseGenre')" layout="wrap">
+        <MusicGenreTile v-for="g in genres" :key="g.genre" :genre="g.genre" :track-count="g.trackCount" :covers="g.coverUrls" />
       </DiscoverRow>
 
       <DiscoverRow v-if="albums.length > 0" :title="t('music.discover.newAlbums')">
@@ -43,6 +44,7 @@ import { computed, onMounted } from 'vue';
 import { useAuth } from '~/composables/useAuth';
 import { useMusicDiscover } from '~/composables/useMusicDiscover';
 import { usePlayTrackList } from '~/composables/usePlayTrackList';
+import { trackCovers } from '#shared/trackCovers';
 import { useToast } from '~/composables/useToast';
 import type { DiscoverMix } from '~/composables/useMusicDiscover';
 
@@ -93,6 +95,9 @@ onMounted(load);
 
 <style scoped>
 .discover-title { margin-bottom: 20px; }
+
+/* A genre is a cover and a name side by side: wider than an album. */
+.discover-genres :deep(.discover-row-wrap) { grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); }
 
 .discover-status {
   padding: 40px;

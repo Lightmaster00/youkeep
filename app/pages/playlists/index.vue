@@ -47,8 +47,8 @@
         @keydown.space.self.prevent="navigateToPlaylist(playlist)"
       >
         <!-- Thumbnail Wrapper -->
-        <MediaFrame class="thumbnail-wrapper" kind="video" :src="thumbUrl(playlist.thumbnail_path, 480)" img-class="thumbnail-img" :alt="t('playlists.cover')">
-          <div v-if="!playlist.thumbnail_path" class="empty-cover-gradient">
+        <MediaFrame class="thumbnail-wrapper" kind="video" :src="thumbUrl(playlist.thumbnail_path, 480) || youtubeThumb(playlist.cover_video_id)" :fallback="youtubeThumb(playlist.cover_video_id)" img-class="thumbnail-img" :alt="t('playlists.cover')">
+          <div v-if="!playlist.thumbnail_path && !playlist.cover_video_id" class="empty-cover-gradient">
             <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="playlist-center-icon"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
           </div>
           
@@ -135,7 +135,7 @@
 <script setup lang="ts">
 import { apiErrorMessage } from '~/utils/apiError';
 import { ref } from 'vue';
-import { thumbUrl } from '~/utils/thumb';
+import { thumbUrl, youtubeThumb } from '~/utils/thumb';
 import { useAuth } from '~/composables/useAuth';
 import { useToast } from '~/composables/useToast';
 import { isUnauthorizedError } from '~/utils/sessionExpiry';

@@ -7,7 +7,9 @@
       :can-play="items.length > 0"
       @play="playAll(items)"
       @shuffle="shuffleAll(items)"
-    />
+    >
+      <template v-if="covers.length" #art><PlaylistCoverMosaic :urls="covers" /></template>
+    </MusicCollectionHeader>
 
     <EmptyState
       v-if="loaded && items.length === 0 && !error"
@@ -37,6 +39,7 @@
 import { computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useRecentList } from '~/composables/useRecentList';
+import { trackCovers } from '#shared/trackCovers';
 import { usePlayTrackList } from '~/composables/usePlayTrackList';
 
 // Tracks of one genre (from the Discover genre tiles), newest first. The page
@@ -53,6 +56,7 @@ const { items, total, loading, error, loaded, hasMore, loadMore } = useRecentLis
 );
 const { playAll, shuffleAll, playFrom, currentTrack } = usePlayTrackList();
 
+const covers = computed(() => trackCovers(items.value));
 const countLabel = computed(() => t('music.songCount', { count: total.value.toLocaleString(locale.value) }, total.value));
 
 onMounted(loadMore);

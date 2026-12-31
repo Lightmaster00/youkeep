@@ -1,18 +1,21 @@
 <template>
   <div class="cover-mosaic" :class="`count-${tiles.length}`" aria-hidden="true">
-    <img v-for="(url, i) in tiles" :key="i" :src="url" alt="" loading="lazy" />
+    <img v-for="url in tiles" :key="url" :src="thumbUrl(url, tiles.length >= 4 ? 320 : 640)" alt="" loading="lazy" decoding="async" @error="missing = [...missing, url]" />
     <svg v-if="tiles.length === 0" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import { thumbUrl } from '~/utils/thumb';
 
 // Square playlist cover: a 2x2 grid of the first four track covers, the first
 // cover alone when there are fewer, or a placeholder for an empty playlist.
 const props = defineProps<{ urls?: string[] }>();
+// A cover whose file is gone leaves its place to the others.
+const missing = ref<string[]>([]);
 const tiles = computed(() => {
-  const urls = (props.urls ?? []).filter(Boolean);
+  const urls = [...new Set(props.urls ?? [])].filter((url) => url && !missing.value.includes(url));
   return urls.length >= 4 ? urls.slice(0, 4) : urls.slice(0, 1);
 });
 </script>
@@ -24,7 +27,7 @@ const tiles = computed(() => {
   display: grid;
   overflow: hidden;
   border-radius: var(--border-radius-md);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.193), rgba(255, 255, 255, 0.138));
+  background: var(--bg-elevated-2);
   color: rgba(255, 255, 255, 0.85);
   place-items: center;
 }
@@ -37,6 +40,8 @@ const tiles = computed(() => {
 .cover-mosaic img {
   width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 0;
   object-fit: cover;
 }
 </style>
