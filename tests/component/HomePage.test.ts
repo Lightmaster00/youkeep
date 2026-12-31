@@ -277,6 +277,12 @@ describe('home rows (part 2B)', () => {
       expect(row(w, 'forYou').text()).toContain('Title f1');
     });
 
+    it('takes the colours behind the hero from a picture served by YouKeep (the browser refuses others)', async () => {
+      feed.featured.large = video('big');
+      const w = await mountHome();
+      expect(w.find('.hero-ambient').attributes('src')).toMatch(/^\/api\/artwork\?u=/);
+    });
+
     it('falls back to the first Recommended for you video, which then leaves that row', async () => {
       feed.sections = [{ id: 'forYou', title: 'Recommended for you', videos: [video('f1', { reason: { kind: 'new', label: 'New' } }), video('f2')] }];
       const w = await mountHome();
