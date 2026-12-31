@@ -125,9 +125,10 @@
     </header>
 
     <div class="main-wrapper">
+      <SideMenu v-if="sideGroup" :group="sideGroup" />
       <!-- Main Content Page slot -->
       <main class="content-area" :class="{ 'has-mini-player': !!currentTrack || !!currentEpisode }">
-        <SpaceLinks v-if="openGroup" :group="openGroup" />
+        <SpaceLinks v-if="openGroup" :group="openGroup" class="links-in-page" />
         <slot />
       </main>
     </div>
@@ -277,7 +278,11 @@ const sidebarGroups = computed(() =>
   })
 );
 
-// The pages of the space (SpaceLinks) show on those pages only: not above a
+// The menu on the left: the pages of the open space, on every page but the
+// settings, which have a menu of their own there.
+const sideGroup = computed(() => (/^\/settings(\/|$)/.test(route.path) ? undefined : sidebarGroups.value.find((g) => g.id === activeSpace.value.id)));
+
+// On a small screen (SpaceLinks) they show on those pages only: not above a
 // video being watched, the account or the settings.
 const openGroup = computed(() => {
   const group = sidebarGroups.value.find((g) => g.id === activeSpace.value.id);
@@ -896,5 +901,14 @@ onUnmounted(() => {
     opacity: 0;
     transform: translateY(16px) scale(0.96);
   }
+}
+
+/* On a computer: the spaces start where the page does, right after the menu. */
+@media (min-width: 1001px) {
+  .content-area > .links-in-page { display: none; }
+  .header { grid-template-columns: calc(var(--side-menu-width) - var(--page-gutter)) auto 1fr; gap: 0; }
+  .search-form { flex-basis: 320px; }
+  .search-form:focus-within { flex-basis: 420px; }
+  .side-menu + .content-area { padding-left: 0; }
 }
 </style>

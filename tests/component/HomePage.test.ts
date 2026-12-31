@@ -277,10 +277,12 @@ describe('home rows (part 2B)', () => {
       expect(row(w, 'forYou').text()).toContain('Title f1');
     });
 
-    it('takes the colours behind the hero from a picture served by YouKeep (the browser refuses others)', async () => {
-      feed.featured.large = video('big');
+    it('shows it as a large card, with a sharper picture than the others', async () => {
+      feed.featured.large = video('big', { local_thumbnail_path: '/downloads/c/big.jpg' });
+      feed.featured.small = [video('s1', { local_thumbnail_path: '/downloads/c/s1.jpg' })];
       const w = await mountHome();
-      expect(w.find('.hero-ambient').attributes('src')).toMatch(/^\/api\/artwork\?u=/);
+      expect(w.find('[data-testid="home-hero"] .video-card--large img').attributes('src')).toContain('w=960');
+      expect(w.find('.featured-small img').attributes('src')).toContain('w=480');
     });
 
     it('falls back to the first Recommended for you video, which then leaves that row', async () => {
