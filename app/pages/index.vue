@@ -1,10 +1,10 @@
 <template>
   <div class="home-container">
 
-    <!-- Loading: the hero and each chosen row hold their place. -->
+    <!-- Loading: the first block and each chosen row hold their place. -->
     <div v-if="loading" class="netflix-feed" data-testid="home-loading">
       <div v-if="displayPrefs.homeHero" class="featured-bento featured-bento--skeleton" aria-hidden="true">
-        <div class="featured-large skeleton-block"><div class="hero-picture skeleton-thumb"></div></div>
+        <div class="featured-large skeleton-block"><div class="skeleton-thumb"></div></div>
         <div v-for="n in 4" :key="n" class="featured-small"><div class="skeleton-thumb skeleton-block"></div></div>
       </div>
       <HomeRow
@@ -96,36 +96,13 @@
     <div v-else class="netflix-feed">
 
       <!-- Featured Bento Block -->
-      <div v-if="heroVideo" class="featured-bento" :class="{ 'featured-bento--solo': featuredSmall.length === 0 }">
-        <div class="featured-large" data-testid="home-hero" @click="navigateTo(`/watch/${heroVideo.id}`)">
-          <!-- The same picture, blurred: the block takes the video's colours. -->
-          <img class="hero-ambient" :src="thumbUrl(heroVideo.local_thumbnail_path || youtubeThumb(heroVideo.id), 160)" alt="" aria-hidden="true" />
-          <div class="hero-content">
-            <span v-if="heroVideo.reason?.label" class="hero-reason">{{ reasonLabel(heroVideo) }}</span>
-            <h1 class="hero-title" :title="heroVideo.original_title || undefined">{{ heroVideo.title }}</h1>
-            <p class="hero-meta">
-              <span>{{ heroVideo.channel_title }}</span>
-              <span>{{ formatDuration(heroVideo.duration) }}</span>
-              <span>{{ formatUploadDate(heroVideo.upload_date) }}</span>
-            </p>
-            <NuxtLink :to="`/watch/${heroVideo.id}`" class="hero-play-btn" @click.stop>
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
-              {{ t('video.play') }}
-            </NuxtLink>
-          </div>
-          <!-- Shown whole, beside the title: many thumbnails carry text of
-               their own, which a title laid over them would hide. -->
-          <MediaFrame
-            class="hero-picture"
-            kind="video"
-            :src="heroVideo.local_thumbnail_path || youtubeThumb(heroVideo.id, 'hero')"
-            :fallback="youtubeThumb(heroVideo.id)"
-            img-class="hero-bg-img"
-            width="1280"
-            height="720"
-            loading="eager"
-            fetchpriority="high"
-          />
+      <div v-if="heroVideo" class="featured-bento">
+        <div class="featured-large" data-testid="home-hero">
+          <VideoCard :video="heroVideo" large @hidden="onVideoHidden">
+            <template v-if="heroVideo.reason?.label" #info-extra>
+              <p class="hero-reason">{{ reasonLabel(heroVideo) }}</p>
+            </template>
+          </VideoCard>
         </div>
         <div v-for="video in featuredSmall" :key="video.id" class="featured-small">
           <VideoCard :video="video" @hidden="onVideoHidden" />
@@ -151,8 +128,8 @@
 </template>
 
 <script setup lang="ts">
+import { artUrl } from '~/utils/thumb';
 import { setImageFallback } from '~/utils/imageFallback';
-import { youtubeThumb, artUrl, thumbUrl } from '~/utils/thumb';
 import { formatViewCount } from '~/utils/formatCount';
 import { ref, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -302,24 +279,6 @@ const onVideoHidden = (id: string) => {
   allVideos.value = allVideos.value.filter(v => v.id !== id);
   searchShorts.value = searchShorts.value.filter(v => v.id !== id);
 };
-
-/* Formatters */
-const formatDuration = (seconds: number | null): string => {
-  if (!seconds) return '--:--';
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = seconds % 60;
-  if (h > 0) return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  return `${m}:${s.toString().padStart(2, '0')}`;
-};
-
-const formatViews = (views: number | null): string => formatViewCount(views, locale.value);
-
-const formatUploadDate = (dateStr: string | null): string => {
-  if (!dateStr || dateStr.length !== 8) return '';
-  const y = dateStr.slice(0, 4), mo = dateStr.slice(4, 6), d = dateStr.slice(6, 8);
-  return new Date(+y, +mo - 1, +d).toLocaleDateString(locale.value, { day: 'numeric', month: 'short', year: 'numeric' });
-};
 </script>
 
 <style scoped>
@@ -362,128 +321,19 @@ const formatUploadDate = (dateStr: string | null): string => {
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ===== Featured block: the hero, then a line of small cards ===== */
+/* ===== Featured block: one video put forward, four beside it ===== */
 .featured-bento {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px 20px;
+  gap: 26px 20px;
   margin-bottom: 44px;
 }
-
-.featured-large {
-  grid-column: 1 / -1;
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: flex-end;
-  gap: 32px;
-  padding: 20px;
-  border-radius: 28px;
-  overflow: hidden;
-  background: var(--bg-surface);
-  cursor: pointer;
-}
-
-.hero-ambient {
-  position: absolute;
-  inset: -80px;
-  z-index: -1;
-  width: calc(100% + 160px);
-  height: calc(100% + 160px);
-  max-width: none;
-  object-fit: cover;
-  filter: blur(56px) saturate(1.25) brightness(0.4);
-}
-
-.hero-picture {
-  flex: 0 0 62%;
-  order: 2;
-  border-radius: 18px;
-}
-.featured-large :deep(.hero-bg-img) {
-  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.featured-large:hover :deep(.hero-bg-img) { transform: scale(1.025); }
-
-.hero-content {
-  flex: 1;
-  min-width: 0;
-  padding: 0 0 20px 20px;
-}
-
-.hero-title {
-  margin: 0;
-  font-size: clamp(30px, 3.7vw, 60px);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.05em;
-  text-wrap: balance;
-  /* Room for the descenders the clamp would cut. */
-  padding-bottom: 0.08em;
-  display: -webkit-box;
-  -webkit-line-clamp: 5;
-  line-clamp: 5;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 14px;
-  margin: 14px 0 24px;
-  font-size: 16px;
-  color: #dcdce0;
-}
-
-.hero-reason {
-  display: block;
-  margin-bottom: 12px;
-  font-size: 15px;
-  color: #dcdce0;
-}
-
-.hero-play-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  height: 52px;
-  padding: 0 26px 0 20px;
-  border-radius: 26px;
-  background: var(--text-primary);
-  color: var(--bg-base);
-  font-size: 16px;
-  font-weight: 600;
-}
-.hero-play-btn:hover { background: #ffffff; }
-.hero-play-btn:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 3px;
-}
-
+.featured-large { grid-column: span 2; grid-row: span 2; min-width: 0; }
 .featured-small { min-width: 0; }
+.hero-reason { margin: 10px 0 0; font-size: 14px; color: var(--text-secondary); }
 
-@media (max-width: 1000px) {
-  .featured-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero-picture { flex-basis: 56%; }
-}
-
-@media (max-width: 720px) {
-  .featured-bento { gap: 24px 12px; margin-bottom: 36px; }
-  .featured-large {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding: 0;
-  }
-  .hero-picture { flex: none; order: 0; border-radius: 0; }
-  .hero-content { order: 1; padding: 20px 20px 22px; }
-  .hero-title { font-size: clamp(28px, 8.4vw, 40px); }
-  .hero-meta { margin: 10px 0 20px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .featured-large :deep(.hero-bg-img) { transition: none; }
+@media (max-width: 900px) {
+  .featured-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin-bottom: 36px; }
 }
 
 /* ===== Search result titles ===== */

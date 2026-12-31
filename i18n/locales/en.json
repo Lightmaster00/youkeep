@@ -233,7 +233,6 @@
     "previewBadge": "PREVIEW",
     "shortBadge": "SHORT",
     "replayBadge": "REPLAY",
-    "play": "Play",
     "watched": "Watched",
     "resumeFrom": "Resume from {time}",
     "count": "{count} video | {count} videos",

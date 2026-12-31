@@ -41,6 +41,7 @@
   /* Layout Details */
   --sidebar-width: 240px;
   --header-height: 68px;
+  --side-menu-width: 244px;
   --space-links-height: 46px;
   --page-gutter: clamp(14px, 2.2vw, 32px);
   /* Room taken by the space bar at the bottom of a phone screen. */
@@ -75,6 +76,11 @@
     --header-height: 60px;
     --bottom-nav-space: 80px;
   }
+}
+
+/* On a computer the pages of a space are on the left, not above the page. */
+@media (min-width: 1001px) {
+  :root { --space-links-height: 0px; }
 }
 
 /* Display density (see DisplayPrefs). Pages fold these into their own grid and

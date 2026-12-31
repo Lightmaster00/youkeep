@@ -1,7 +1,7 @@
 <template>
   <UiCard
     class="video-card"
-    :class="{ 'video-card--short': isShort }"
+    :class="{ 'video-card--short': isShort, 'video-card--large': large }"
     :style="{ cursor: clickable ? 'pointer' : 'default' }"
     @click="playVideo"
     @mouseenter="handleCardMouseEnter"
@@ -115,6 +115,8 @@ const props = withDefaults(defineProps<{
   clickable?: boolean;
   to?: string;
   searchQuery?: string;
+  /** Put forward on the home: bigger, with a sharper picture. */
+  large?: boolean;
 }>(), {
   showChannelInfo: true,
   clickable: true,
@@ -131,7 +133,7 @@ const PREVIEW_END_RATIO = 0.40;
 
 const instanceId = nextInstanceId('video-card');
 const isShort = computed(() => !!props.video.is_short);
-const thumbSrc = computed(() => videoThumbSrc(props.video, 480));
+const thumbSrc = computed(() => videoThumbSrc(props.video, props.large ? 960 : 480));
 const remoteThumb = computed(() => youtubeThumb(props.video.id, isShort.value ? 'short' : 'video'));
 const watchTarget = computed(() => props.to || `/watch/${props.video.id}`);
 const { activePreviewId } = useVideoPreview();
@@ -261,6 +263,16 @@ const formattedUploadDate = computed(() => formatUploadDate(props.video.upload_d
   flex-direction: column;
   cursor: pointer;
 }
+
+.video-card--large .thumbnail-wrapper { border-radius: 24px; }
+.video-card--large .video-title {
+  font-size: clamp(22px, 2vw, 32px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.video-card--large .video-info { padding-top: 18px; }
 
 /* ===== Thumbnail ===== */
 /* Ratio, cropping and placeholder come from .media-frame (main.css). */
