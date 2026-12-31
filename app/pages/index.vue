@@ -99,7 +99,7 @@
       <div v-if="heroVideo" class="featured-bento" :class="{ 'featured-bento--solo': featuredSmall.length === 0 }">
         <div class="featured-large" data-testid="home-hero" @click="navigateTo(`/watch/${heroVideo.id}`)">
           <!-- The same picture, blurred: the block takes the video's colours. -->
-          <img class="hero-ambient" :src="heroVideo.local_thumbnail_path ? thumbUrl(heroVideo.local_thumbnail_path, 160) : youtubeThumb(heroVideo.id)" alt="" aria-hidden="true" />
+          <img class="hero-ambient" :src="thumbUrl(heroVideo.local_thumbnail_path || youtubeThumb(heroVideo.id), 160)" alt="" aria-hidden="true" />
           <div class="hero-content">
             <span v-if="heroVideo.reason?.label" class="hero-reason">{{ reasonLabel(heroVideo) }}</span>
             <h1 class="hero-title" :title="heroVideo.original_title || undefined">{{ heroVideo.title }}</h1>
