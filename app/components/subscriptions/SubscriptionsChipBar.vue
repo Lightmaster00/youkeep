@@ -131,7 +131,7 @@ function onKeydown(event: KeyboardEvent) {
 .chip.is-active {
   background: var(--text-primary);
   border-color: var(--text-primary);
-  color: #0c0a12;
+  color: #0b0b0d;
 }
 
 .chip__avatar-wrap {

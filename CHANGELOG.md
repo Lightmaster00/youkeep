@@ -4,6 +4,7 @@ The merged pull requests of YouKeep, newest first. Each line links to its pull r
 
 ## December 2026
 
+- New look and new logo: three spaces at the top (at the bottom on phones), neutral dark colours, larger pictures
 - Watch later, and personal watching and listening statistics
 - Count live recordings on the channel page; check the notification name ([#41](https://github.com/Lightmaster00/youkeep/pull/41))
 - Connect phones to YouKeep for the mobile app ([#40](https://github.com/Lightmaster00/youkeep/pull/40))

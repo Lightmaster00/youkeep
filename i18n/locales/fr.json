@@ -68,6 +68,8 @@
   },
   "nav": {
     "main": "Principal",
+    "watch": "Regarder",
+    "listen": "Écouter",
     "off": "Désactivé",
     "groupOff": "{name} (désactivé)",
     "video": "Vidéo",

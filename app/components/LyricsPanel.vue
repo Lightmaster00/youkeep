@@ -99,13 +99,13 @@ onMounted(() => {
 .lyrics-panel {
   position: fixed;
   right: 16px;
-  bottom: calc(var(--music-bar-height, 72px) + 12px);
+  bottom: calc(var(--music-bar-height, 72px) + 26px + var(--bottom-nav-space));
   z-index: 890; /* under the player bar and the menus it opens */
   display: flex;
   flex-direction: column;
   width: min(440px, calc(100vw - 32px));
-  height: min(620px, calc(100dvh - var(--music-bar-height, 72px) - 96px));
-  background: rgb(18, 18, 28);
+  height: min(620px, calc(100dvh - var(--music-bar-height, 72px) - var(--bottom-nav-space) - 110px));
+  background: #1a1a1e;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--border-radius-lg);
   box-shadow: var(--shadow-lg);
@@ -215,7 +215,7 @@ onMounted(() => {
 
 .lyrics-source {
   padding: 8px 16px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -230,7 +230,7 @@ onMounted(() => {
     --music-bar-height: 84px;
     right: 8px;
     width: calc(100vw - 16px);
-    height: calc(100dvh - 84px - 84px);
+    height: calc(100dvh - 84px - 98px - var(--bottom-nav-space));
   }
 }
 </style>

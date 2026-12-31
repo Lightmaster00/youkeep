@@ -7,7 +7,6 @@
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -18,7 +17,7 @@
 .settings-container .modal-content {
   width: 90%;
   max-width: 550px;
-  background: rgba(18, 18, 29, 0.9);
+  background: #1a1a1e;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--border-radius-md);
   padding: 24px;
@@ -125,7 +124,7 @@
 
 .settings-container .channel-search-meta {
   margin: 2px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
   /* Its sibling .channel-search-info h5 (the channel/artist name, a few
      lines above) already has this exact truncation. This line was simply
@@ -139,7 +138,7 @@
 
 .settings-container .channel-search-desc {
   margin: 4px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -155,7 +154,7 @@
   border: 1px solid rgba(16, 185, 129, 0.2);
   padding: 4px 10px;
   border-radius: 12px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -165,7 +164,7 @@
   border: 1px solid rgba(245, 158, 11, 0.2);
   padding: 4px 10px;
   border-radius: 12px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 

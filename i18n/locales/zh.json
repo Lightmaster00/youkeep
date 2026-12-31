@@ -68,6 +68,8 @@
   },
   "nav": {
     "main": "主要",
+    "watch": "观看",
+    "listen": "收听",
     "off": "关闭",
     "groupOff": "{name}（已关闭）",
     "video": "视频",

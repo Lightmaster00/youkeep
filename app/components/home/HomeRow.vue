@@ -117,7 +117,7 @@ defineExpose({ update, page });
 
 <style scoped>
 .home-row {
-  margin-bottom: 30px;
+  margin-bottom: 44px;
   min-width: 0;
 }
 
@@ -127,15 +127,16 @@ defineExpose({ update, page });
   justify-content: space-between;
   gap: 12px;
   min-height: 32px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .home-row__title {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 600;
   color: var(--text-primary);
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.035em;
+  line-height: 1.3;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -150,9 +151,9 @@ defineExpose({ update, page });
 }
 
 .home-row__see-all {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--accent-primary-hover);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-secondary);
   text-decoration: none;
   white-space: nowrap;
   padding: 4px 2px;
@@ -175,11 +176,11 @@ defineExpose({ update, page });
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
+  border: 0;
+  background: var(--bg-elevated-1);
   color: var(--text-primary);
   cursor: pointer;
   transition: background var(--duration-fast) var(--ease-standard), opacity var(--duration-fast);
@@ -193,7 +194,7 @@ defineExpose({ update, page });
 
 .home-row__track {
   display: flex;
-  gap: 16px;
+  gap: 20px;
   overflow-x: auto;
   overflow-y: hidden;
   /* Room for the card hover lift and focus rings, without moving the cards. */
@@ -214,7 +215,7 @@ defineExpose({ update, page });
   scroll-snap-align: start;
 }
 
-.home-row__track--video { --row-item-width: calc(264px * var(--grid-min-scale, 1)); }
+.home-row__track--video { --row-item-width: calc(312px * var(--grid-min-scale, 1)); }
 .home-row__track--short { --row-item-width: calc(168px * var(--grid-min-scale, 1)); }
 .home-row__track--playlist { --row-item-width: calc(240px * var(--grid-min-scale, 1)); }
 .home-row__track--channel { --row-item-width: calc(200px * var(--grid-min-scale, 1)); }
@@ -227,10 +228,9 @@ defineExpose({ update, page });
 }
 
 @media (max-width: 480px) {
-  .home-row__title { font-size: 16px; }
+  .home-row__title { font-size: 21px; }
   .home-row__track { gap: 12px; }
-  /* Most of the row's width (not the screen's: the sidebar takes some),
-     with the next card peeking in. */
+  /* Most of the row's width, with the next card peeking in. */
   .home-row__track--video { --row-item-width: 86%; }
   .home-row__track--playlist { --row-item-width: 72%; }
   .home-row__track--short { --row-item-width: 44%; }
@@ -247,7 +247,7 @@ defineExpose({ update, page });
 .home-row__skeleton-media {
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 12px;
+  border-radius: 18px;
   margin-bottom: 4px;
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.09) 37%, rgba(255, 255, 255, 0.04) 63%);
   background-size: 400% 100%;

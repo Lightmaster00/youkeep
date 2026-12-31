@@ -114,13 +114,13 @@
           <div class="summary-card-content">
             <div class="flex-align-between">
               <span>{{ t('admin.regularVideos2') }}</span>
-              <span class="badge" :class="channel.download_videos === 1 ? 'badge-completed' : 'badge-failed'" style="font-size: 9px; padding: 1px 4px; font-weight: 700; line-height: 1;">
+              <span class="badge" :class="channel.download_videos === 1 ? 'badge-completed' : 'badge-failed'" style="font-size: 12px; padding: 1px 4px; font-weight: 700; line-height: 1;">
                 {{ channel.download_videos === 1 ? 'ACTIVE' : 'IGNORED' }}
               </span>
             </div>
             <div class="flex-align-between">
               <span>{{ t('admin.shorts2') }}</span>
-              <span class="badge" :class="channel.download_shorts === 1 ? 'badge-completed' : 'badge-failed'" style="font-size: 9px; padding: 1px 4px; font-weight: 700; line-height: 1;">
+              <span class="badge" :class="channel.download_shorts === 1 ? 'badge-completed' : 'badge-failed'" style="font-size: 12px; padding: 1px 4px; font-weight: 700; line-height: 1;">
                 {{ channel.download_shorts === 1 ? 'ACTIVE' : 'IGNORED' }}
               </span>
             </div>

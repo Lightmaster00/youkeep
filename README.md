@@ -21,11 +21,11 @@
 <table>
   <tr>
     <td><img src="docs/screenshots/watch.webp" alt="Watching a video" /></td>
-    <td><img src="docs/screenshots/music-lyrics.webp" alt="An album, with the lyrics following the song" /></td>
+    <td><img src="docs/screenshots/album.webp" alt="An album" /></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/podcasts.webp" alt="Podcasts, with where you stopped" /></td>
-    <td><img src="docs/screenshots/search.webp" alt="Search finds words said in the videos" /></td>
+    <td><img src="docs/screenshots/podcasts.webp" alt="A podcast and its episodes" /></td>
+    <td><img src="docs/screenshots/search.webp" alt="Search results" /></td>
   </tr>
 </table>
 

@@ -118,8 +118,7 @@ export function templateOf(source: string): string {
 const LITERAL_ALLOWLIST: Array<{ file: string; attr: string; reason: string }> = [
   { file: 'app/pages/login.vue', attr: 'placeholder="admin"', reason: 'example username, not a sentence' },
   { file: 'app/pages/account.vue', attr: 'placeholder="name@example.com"', reason: 'example e-mail address format' },
-  { file: 'app/components/AppLogo.vue', attr: 'text "You"', reason: 'brand name YouKeep, split for styling' },
-  { file: 'app/components/AppLogo.vue', attr: 'text "Keep"', reason: 'brand name YouKeep, split for styling' },
+  { file: 'app/components/AppLogo.vue', attr: 'text "YouKeep"', reason: 'brand name' },
   // Admin-only controls inside shared pages: the admin side stays English (englishOnly.test.ts).
   { file: 'app/components/channels/ChannelDetailHeader.vue', attr: 'text "Tracking options"', reason: 'admin-only button' },
   { file: 'app/components/channels/ChannelVideoGrid.vue', attr: 'title="Copy share link"', reason: 'admin-only thumbnail action' },

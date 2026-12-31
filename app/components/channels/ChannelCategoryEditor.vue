@@ -148,7 +148,7 @@ function remove(name: string) {
   color: var(--text-primary);
 }
 .cat-editor__mode {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -175,8 +175,8 @@ function remove(name: string) {
   max-width: 100%;
   padding: 2px 4px 2px 10px;
   border-radius: 999px;
-  background: rgba(139, 92, 246, 0.14);
-  color: #c4b5fd;
+  background: rgba(255, 255, 255, 0.077);
+  color: #b4b4bb;
   font-size: 12.5px;
 }
 .cat-editor__chip-label {

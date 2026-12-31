@@ -242,7 +242,7 @@ const handleLogin = async () => {
   align-items: center;
   justify-content: center;
   background-color: var(--bg-base);
-  background-image: radial-gradient(circle at center, rgba(139, 92, 246, 0.08) 0%, transparent 70%);
+  background-image: radial-gradient(circle at center, rgba(255, 255, 255, 0.044) 0%, transparent 70%);
   padding: 16px;
 }
 

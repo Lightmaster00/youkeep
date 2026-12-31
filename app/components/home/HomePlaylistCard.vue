@@ -51,7 +51,7 @@ const visibilityLabel = computed(() => t(`home.visibility.${VISIBILITIES.include
   border: 1px solid rgba(255, 255, 255, 0.04);
   margin-bottom: 6px;
   /* A stacked edge behind the cover reads as "a collection". */
-  box-shadow: 0 -5px 0 -2px rgba(139, 92, 246, 0.35);
+  box-shadow: none;
 }
 .playlist-card__cover :deep(.media-frame__media) {
   transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
@@ -64,7 +64,7 @@ const visibilityLabel = computed(() => t(`home.visibility.${VISIBILITIES.include
   display: grid;
   place-items: center;
   color: rgba(255, 255, 255, 0.7);
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(236, 72, 153, 0.2));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.193), rgba(255, 255, 255, 0.11));
 }
 
 .playlist-card__count {
@@ -78,7 +78,7 @@ const visibilityLabel = computed(() => t(`home.visibility.${VISIBILITIES.include
   border-radius: 6px;
   background: rgba(0, 0, 0, 0.8);
   color: white;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   z-index: 1;
 }

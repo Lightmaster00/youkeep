@@ -26,15 +26,16 @@ withDefaults(defineProps<{ title: string; layout?: 'scroll' | 'wrap' | 'list' }>
 }
 
 .discover-row-title {
-  font-size: 18px;
-  font-weight: 700;
-  margin: 0 0 12px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  margin: 0 0 14px;
   overflow-wrap: anywhere;
 }
 
 .discover-row-scroll {
   display: flex;
-  gap: 16px;
+  gap: 20px;
   overflow-x: auto;
   padding: 4px 0 8px;
   scroll-snap-type: x proximity;

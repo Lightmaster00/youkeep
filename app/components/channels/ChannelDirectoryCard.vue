@@ -107,10 +107,10 @@ function onAvatarError(event: Event) {
   padding: 14px;
   border-radius: var(--border-radius-lg);
   border: 1px solid var(--border-color);
-  background: rgba(17, 17, 34, 0.4);
+  background: rgba(255, 255, 255, 0.05);
   transition: border-color 0.25s ease, background 0.25s ease;
 }
-.dir-card:hover { border-color: rgba(139, 92, 246, 0.3); background: rgba(28, 24, 38, 0.6); }
+.dir-card:hover { border-color: rgba(255, 255, 255, 0.165); background: rgba(255, 255, 255, 0.05); }
 
 .dir-card__main {
   display: flex;
@@ -157,7 +157,7 @@ function onAvatarError(event: Event) {
 }
 .dir-card__reason {
   font-size: 12px;
-  color: var(--accent-primary-hover, #a78bfa);
+  color: var(--accent-primary-hover, #ff9a61);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -169,8 +169,8 @@ function onAvatarError(event: Event) {
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--accent-primary);
-  color: white;
-  font-size: 11px;
+  color: var(--on-accent);
+  font-size: 12px;
   font-weight: 700;
 }
 

@@ -38,10 +38,10 @@
 }
 
 .settings-container .role-card.active .role-card-inner {
-  background: rgba(139, 92, 246, 0.1);
-  border-color: rgba(139, 92, 246, 0.4);
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.22);
   color: white;
-  box-shadow: 0 0 16px rgba(139, 92, 246, 0.08);
+  box-shadow: none;
 }
 
 .settings-container .permissions-section-premium {
@@ -136,15 +136,15 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+  background: var(--accent-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--on-accent);
   font-size: 14px;
   font-weight: 800;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 10px rgba(139, 92, 246, 0.15);
+  box-shadow: none;
 }
 
 .settings-container .user-headline-col {
@@ -185,7 +185,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-secondary);
   padding-left: 56px;
 }
@@ -204,7 +204,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-secondary);
   transition: all 0.2s ease;
   padding: 4px 8px;

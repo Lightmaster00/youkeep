@@ -250,19 +250,22 @@ const formattedUploadDate = computed(() => formatUploadDate(props.video.upload_d
   border-radius: 4px;
 }
 
+/* No panel around it: the picture and its text sit on the page. */
+.video-card.ui-card {
+  background: none;
+  border-radius: 0;
+}
+
 .video-card {
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  border-radius: 12px;
-  overflow: hidden;
 }
 
 /* ===== Thumbnail ===== */
 /* Ratio, cropping and placeholder come from .media-frame (main.css). */
 .thumbnail-wrapper {
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 18px;
 }
 
 /* The image is rendered by MediaFrame, hence :deep. */
@@ -274,17 +277,6 @@ const formattedUploadDate = computed(() => formatUploadDate(props.video.upload_d
   transform: scale(1.05);
 }
 
-.thumbnail-wrapper::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 50%;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
-  pointer-events: none;
-}
-
 .thumbnail-preview-video {
   z-index: 1;
 }
@@ -293,13 +285,12 @@ const formattedUploadDate = computed(() => formatUploadDate(props.video.upload_d
   position: absolute;
   top: 8px;
   left: 8px;
-  background: #ff0033;
+  background: rgba(11, 11, 13, 0.8);
   color: white;
-  padding: 2px 7px;
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
   z-index: 2;
 }
 
@@ -316,7 +307,7 @@ const formattedUploadDate = computed(() => formatUploadDate(props.video.upload_d
   color: white;
   padding: 2px 8px;
   border-radius: 6px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   z-index: 3;
@@ -334,20 +325,20 @@ const formattedUploadDate = computed(() => formatUploadDate(props.video.upload_d
 
 .preview-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  background: var(--accent-primary);
 }
 
 .duration-badge {
   position: absolute;
   bottom: 8px;
   right: 8px;
-  background: rgba(0, 0, 0, 0.85);
+  background: rgba(11, 11, 13, 0.8);
   color: white;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  padding: 3px 7px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   z-index: 2;
 }
 
@@ -355,13 +346,13 @@ const formattedUploadDate = computed(() => formatUploadDate(props.video.upload_d
   position: absolute;
   bottom: 8px;
   left: 8px;
-  background: rgba(0, 0, 0, 0.85);
+  background: rgba(11, 11, 13, 0.8);
   color: white;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  padding: 3px 7px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   z-index: 2;
 }
 
@@ -369,21 +360,22 @@ const formattedUploadDate = computed(() => formatUploadDate(props.video.upload_d
 .video-info {
   display: flex;
   flex-direction: column;
-  padding: 12px 2px 4px 2px;
+  padding: 12px 0 4px;
 }
 
 .video-title {
-  font-size: 14.5px;
-  line-height: 1.35;
-  font-weight: 600;
-  color: white;
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin: 0 0 9px 0;
+  margin: 0 0 4px 0;
 }
 
 .channel-row {
@@ -393,6 +385,7 @@ const formattedUploadDate = computed(() => formatUploadDate(props.video.upload_d
 }
 
 .channel-avatar {
+  display: none;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -409,8 +402,8 @@ const formattedUploadDate = computed(() => formatUploadDate(props.video.upload_d
 }
 
 .channel-title {
-  font-size: 13px;
-  color: #c4b5fd;
+  font-size: 14px;
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -418,21 +411,15 @@ const formattedUploadDate = computed(() => formatUploadDate(props.video.upload_d
   transition: color var(--duration-base) var(--ease-standard);
 }
 
-.video-card:hover .channel-title {
-  color: #e9d5ff;
-}
-
 .metadata-row {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: #8a87a0;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--text-muted);
   transition: color var(--duration-base) var(--ease-standard);
-}
-
-.video-card:hover .metadata-row {
-  color: #a5a3b8;
 }
 
 .metadata-row-standalone {

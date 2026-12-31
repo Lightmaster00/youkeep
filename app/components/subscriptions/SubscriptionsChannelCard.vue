@@ -67,10 +67,10 @@ function onAvatarError(event: Event) {
   padding: 14px;
   border-radius: var(--border-radius-lg);
   border: 1px solid var(--border-color);
-  background: rgba(17, 17, 34, 0.4);
+  background: rgba(255, 255, 255, 0.05);
   transition: border-color 0.25s ease;
 }
-.sub-card:hover { border-color: rgba(139, 92, 246, 0.3); }
+.sub-card:hover { border-color: rgba(255, 255, 255, 0.165); }
 
 .sub-card__main {
   display: flex;
@@ -123,8 +123,8 @@ function onAvatarError(event: Event) {
   padding: 3px 9px;
   border-radius: 999px;
   background: var(--accent-primary);
-  color: white;
-  font-size: 11.5px;
+  color: var(--on-accent);
+  font-size: 12px;
   font-weight: 700;
 }
 

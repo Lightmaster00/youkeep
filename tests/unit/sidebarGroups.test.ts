@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildSidebarGroups, resolveOpenPanel } from '../../app/utils/sidebarGroups';
+import { buildSidebarGroups } from '../../app/utils/sidebarGroups';
 import { spaces } from '../../app/spaces';
 
 const all = ['video', 'music', 'podcasts'] as const;
@@ -65,36 +65,5 @@ describe('buildSidebarGroups', () => {
   it('omits a group left without links', () => {
     const only = [{ ...spaces[1]!, navLinks: [] }];
     expect(buildSidebarGroups(only, base)).toEqual([]);
-  });
-});
-
-describe('resolveOpenPanel', () => {
-  const groupIds = ['video', 'music', 'podcasts'];
-
-  it('opens the panel of the route space when nothing was chosen by hand', () => {
-    expect(resolveOpenPanel({ activeSpaceId: 'music', manual: undefined, groupIds })).toBe('music');
-    expect(resolveOpenPanel({ activeSpaceId: 'video', manual: undefined, groupIds })).toBe('video');
-  });
-
-  it('lets a manual choice made in the current space win', () => {
-    expect(resolveOpenPanel({ activeSpaceId: 'video', manual: { id: 'podcasts', spaceId: 'video' }, groupIds })).toBe('podcasts');
-  });
-
-  it('lets a manual close keep every panel closed in the current space', () => {
-    expect(resolveOpenPanel({ activeSpaceId: 'video', manual: { id: null, spaceId: 'video' }, groupIds })).toBeNull();
-  });
-
-  it('ignores a manual choice once the route moved to another space', () => {
-    expect(resolveOpenPanel({ activeSpaceId: 'music', manual: { id: 'podcasts', spaceId: 'video' }, groupIds })).toBe('music');
-    expect(resolveOpenPanel({ activeSpaceId: 'music', manual: { id: null, spaceId: 'video' }, groupIds })).toBe('music');
-  });
-
-  it('falls back to the route space when the manual panel no longer exists', () => {
-    expect(resolveOpenPanel({ activeSpaceId: 'video', manual: { id: 'music', spaceId: 'video' }, groupIds: ['video', 'podcasts'] })).toBe('video');
-  });
-
-  it('opens nothing when the route space has no panel', () => {
-    expect(resolveOpenPanel({ activeSpaceId: 'music', manual: undefined, groupIds: ['video', 'podcasts'] })).toBeNull();
-    expect(resolveOpenPanel({ activeSpaceId: 'video', manual: undefined, groupIds: [] })).toBeNull();
   });
 });

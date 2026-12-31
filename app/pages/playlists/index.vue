@@ -72,7 +72,7 @@
           <div class="details-col">
             <div class="card-title-row" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
               <h4 class="video-title" :title="playlist.title" style="margin: 0; font-size: 15px;">{{ playlist.title }}</h4>
-              <span :class="['visibility-tag', playlist.visibility]" style="flex-shrink: 0; font-size: 9px; padding: 2px 6px;">
+              <span :class="['visibility-tag', playlist.visibility]" style="flex-shrink: 0; font-size: 12px; padding: 2px 6px;">
                 {{ playlist.smart ? t('smartPlaylist.badge') : visibilityLabel(playlist.visibility) }}
               </span>
             </div>
@@ -256,20 +256,20 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
-  color: white;
+  background: var(--accent-primary);
+  color: var(--on-accent);
   border: none;
   padding: 10px 20px;
   border-radius: 40px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 15px var(--accent-primary-glow);
+  box-shadow: none;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-create:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px var(--accent-primary-glow);
+  box-shadow: none;
 }
 
 .loading-state {
@@ -319,8 +319,7 @@ onMounted(() => {
   border-radius: var(--border-radius-lg);
   overflow: hidden;
   cursor: pointer;
-  background: linear-gradient(145deg, rgba(30, 30, 50, 0.6) 0%, rgba(15, 15, 25, 0.7) 100%);
-  backdrop-filter: blur(12px);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.05) 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
@@ -328,9 +327,9 @@ onMounted(() => {
 
 .playlist-card:hover {
   transform: translateY(-6px) scale(1.02);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(139, 92, 246, 0.15);
-  border-color: rgba(139, 92, 246, 0.3);
-  background: linear-gradient(145deg, rgba(40, 40, 65, 0.7) 0%, rgba(20, 20, 35, 0.8) 100%);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+  border-color: rgba(255, 255, 255, 0.165);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.05) 100%);
 }
 
 /* Ratio, cropping and placeholder come from .media-frame (main.css). */
@@ -347,7 +346,7 @@ onMounted(() => {
 .empty-cover-gradient {
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(99, 102, 241, 0.25) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.138) 0%, rgba(255, 255, 255, 0.138) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -355,7 +354,7 @@ onMounted(() => {
 
 .playlist-center-icon {
   color: rgba(255, 255, 255, 0.4);
-  filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.3));
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.165));
   transition: all 0.3s ease;
 }
 
@@ -372,7 +371,7 @@ onMounted(() => {
   color: white;
   padding: 4px 8px;
   border-radius: var(--border-radius-sm);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -386,7 +385,6 @@ onMounted(() => {
   position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(2px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -428,11 +426,11 @@ onMounted(() => {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  background: var(--accent-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--on-accent);
   font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
@@ -485,7 +483,7 @@ onMounted(() => {
 }
 
 .visibility-tag {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   padding: 2px 6px;
@@ -520,7 +518,6 @@ onMounted(() => {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;

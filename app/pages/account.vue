@@ -594,7 +594,7 @@ onMounted(() => {
 }
 
 .security-box {
-  background: linear-gradient(180deg, rgba(22, 22, 30, 0.7) 0%, rgba(30, 30, 40, 0.7) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.05) 100%);
 }
 
 .profile-details-row {
@@ -608,14 +608,13 @@ onMounted(() => {
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  background: var(--bg-elevated-2);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 32px;
   font-weight: 700;
-  color: white;
-  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.3);
+  color: var(--text-primary);
 }
 
 .profile-meta-info h3 {
@@ -634,7 +633,7 @@ onMounted(() => {
   flex-shrink: 0;
   color: var(--accent-primary);
   padding: 10px;
-  background: rgba(139, 92, 246, 0.1);
+  background: rgba(255, 255, 255, 0.055);
   border-radius: 12px;
   width: 44px;
   height: 44px;
@@ -766,7 +765,7 @@ h4 {
   margin-left: 8px;
   padding: 1px 8px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   vertical-align: middle;
   border: 1px solid currentColor;

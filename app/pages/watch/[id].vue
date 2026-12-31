@@ -243,8 +243,8 @@
       <aside class="sidebar-column" :aria-label="playlistId ? t('watch.otherSuggestions') : t('watch.otherArchived')">
         <!-- Playlist Sidebar View -->
         <template v-if="playlistId && playlist">
-          <div class="playlist-header-sidebar glass-panel" style="padding: 14px; border-radius: var(--border-radius-md); background: rgba(139, 92, 246, 0.05); border: 1px solid rgba(139, 92, 246, 0.15); margin-bottom: 16px;">
-            <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--accent-primary); letter-spacing: 0.05em;">{{ t('watch.playlist') }}</span>
+          <div class="playlist-header-sidebar glass-panel" style="padding: 14px; border-radius: var(--border-radius-md); background: var(--bg-surface); border: 1px solid rgba(139, 92, 246, 0.15); margin-bottom: 16px;">
+            <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--accent-primary); letter-spacing: 0.05em;">{{ t('watch.playlist') }}</span>
             <h3 style="font-size: 15px; font-weight: 700; color: white; margin-top: 4px; line-height: 1.3;">{{ playlist.title }}</h3>
             <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
               {{ playlist.channel_title }} • {{ playlistVideos.findIndex((v: any) => v.id === videoId) + 1 }} / {{ playlistVideos.length }}
@@ -264,7 +264,7 @@
               @click="rel.download_status === 'completed' ? navigateTo(playlistQuery(rel.id)) : null"
               style="position: relative; display: flex; gap: 12px; padding: 6px; border-radius: 8px; cursor: pointer; transition: all 0.2s;"
             >
-              <span style="display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--text-muted); width: 16px; text-align: center; flex-shrink: 0;">
+              <span style="display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--text-muted); width: 16px; text-align: center; flex-shrink: 0;">
                 <span v-if="rel.id === videoId" style="color: var(--accent-primary);">▶</span>
                 <span v-else>{{ rel.position }}</span>
               </span>
@@ -284,7 +284,7 @@
               
               <div class="rec-info" style="display: flex; flex-direction: column; min-width: 0; flex: 1; justify-content: center;">
                 <h4 class="rec-title" :title="rel.original_title || rel.title" style="font-size: 12.5px; font-weight: 600; line-height: 1.3; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ rel.title }}</h4>
-                <div class="rec-metadata" style="font-size: 11px; margin-top: 4px;">
+                <div class="rec-metadata" style="font-size: 12px; margin-top: 4px;">
                   <span v-if="rel.download_status !== 'completed'" style="color: #ef4444; font-weight: 500;">{{ t('watch.notDownloaded') }}</span>
                   <span v-else style="color: var(--text-secondary);">{{ t('watch.downloaded') }}</span>
                 </div>
@@ -309,7 +309,7 @@
           <div 
             v-for="rel in filteredRelatedVideos" 
             :key="rel.id" 
-            class="recommendation-card premium-card"
+            class="recommendation-card"
             @click="playRecommendedVideo(rel.id)"
           >
             <MediaFrame
@@ -839,7 +839,7 @@ function toggleMiniPlayerPlayback() {
 }
 .watch-container {
   width: 100%;
-  max-width: 1400px;
+  max-width: 1640px;
   margin: 0 auto;
 }
 
@@ -858,7 +858,7 @@ function toggleMiniPlayerPlayback() {
 .loading-state .spinner {
   width: 36px;
   height: 36px;
-  border: 3.5px solid rgba(139, 92, 246, 0.1);
+  border: 3.5px solid rgba(255, 255, 255, 0.055);
   border-radius: 50%;
   border-top-color: var(--accent-primary);
   animation: spin 0.8s linear infinite;
@@ -866,7 +866,7 @@ function toggleMiniPlayerPlayback() {
 
 .watch-content {
   display: grid;
-  grid-template-columns: 1fr 360px;
+  grid-template-columns: minmax(0, 1fr) 380px;
   gap: 24px;
 }
 
@@ -910,9 +910,10 @@ function toggleMiniPlayerPlayback() {
 }
 
 .video-title {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.4;
+  font-size: clamp(24px, 2.6vw, 36px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
   overflow-wrap: anywhere;
 }
 
@@ -935,8 +936,6 @@ function toggleMiniPlayerPlayback() {
   align-items: center;
   justify-content: space-between;
   margin-top: 20px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--border-color);
   gap: 16px;
   flex-wrap: wrap;
 }
@@ -1011,7 +1010,7 @@ function toggleMiniPlayerPlayback() {
   flex-direction: column;
   gap: 4px;
   max-width: calc(100vw - 16px);
-  background: rgb(22, 22, 32);
+  background: #1a1a1e;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
@@ -1044,8 +1043,8 @@ function toggleMiniPlayerPlayback() {
 }
 
 .description-box:hover {
-  border-color: rgba(139, 92, 246, 0.3);
-  box-shadow: 0 8px 32px rgba(139, 92, 246, 0.1);
+  border-color: rgba(255, 255, 255, 0.165);
+  box-shadow: none;
 }
 
 .description-meta {
@@ -1155,7 +1154,7 @@ function toggleMiniPlayerPlayback() {
 }
 
 .tech-label {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   font-weight: 600;
   text-transform: uppercase;
@@ -1235,8 +1234,8 @@ code.tech-value {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-  color: white;
+  background: var(--accent-primary);
+  color: var(--on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1244,7 +1243,7 @@ code.tech-value {
   font-family: var(--font-title);
   font-size: 14px;
   flex-shrink: 0;
-  box-shadow: 0 2px 6px var(--accent-primary-glow);
+  box-shadow: none;
 }
 
 .comment-body {
@@ -1266,7 +1265,7 @@ code.tech-value {
 }
 
 .comment-time {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -1284,7 +1283,7 @@ code.tech-value {
   gap: 6px;
   margin-top: 8px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -1310,8 +1309,8 @@ code.tech-value {
 }
 
 .sidebar-title {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 600;
 }
 
 .sidebar-loading {
@@ -1323,7 +1322,7 @@ code.tech-value {
 .sidebar-loading .spinner {
   width: 24px;
   height: 24px;
-  border: 2px solid rgba(139, 92, 246, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.055);
   border-radius: 50%;
   border-top-color: var(--accent-primary);
   animation: spin 0.8s linear infinite;
@@ -1344,9 +1343,8 @@ code.tech-value {
 .recommendation-card {
   display: flex;
   flex-direction: row;
-  gap: 12px;
+  gap: 14px;
   cursor: pointer;
-  padding: 8px;
 }
 
 /* Ratio, cropping and placeholder come from .media-frame (main.css): only
@@ -1370,13 +1368,12 @@ code.tech-value {
   position: absolute;
   top: 3px;
   left: 3px;
-  background: #ff0033;
+  background: rgba(11, 11, 13, 0.8);
   color: white;
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  padding: 1px 4px;
-  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 6px;
   z-index: 2;
 }
 
@@ -1396,27 +1393,19 @@ code.tech-value {
    cleanly at 481px (title clip 0), so 480px is a safe boundary. */
 @media (max-width: 480px) {
   .rec-thumbnail-wrapper:not(.media-frame--short) {
-    width: 100px;
+    width: 132px;
   }
-}
-
-.rec-thumbnail-wrapper::after {
-  content: '';
-  position: absolute;
-  bottom: 0; left: 0; right: 0; height: 40%;
-  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
-  pointer-events: none;
 }
 
 .rec-duration {
   position: absolute;
-  bottom: 4px;
-  right: 4px;
-  background: rgba(0, 0, 0, 0.85);
-  font-size: 10px;
-  font-weight: 600;
-  padding: 2px 5px;
-  border-radius: 3px;
+  bottom: 6px;
+  right: 6px;
+  background: rgba(11, 11, 13, 0.8);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 7px;
 }
 
 .rec-info {
@@ -1428,9 +1417,9 @@ code.tech-value {
 }
 
 .rec-title {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.3;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1444,7 +1433,7 @@ code.tech-value {
 }
 
 .rec-channel {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -1455,8 +1444,8 @@ code.tech-value {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  font-size: 11px;
-  color: var(--text-secondary);
+  font-size: 13px;
+  color: var(--text-muted);
 }
 
 /* Modal Window styles */
@@ -1464,7 +1453,6 @@ code.tech-value {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1551,8 +1539,8 @@ code.tech-value {
 }
 
 .modal-check-item:hover {
-  background: rgba(139, 92, 246, 0.05);
-  border-color: rgba(139, 92, 246, 0.2);
+  background: rgba(255, 255, 255, 0.028);
+  border-color: rgba(255, 255, 255, 0.11);
 }
 
 .modal-check-item input[type="checkbox"] {
@@ -1574,7 +1562,7 @@ code.tech-value {
 }
 
 .check-item-desc {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   line-height: 1.3;
 }
@@ -1612,9 +1600,9 @@ code.tech-value {
 }
 
 .active-playlist-item {
-  background: rgba(139, 92, 246, 0.1) !important;
-  border-color: rgba(139, 92, 246, 0.3) !important;
-  box-shadow: 0 0 12px rgba(139, 92, 246, 0.1);
+  background: rgba(255, 255, 255, 0.055) !important;
+  border-color: rgba(255, 255, 255, 0.165) !important;
+  box-shadow: none;
 }
 
 .disabled-playlist-item {
@@ -1638,7 +1626,7 @@ code.tech-value {
 
 .mini-player {
   position: fixed;
-  bottom: var(--space-5);
+  bottom: calc(var(--space-5) + var(--bottom-nav-space));
   right: var(--space-5);
   width: 280px;
   display: flex;
@@ -1646,7 +1634,7 @@ code.tech-value {
   gap: var(--space-2);
   padding: var(--space-2);
   border-radius: var(--border-radius-md);
-  background: rgba(20, 20, 28, 0.92);
+  background: #1a1a1e;
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   cursor: pointer;

@@ -210,7 +210,7 @@ function playEpisode(ep: any) {
 }
 
 .search-page {
-  padding: 24px;
+  padding: 12px 0 24px;
 }
 
 .search-page-title {

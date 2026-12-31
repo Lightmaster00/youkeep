@@ -53,8 +53,8 @@ const emit = defineEmits<{ (e: 'select', name: string): void }>();
   min-width: 0;
   border-radius: 999px;
   border: 1px solid transparent;
-  background: rgba(139, 92, 246, 0.12);
-  color: #c4b5fd;
+  background: rgba(255, 255, 255, 0.066);
+  color: #b4b4bb;
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
@@ -63,7 +63,7 @@ const emit = defineEmits<{ (e: 'select', name: string): void }>();
 }
 .category-chip--sm {
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
 }
 .category-chip--md {
@@ -75,7 +75,7 @@ const emit = defineEmits<{ (e: 'select', name: string): void }>();
   color: var(--text-primary);
 }
 .category-chip:hover {
-  background: rgba(139, 92, 246, 0.22);
+  background: rgba(255, 255, 255, 0.121);
 }
 .category-chip--md:hover {
   background: var(--bg-surface-hover, rgba(255, 255, 255, 0.08));
@@ -87,7 +87,7 @@ const emit = defineEmits<{ (e: 'select', name: string): void }>();
 .category-chip.is-active {
   background: var(--text-primary);
   border-color: var(--text-primary);
-  color: #0c0a12;
+  color: #0b0b0d;
 }
 .category-chip__label {
   overflow: hidden;

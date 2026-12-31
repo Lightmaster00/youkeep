@@ -77,11 +77,11 @@ function onAvatarError(event: Event) {
   padding: 18px 14px 14px;
   border-radius: var(--border-radius-lg);
   border: 1px solid var(--border-color);
-  background: rgba(17, 17, 34, 0.4);
+  background: rgba(255, 255, 255, 0.05);
   text-align: center;
   transition: border-color 0.25s ease, background 0.25s ease;
 }
-.channel-card:hover { border-color: rgba(139, 92, 246, 0.3); background: rgba(28, 24, 38, 0.6); }
+.channel-card:hover { border-color: rgba(255, 255, 255, 0.165); background: rgba(255, 255, 255, 0.05); }
 
 .channel-card__link {
   display: flex;

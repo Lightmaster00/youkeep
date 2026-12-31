@@ -68,6 +68,8 @@
   },
   "nav": {
     "main": "Main",
+    "watch": "Watch",
+    "listen": "Listen",
     "off": "Off",
     "groupOff": "{name} (off)",
     "video": "Video",

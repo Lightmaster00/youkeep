@@ -28,13 +28,13 @@
         <div
           v-for="playlist in channelPlaylists"
           :key="playlist.id"
-          class="video-card premium-card"
+          class="video-card"
           @click="openPlaylist(playlist.id)"
           style="cursor: pointer;"
         >
           <MediaFrame class="thumbnail-wrapper" kind="video" :src="playlist.thumbnail_url" img-class="thumbnail-img" :alt="t('channels.tabPlaylists')">
             <!-- Overlay to make it look like a playlist card -->
-            <div style="position: absolute; right: 0; top: 0; bottom: 0; width: 40%; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(2px); z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-top-right-radius: inherit; border-bottom-right-radius: inherit;">
+            <div style="position: absolute; right: 0; top: 0; bottom: 0; width: 40%; background: rgba(0, 0, 0, 0.7); z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-top-right-radius: inherit; border-bottom-right-radius: inherit;">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: white;"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
               <span style="font-size: 12px; font-weight: 700; color: white;">{{ playlist.video_count }}</span>
             </div>
@@ -95,7 +95,7 @@
             <span class="badge queue-status-badge" :class="getBadgeClass(video.download_status)" style="top: 8px; right: 8px;">
               {{ formatStatus(video.download_status) }}
             </span>
-            <span class="badge" style="position: absolute; bottom: 8px; left: 8px; background: rgba(0, 0, 0, 0.7); font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 700; z-index: 2;">
+            <span class="badge" style="position: absolute; bottom: 8px; left: 8px; background: rgba(0, 0, 0, 0.7); font-size: 12px; padding: 2px 6px; border-radius: 4px; font-weight: 700; z-index: 2;">
               #{{ video.position }}
             </span>
           </template>

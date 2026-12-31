@@ -4,7 +4,7 @@
     <!-- Loading: the hero and each chosen row hold their place. -->
     <div v-if="loading" class="netflix-feed" data-testid="home-loading">
       <div v-if="displayPrefs.homeHero" class="featured-bento featured-bento--skeleton" aria-hidden="true">
-        <div class="featured-large skeleton-block"></div>
+        <div class="featured-large skeleton-block"><div class="hero-picture skeleton-thumb"></div></div>
         <div v-for="n in 4" :key="n" class="featured-small"><div class="skeleton-thumb skeleton-block"></div></div>
       </div>
       <HomeRow
@@ -98,8 +98,25 @@
       <!-- Featured Bento Block -->
       <div v-if="heroVideo" class="featured-bento" :class="{ 'featured-bento--solo': featuredSmall.length === 0 }">
         <div class="featured-large" data-testid="home-hero" @click="navigateTo(`/watch/${heroVideo.id}`)">
+          <!-- The same picture, blurred: the block takes the video's colours. -->
+          <img class="hero-ambient" :src="heroVideo.local_thumbnail_path ? thumbUrl(heroVideo.local_thumbnail_path, 160) : youtubeThumb(heroVideo.id)" alt="" aria-hidden="true" />
+          <div class="hero-content">
+            <span v-if="heroVideo.reason?.label" class="hero-reason">{{ reasonLabel(heroVideo) }}</span>
+            <h1 class="hero-title" :title="heroVideo.original_title || undefined">{{ heroVideo.title }}</h1>
+            <p class="hero-meta">
+              <span>{{ heroVideo.channel_title }}</span>
+              <span>{{ formatDuration(heroVideo.duration) }}</span>
+              <span>{{ formatUploadDate(heroVideo.upload_date) }}</span>
+            </p>
+            <NuxtLink :to="`/watch/${heroVideo.id}`" class="hero-play-btn" @click.stop>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+              {{ t('video.play') }}
+            </NuxtLink>
+          </div>
+          <!-- Shown whole, beside the title: many thumbnails carry text of
+               their own, which a title laid over them would hide. -->
           <MediaFrame
-            class="hero-backdrop"
+            class="hero-picture"
             kind="video"
             :src="heroVideo.local_thumbnail_path || youtubeThumb(heroVideo.id, 'hero')"
             :fallback="youtubeThumb(heroVideo.id)"
@@ -109,29 +126,6 @@
             loading="eager"
             fetchpriority="high"
           />
-          <div class="hero-gradient-left"></div>
-          <div class="hero-gradient-bottom"></div>
-          <div class="hero-content">
-            <span v-if="heroVideo.reason?.label" class="hero-reason">{{ reasonLabel(heroVideo) }}</span>
-            <div class="hero-channel-badge">
-              <img :src="heroVideo.channel_avatar || fallbackAvatar" @error="handleAvatarError" class="hero-channel-img" alt="" />
-              <span>{{ heroVideo.channel_title }}</span>
-            </div>
-            <h1 class="hero-title" :title="heroVideo.original_title || undefined">{{ heroVideo.title }}</h1>
-            <div class="hero-meta">
-              <span>{{ t('video.views', { views: formatViews(heroVideo.view_count) }) }}</span>
-              <span class="meta-dot">•</span>
-              <span>{{ formatUploadDate(heroVideo.upload_date) }}</span>
-              <span class="meta-dot">•</span>
-              <span>{{ formatDuration(heroVideo.duration) }}</span>
-            </div>
-            <div class="hero-actions">
-              <NuxtLink :to="`/watch/${heroVideo.id}`" class="hero-play-btn" @click.stop>
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                {{ t('video.play') }}
-              </NuxtLink>
-            </div>
-          </div>
         </div>
         <div v-for="video in featuredSmall" :key="video.id" class="featured-small">
           <VideoCard :video="video" @hidden="onVideoHidden" />
@@ -158,7 +152,7 @@
 
 <script setup lang="ts">
 import { setImageFallback } from '~/utils/imageFallback';
-import { youtubeThumb, artUrl } from '~/utils/thumb';
+import { youtubeThumb, artUrl, thumbUrl } from '~/utils/thumb';
 import { formatViewCount } from '~/utils/formatCount';
 import { ref, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -360,7 +354,7 @@ const formatUploadDate = (dateStr: string | null): string => {
 .loading-state .spinner {
   width: 36px;
   height: 36px;
-  border: 3.5px solid rgba(139, 92, 246, 0.1);
+  border: 3.5px solid rgba(255, 255, 255, 0.055);
   border-radius: 50%;
   border-top-color: var(--accent-primary);
   animation: spin 0.8s linear infinite;
@@ -368,96 +362,67 @@ const formatUploadDate = (dateStr: string | null): string => {
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ===== Featured Bento Block ===== */
+/* ===== Featured block: the hero, then a line of small cards ===== */
 .featured-bento {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  grid-template-rows: repeat(2, auto);
-  gap: 16px;
-  margin-bottom: 32px;
-  /* Rows size to their content so a wrapped title never clips the channel row. */
-  height: auto;
-  min-height: 420px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 20px;
+  margin-bottom: 44px;
 }
 
 .featured-large {
-  grid-row: span 2;
-  min-height: 420px;
+  grid-column: 1 / -1;
   position: relative;
-  border-radius: var(--border-radius-lg);
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+  padding: 20px;
+  border-radius: 28px;
   overflow: hidden;
+  background: var(--bg-surface);
   cursor: pointer;
 }
 
-/* The hero is a backdrop sized by the bento grid (not a fixed-ratio card):
-   the image is still cropped by the media-frame cover rule, centred, over
-   the same placeholder colour while it loads. */
-.hero-backdrop {
+.hero-ambient {
   position: absolute;
-  inset: 0;
-  height: 100%;
+  inset: -80px;
+  z-index: -1;
+  width: calc(100% + 160px);
+  height: calc(100% + 160px);
+  max-width: none;
+  object-fit: cover;
+  filter: blur(56px) saturate(1.25) brightness(0.4);
 }
 
+.hero-picture {
+  flex: 0 0 62%;
+  order: 2;
+  border-radius: 18px;
+}
 .featured-large :deep(.hero-bg-img) {
-  filter: brightness(0.55);
-  transition: transform 8s ease, filter 0.5s ease;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
-.featured-large:hover :deep(.hero-bg-img) {
-  transform: scale(1.03);
-  filter: brightness(0.45);
-}
-
-.hero-gradient-left {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(12, 10, 18, 0.95) 0%, rgba(12, 10, 18, 0.6) 40%, transparent 70%);
-}
-
-.hero-gradient-bottom {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 160px;
-  background: linear-gradient(to top, var(--bg-base) 0%, transparent 100%);
-}
+.featured-large:hover :deep(.hero-bg-img) { transform: scale(1.025); }
 
 .hero-content {
-  position: absolute;
-  bottom: 32px;
-  left: 32px;
-  max-width: 90%;
-  z-index: 2;
-}
-
-.hero-channel-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  font-size: 13px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.hero-channel-img {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: cover;
+  flex: 1;
+  min-width: 0;
+  padding: 0 0 20px 20px;
 }
 
 .hero-title {
-  font-size: 26px;
-  font-weight: 800;
-  color: white;
-  line-height: 1.2;
-  margin: 0 0 12px 0;
-  letter-spacing: -0.02em;
+  margin: 0;
+  font-size: clamp(30px, 3.7vw, 60px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  /* Room for the descenders the clamp would cut. */
+  padding-bottom: 0.08em;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -465,127 +430,69 @@ const formatUploadDate = (dateStr: string | null): string => {
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  white-space: nowrap;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.5);
-  margin-bottom: 18px;
-}
-
-.meta-dot { font-weight: 700; }
-
-.hero-actions {
-  display: flex;
-  gap: 12px;
+  gap: 2px 14px;
+  margin: 14px 0 24px;
+  font-size: 16px;
+  color: #dcdce0;
 }
 
 .hero-reason {
-  display: inline-block;
-  margin-bottom: 10px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(139, 92, 246, 0.3);
-  color: #e9d5ff;
-  font-size: 12px;
-  font-weight: 600;
+  display: block;
+  margin-bottom: 12px;
+  font-size: 15px;
+  color: #dcdce0;
 }
 
 .hero-play-btn {
-  text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 28px;
-  background: white;
-  color: #0c0a12;
-  border: none;
-  border-radius: 6px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  gap: 9px;
+  height: 52px;
+  padding: 0 26px 0 20px;
+  border-radius: 26px;
+  background: var(--text-primary);
+  color: var(--bg-base);
+  font-size: 16px;
+  font-weight: 600;
 }
-
+.hero-play-btn:hover { background: #ffffff; }
 .hero-play-btn:focus-visible {
   outline: 2px solid white;
   outline-offset: 3px;
 }
 
-.hero-play-btn:hover {
-  background: rgba(255, 255, 255, 0.85);
-  transform: scale(1.03);
+.featured-small { min-width: 0; }
+
+@media (max-width: 1000px) {
+  .featured-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-picture { flex-basis: 56%; }
 }
 
-/* No small cards: the hero takes the whole width. */
-.featured-bento--solo {
-  grid-template-columns: 1fr;
-  min-height: 0;
-}
-.featured-bento--solo .featured-large { min-height: 360px; }
-
-.featured-small {
-  min-height: 0;
-  overflow: visible;
-}
-
-.featured-small :deep(.video-info) {
-  padding-top: 8px;
-}
-
-.featured-small :deep(.video-title) {
-  margin-bottom: 6px;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
-
-@media (max-width: 900px) {
-  .featured-bento {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 240px repeat(2, auto);
-    height: auto;
-    min-height: 0;
-  }
+@media (max-width: 720px) {
+  .featured-bento { gap: 24px 12px; margin-bottom: 36px; }
   .featured-large {
-    grid-row: 1;
-    grid-column: 1 / -1;
-    height: 240px;
-    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
   }
-  .hero-content { left: 24px; bottom: 24px; }
-  .hero-title { font-size: 20px; }
+  .hero-picture { flex: none; order: 0; border-radius: 0; }
+  .hero-content { order: 1; padding: 20px 20px 22px; }
+  .hero-title { font-size: clamp(28px, 8.4vw, 40px); }
+  .hero-meta { margin: 10px 0 20px; }
 }
 
-@media (max-width: 640px) {
-  .featured-bento {
-    grid-template-columns: 1fr;
-  }
-  .featured-large { height: 220px; }
-}
-
-/* Phones: the hero alone (the rows below carry the rest), its text kept
-   inside the banner. */
-@media (max-width: 480px) {
-  .featured-bento { margin-bottom: 24px; grid-template-rows: auto; gap: 0; }
-  .featured-small { display: none; }
-  .featured-large { height: 210px; }
-  .hero-content { left: 16px; right: 16px; bottom: 16px; max-width: none; }
-  .hero-channel-badge { margin-bottom: 6px; font-size: 12px; }
-  .hero-title { font-size: 18px; margin-bottom: 6px; }
-  .hero-meta { font-size: 12px; margin-bottom: 12px; }
-  .hero-play-btn { padding: 8px 20px; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) {
+  .featured-large :deep(.hero-bg-img) { transition: none; }
 }
 
 /* ===== Search result titles ===== */
 .row-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: white;
-  margin: 0 0 14px 0;
-  letter-spacing: -0.01em;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 18px;
+  letter-spacing: -0.035em;
 }
 
 /* ===== Guest hint ===== */
@@ -595,12 +502,11 @@ const formatUploadDate = (dateStr: string | null): string => {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin: -8px 0 28px;
-  padding: 12px 16px;
-  border-radius: var(--border-radius-md);
-  border: 1px solid var(--border-color);
-  background: rgba(139, 92, 246, 0.07);
-  font-size: 13.5px;
+  margin: 0 0 40px;
+  padding: 14px 14px 14px 20px;
+  border-radius: var(--border-radius-lg);
+  background: var(--bg-surface);
+  font-size: 15px;
   color: var(--text-secondary);
 }
 
@@ -673,8 +579,8 @@ const formatUploadDate = (dateStr: string | null): string => {
 }
 
 .search-channel-pill:hover {
-  background: rgba(139, 92, 246, 0.1);
-  border-color: rgba(139, 92, 246, 0.3);
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.165);
 }
 
 .pill-avatar {
@@ -697,7 +603,7 @@ const formatUploadDate = (dateStr: string | null): string => {
 }
 
 .pill-count {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -728,7 +634,7 @@ const formatUploadDate = (dateStr: string | null): string => {
 .pagination-btn:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.06);
   color: white;
-  border-color: rgba(139, 92, 246, 0.3);
+  border-color: rgba(255, 255, 255, 0.165);
 }
 
 .pagination-btn:disabled {

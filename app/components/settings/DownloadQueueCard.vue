@@ -52,8 +52,8 @@ const actions = computed(() => queueActionsFor(props.item));
 </script>
 
 <style scoped>
-.type-pill { display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 6px; border-radius: 6px; margin-bottom: 4px; background: rgba(255, 255, 255, 0.08); }
-.type-pill-video { color: #c4b5fd; }
+.type-pill { display: inline-block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 6px; border-radius: 6px; margin-bottom: 4px; background: rgba(255, 255, 255, 0.08); }
+.type-pill-video { color: #b4b4bb; }
 .type-pill-music { color: #93c5fd; }
 .type-pill-podcast { color: #86efac; }
 </style>

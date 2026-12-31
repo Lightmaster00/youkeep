@@ -28,7 +28,7 @@ export default defineNuxtConfig({
     detectBrowserLanguage: { useCookie: true, cookieKey: 'yk_ui_lang', fallbackLocale: 'en', redirectOn: 'root' },
     compilation: { strictMessage: false }
   },
-  css: ['@fontsource-variable/inter', '@fontsource-variable/outfit', '~/assets/css/main.css'],
+  css: ['@fontsource-variable/inter', '@fontsource-variable/geist', '~/assets/css/main.css'],
   hooks: {
     // Nitro types the answer of every internal route (231 of them) for
     // $fetch/useFetch. With that many, TypeScript gives up on calls like
@@ -55,7 +55,7 @@ export default defineNuxtConfig({
     head: {
       title: 'YouKeep',
       meta: [
-        { name: 'theme-color', content: '#8B5CF6' },
+        { name: 'theme-color', content: '#0B0B0D' },
         // A private, self-hosted app: keep every page out of search engines.
         { name: 'robots', content: 'noindex, nofollow' },
         // The standard name (the apple- one alone is deprecated); iOS still

@@ -294,7 +294,7 @@ onMounted(loadChannels);
   padding: 1px 7px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .subs-channel-grid {

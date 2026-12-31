@@ -173,17 +173,17 @@ async function create() {
 <style scoped>
 .stp-desc { margin: 0; font-size: 13px; color: var(--text-secondary); overflow-wrap: anywhere; }
 .stp-empty { text-align: center; color: var(--text-muted); font-size: 13px; padding: 16px 0; }
-.stp-signin { display: inline-block; margin-left: 6px; color: var(--accent-primary, #a78bfa); font-weight: 600; }
+.stp-signin { display: inline-block; margin-left: 6px; color: var(--accent-primary, #ff9a61); font-weight: 600; }
 .stp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
 .stp-item {
   display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: var(--border-radius-md);
   background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.04); cursor: pointer;
 }
-.stp-item:hover { background: rgba(139, 92, 246, 0.05); border-color: rgba(139, 92, 246, 0.2); }
+.stp-item:hover { background: rgba(255, 255, 255, 0.028); border-color: rgba(255, 255, 255, 0.11); }
 .stp-item input { width: 18px; height: 18px; accent-color: var(--accent-primary); flex-shrink: 0; }
 .stp-item-text { display: flex; flex-direction: column; min-width: 0; }
 .stp-item-name { font-size: 14px; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
-.stp-item-vis { font-size: 11px; color: var(--text-muted); }
+.stp-item-vis { font-size: 12px; color: var(--text-muted); }
 .stp-create { border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 16px; }
 .stp-full { width: 100%; justify-content: center; }
 .stp-form { display: flex; flex-direction: column; gap: 6px; }

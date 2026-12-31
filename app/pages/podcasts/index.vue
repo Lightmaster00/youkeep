@@ -399,11 +399,8 @@ const getVisBadgeClass = (vis: string): string => {
 
 .show-grid {
   display: grid;
-  /* Same fix as music/index.vue's .artist-grid: minmax()'s 220px minimum is
-     a hard floor, overflowing any content box under ~350px. No-op at every
-     width where 220px fits. */
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 44%), 1fr));
+  gap: 32px 20px;
 }
 
 .back-btn {
@@ -429,9 +426,9 @@ const getVisBadgeClass = (vis: string): string => {
 }
 
 .show-detail-cover {
-  width: 140px;
-  height: 140px;
-  border-radius: var(--border-radius-md);
+  width: 200px;
+  height: 200px;
+  border-radius: 20px;
   object-fit: cover;
   flex-shrink: 0;
 }

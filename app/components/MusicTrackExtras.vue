@@ -86,12 +86,12 @@ async function downloadClip() {
 .mte-clip {
   cursor: pointer;
   border: none;
-  background: rgba(139, 92, 246, 0.15);
+  background: rgba(255, 255, 255, 0.083);
   color: var(--accent-primary);
 }
 
 .mte-clip:hover {
-  background: rgba(139, 92, 246, 0.25);
+  background: rgba(255, 255, 255, 0.138);
 }
 
 .mte-edit,

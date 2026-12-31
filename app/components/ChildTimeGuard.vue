@@ -108,7 +108,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgb(12, 12, 20);
+  background: #0b0b0d;
 }
 
 .child-over-card {

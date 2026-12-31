@@ -199,7 +199,7 @@ onMounted(load);
   padding: 12px;
   border-radius: var(--border-radius-lg);
   border: 1px solid var(--border-color);
-  background: rgba(17, 17, 34, 0.4);
+  background: rgba(255, 255, 255, 0.05);
   color: inherit;
   text-decoration: none;
   transition: border-color var(--duration-base) var(--ease-standard), background var(--duration-base) var(--ease-standard);
@@ -207,8 +207,8 @@ onMounted(load);
 
 .upl-card:hover,
 .upl-card:focus-visible {
-  border-color: rgba(139, 92, 246, 0.3);
-  background: rgba(28, 24, 38, 0.6);
+  border-color: rgba(255, 255, 255, 0.165);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .upl-cover {

@@ -40,15 +40,14 @@ const emit = defineEmits<{ play: [] }>();
   aspect-ratio: 1;
   margin-bottom: 6px;
   border-radius: var(--border-radius-md);
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-  color: rgba(255, 255, 255, 0.92);
+  background: var(--bg-elevated-2);
+  color: var(--text-primary);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .mix-tile:hover .mix-tile-art,
 .mix-tile:focus-visible .mix-tile-art {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
+  background: #34343b;
 }
 
 .mix-tile-title {

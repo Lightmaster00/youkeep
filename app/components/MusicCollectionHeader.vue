@@ -38,22 +38,21 @@ const emit = defineEmits<{ play: []; shuffle: [] }>();
 .mch {
   display: flex;
   align-items: flex-end;
-  gap: var(--space-5);
-  margin-bottom: var(--space-5);
+  gap: clamp(20px, 3vw, 44px);
+  margin-bottom: 36px;
 }
 
 .mch-art {
-  width: 160px;
-  height: 160px;
+  width: clamp(200px, 24vw, 340px);
+  aspect-ratio: 1;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: var(--border-radius-md);
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-  color: rgba(255, 255, 255, 0.92);
-  box-shadow: var(--shadow-md);
+  border-radius: 24px;
+  background: var(--bg-elevated-2);
+  color: var(--text-secondary);
 }
 
 .mch-info {
@@ -66,10 +65,7 @@ const emit = defineEmits<{ play: []; shuffle: [] }>();
 
 .mch-kicker {
   margin: 0;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 15px;
   color: var(--text-secondary);
 }
 
@@ -81,7 +77,7 @@ const emit = defineEmits<{ play: []; shuffle: [] }>();
 .mch-subtitle {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .mch-buttons {
@@ -105,8 +101,8 @@ const emit = defineEmits<{ play: []; shuffle: [] }>();
   }
 
   .mch-art {
-    width: 120px;
-    height: 120px;
+    width: 100%;
+    max-width: 360px;
   }
 }
 </style>

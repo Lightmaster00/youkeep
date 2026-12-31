@@ -65,23 +65,12 @@ function visibilityBadgeClass(vis: string): string {
 .show-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
   min-width: 0;
-  padding: 20px;
-  border-radius: var(--border-radius-lg);
+  border-radius: var(--border-radius-md);
   cursor: pointer;
-  border: 1px solid var(--border-color);
-  background: rgba(17, 17, 34, 0.4);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.show-card:hover,
-.show-card:focus-visible {
-  transform: translateY(-4px);
-  border-color: rgba(139, 92, 246, 0.3);
-  box-shadow: 0 12px 32px rgba(139, 92, 246, 0.15);
-}
+.show-card:hover .show-card-cover { filter: brightness(1.1); }
 
 .show-card-cover-wrap {
   position: relative;
@@ -90,21 +79,22 @@ function visibilityBadgeClass(vis: string): string {
 
 .show-card-cover {
   display: block;
-  width: 120px;
-  height: 120px;
-  max-width: 100%;
-  border-radius: var(--border-radius-md);
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 18px;
   object-fit: cover;
+  transition: filter var(--duration-base) var(--ease-standard);
 }
 
 .show-card-new {
   position: absolute;
-  top: -8px;
-  right: -8px;
+  top: 10px;
+  right: 10px;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--accent-secondary);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -113,16 +103,17 @@ function visibilityBadgeClass(vis: string): string {
 .show-card-body {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 2px;
   width: 100%;
   min-width: 0;
 }
 
 .show-card-title {
   max-width: 100%;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
 
@@ -144,14 +135,4 @@ function visibilityBadgeClass(vis: string): string {
   max-width: 100%;
 }
 
-/* Two cards per row on phones: tighter padding so the follow button fits. */
-@media (max-width: 640px) {
-  .show-card {
-    padding: 12px;
-  }
-
-  .show-card-follow {
-    padding: 4px 10px;
-  }
-}
 </style>

@@ -149,7 +149,7 @@ onUnmounted(() => poller.stop());
 .channels-page .videos-loading .spinner {
   width: 36px;
   height: 36px;
-  border: 3.5px solid rgba(139, 92, 246, 0.1);
+  border: 3.5px solid rgba(255, 255, 255, 0.055);
   border-radius: 50%;
   border-top-color: var(--accent-primary);
   animation: spin 0.8s linear infinite;
@@ -171,22 +171,22 @@ onUnmounted(() => poller.stop());
   border-radius: var(--border-radius-lg);
   cursor: pointer;
   border: 1px solid var(--border-color);
-  background: rgba(17, 17, 34, 0.4);
+  background: rgba(255, 255, 255, 0.05);
   overflow: hidden;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .channels-page .channel-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(139, 92, 246, 0.3);
-  box-shadow: 0 12px 32px rgba(139, 92, 246, 0.15);
-  background: rgba(17, 17, 34, 0.6);
+  border-color: rgba(255, 255, 255, 0.165);
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .channels-page .channel-card-banner {
   height: 90px;
   width: 100%;
-  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+  background: var(--accent-primary);
   background-size: cover;
   background-position: center;
   position: relative;
@@ -202,7 +202,7 @@ onUnmounted(() => poller.stop());
   position: absolute;
   top: 8px;
   right: 8px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 20px;
@@ -235,7 +235,7 @@ onUnmounted(() => poller.stop());
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  border: 3px solid #06060c;
+  border: 3px solid #0b0b0d;
   overflow: hidden;
   background: var(--bg-surface);
   box-shadow: var(--shadow-sm);
@@ -295,13 +295,13 @@ onUnmounted(() => poller.stop());
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
 }
 
 .channels-page .visibility-pill {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 4px;
@@ -338,7 +338,7 @@ onUnmounted(() => poller.stop());
   height: 180px;
   width: 100%;
   border-radius: var(--border-radius-lg);
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(18, 18, 34, 0.8) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.044) 0%, rgba(255, 255, 255, 0.05) 100%);
   position: relative;
   overflow: hidden;
   box-shadow: var(--shadow-md);
@@ -371,7 +371,7 @@ onUnmounted(() => poller.stop());
   border-radius: 50%;
   object-fit: cover;
   background: var(--bg-surface);
-  border: 3px solid #06060c;
+  border: 3px solid #0b0b0d;
   box-shadow: var(--shadow-md);
 }
 
@@ -737,7 +737,7 @@ onUnmounted(() => poller.stop());
   background: transparent;
   border: none;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
   outline: none;
   font-weight: 600;
@@ -745,7 +745,7 @@ onUnmounted(() => poller.stop());
 }
 
 .channels-page .visibility-quick-select option {
-  background: #121212;
+  background: #151518;
   color: white;
 }
 
@@ -769,8 +769,6 @@ onUnmounted(() => poller.stop());
 }
 .channels-page .channel-stats-row .stat-card {
   background: rgba(255, 255, 255, 0.02);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.06);
   padding: 18px;
   border-radius: var(--border-radius-lg);
@@ -789,8 +787,8 @@ onUnmounted(() => poller.stop());
 
 /* Individual glowing metrics on hover */
 .channels-page .channel-stats-row .stat-card:nth-child(1):hover {
-  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.18);
-  border-color: rgba(139, 92, 246, 0.3);
+  box-shadow: none;
+  border-color: rgba(255, 255, 255, 0.165);
 }
 .channels-page .channel-stats-row .stat-card:nth-child(2):hover {
   box-shadow: 0 8px 24px rgba(16, 185, 129, 0.18);
@@ -801,12 +799,12 @@ onUnmounted(() => poller.stop());
   border-color: rgba(59, 130, 246, 0.3);
 }
 .channels-page .channel-stats-row .stat-card:nth-child(4):hover {
-  box-shadow: 0 8px 24px rgba(236, 72, 153, 0.18);
-  border-color: rgba(236, 72, 153, 0.3);
+  box-shadow: none;
+  border-color: rgba(255, 255, 255, 0.165);
 }
 
 .channels-page .channel-stats-row .stat-icon {
-  background: rgba(139, 92, 246, 0.1);
+  background: rgba(255, 255, 255, 0.055);
   border-radius: var(--border-radius-sm);
   width: 40px;
   height: 40px;
@@ -832,7 +830,7 @@ onUnmounted(() => poller.stop());
   text-overflow: ellipsis;
 }
 .channels-page .channel-stats-row .stat-label {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
   text-transform: uppercase;
   font-weight: 600;
@@ -876,12 +874,12 @@ onUnmounted(() => poller.stop());
 
 .channels-page .summary-card-item:hover {
   background: rgba(255, 255, 255, 0.02);
-  border-color: rgba(139, 92, 246, 0.15);
+  border-color: rgba(255, 255, 255, 0.083);
   transform: translateY(-1px);
 }
 
 .channels-page .summary-card-label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -916,7 +914,7 @@ onUnmounted(() => poller.stop());
   background: rgba(255, 255, 255, 0.08);
   padding: 1px 6px;
   border-radius: 10px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -926,7 +924,7 @@ onUnmounted(() => poller.stop());
   top: 8px;
   right: 8px;
   z-index: 4;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
