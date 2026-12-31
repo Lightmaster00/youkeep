@@ -338,17 +338,17 @@ onMounted(async () => {
 <style scoped>
 .mini-player {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: calc(14px + var(--bottom-nav-space));
+  left: var(--page-gutter);
+  right: var(--page-gutter);
   height: 72px;
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 0 24px;
-  background: rgba(15, 15, 22, 0.96);
-  backdrop-filter: blur(20px);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0 20px 0 12px;
+  border-radius: 24px;
+  background: var(--bg-elevated-1);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
   z-index: 900;
 }
 
@@ -362,8 +362,8 @@ onMounted(async () => {
 
 .mini-player-video {
   position: fixed;
-  bottom: 12px;
-  left: 24px;
+  bottom: calc(26px + var(--bottom-nav-space));
+  left: calc(var(--page-gutter) + 12px);
   width: 48px;
   height: 48px;
   border-radius: var(--border-radius-md);
@@ -440,8 +440,8 @@ onMounted(async () => {
   background: var(--text-primary);
   color: var(--bg-base);
   border-radius: 50%;
-  width: 32px;
-  height: 32px;
+  width: 42px;
+  height: 42px;
   justify-content: center;
 }
 
@@ -459,7 +459,7 @@ onMounted(async () => {
 }
 
 .mini-player-time {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
   flex-shrink: 0;
   width: 36px;
@@ -530,8 +530,8 @@ onMounted(async () => {
 
   /* Keep the clip video square aligned with the cover art it replaces. */
   .mini-player-video {
-    left: 10px;
-    bottom: 18px;
+    left: calc(var(--page-gutter) + 10px);
+    bottom: calc(32px + var(--bottom-nav-space));
     width: 36px;
     height: 36px;
   }
@@ -553,8 +553,8 @@ onMounted(async () => {
   }
 
   .mini-player-play-btn {
-    width: 30px;
-    height: 30px;
+    width: 36px;
+    height: 36px;
   }
 
   .mini-player-progress-row {
@@ -563,7 +563,7 @@ onMounted(async () => {
 
   .mini-player-time {
     width: 30px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   /* The extra controls move into the "More" sheet above the bar. */
@@ -580,13 +580,13 @@ onMounted(async () => {
     position: fixed;
     left: 8px;
     right: 8px;
-    bottom: calc(var(--music-bar-height, 72px) + 8px);
+    bottom: calc(var(--music-bar-height, 72px) + 22px + var(--bottom-nav-space));
     flex-wrap: wrap;
     justify-content: center;
     gap: 12px;
     padding: 12px;
     border-radius: 14px;
-    background: rgb(22, 22, 32);
+    background: #1a1a1e;
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
     z-index: 950;
@@ -624,8 +624,8 @@ onMounted(async () => {
   }
 
   .mini-player-video {
-    left: 8px;
-    bottom: 40px;
+    left: calc(var(--page-gutter) + 8px);
+    bottom: calc(54px + var(--bottom-nav-space));
     width: 32px;
     height: 32px;
   }

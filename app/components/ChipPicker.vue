@@ -83,7 +83,7 @@ function onEscape(e: KeyboardEvent) {
   max-width: 100%;
   padding: 3px 4px 3px 10px;
   border-radius: 999px;
-  background: rgba(139, 92, 246, 0.2);
+  background: rgba(255, 255, 255, 0.11);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -116,7 +116,7 @@ function onEscape(e: KeyboardEvent) {
   padding: 4px 0;
   overflow-y: auto;
   list-style: none;
-  background: rgb(22, 22, 32);
+  background: #1a1a1e;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--border-radius-md);
   box-shadow: var(--shadow-lg);
@@ -129,6 +129,6 @@ function onEscape(e: KeyboardEvent) {
 }
 
 .chip-picker-list li:hover {
-  background: rgba(139, 92, 246, 0.2);
+  background: rgba(255, 255, 255, 0.11);
 }
 </style>

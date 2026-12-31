@@ -766,7 +766,7 @@ defineExpose({ videoEl: videoPlayer });
   border-radius: var(--border-radius-lg);
   overflow: hidden;
   background: #000;
-  box-shadow: 0 0 80px rgba(139, 92, 246, 0.15), var(--shadow-lg);
+  box-shadow: var(--shadow-lg);
   border: 1px solid rgba(255, 255, 255, 0.08);
   cursor: pointer;
   outline: none;
@@ -774,7 +774,7 @@ defineExpose({ videoEl: videoPlayer });
 }
 
 .video-player-container:focus {
-  border-color: rgba(139, 92, 246, 0.3);
+  border-color: rgba(255, 255, 255, 0.165);
 }
 
 .video-player-container.is-short-player {
@@ -839,7 +839,6 @@ defineExpose({ videoEl: videoPlayer });
   height: 72px;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -852,10 +851,10 @@ defineExpose({ videoEl: videoPlayer });
 }
 
 .big-play-btn:hover {
-  background: rgba(139, 92, 246, 0.5);
+  background: rgba(255, 255, 255, 0.275);
   transform: scale(1.1);
-  border-color: rgba(139, 92, 246, 0.5);
-  box-shadow: 0 0 30px var(--accent-primary-glow);
+  border-color: rgba(255, 255, 255, 0.275);
+  box-shadow: none;
 }
 
 /* Player Controls Bar */
@@ -912,7 +911,7 @@ defineExpose({ videoEl: videoPlayer });
   top: 0;
   left: 0;
   height: 100%;
-  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  background: var(--accent-primary);
   border-radius: 2px;
   pointer-events: none;
 }
@@ -1066,8 +1065,7 @@ defineExpose({ videoEl: videoPlayer });
   position: absolute;
   bottom: 44px;
   right: 0;
-  background: rgba(20, 20, 35, 0.95);
-  backdrop-filter: blur(16px);
+  background: #1a1a1e;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--border-radius-sm);
   padding: 6px 0;
@@ -1090,14 +1088,14 @@ defineExpose({ videoEl: videoPlayer });
 }
 
 .speed-option:hover {
-  background: rgba(139, 92, 246, 0.1);
+  background: rgba(255, 255, 255, 0.055);
   color: white;
 }
 
 .speed-option.active {
   color: var(--accent-primary-hover);
   font-weight: 700;
-  background: rgba(139, 92, 246, 0.08);
+  background: rgba(255, 255, 255, 0.044);
 }
 
 .subtitles-control {
@@ -1108,8 +1106,7 @@ defineExpose({ videoEl: videoPlayer });
   position: absolute;
   bottom: 44px;
   right: 0;
-  background: rgba(20, 20, 35, 0.95);
-  backdrop-filter: blur(16px);
+  background: #1a1a1e;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--border-radius-sm);
   padding: 6px 0;
@@ -1134,14 +1131,14 @@ defineExpose({ videoEl: videoPlayer });
 }
 
 .subtitles-option:hover {
-  background: rgba(139, 92, 246, 0.1);
+  background: rgba(255, 255, 255, 0.055);
   color: white;
 }
 
 .subtitles-option.active {
   color: var(--accent-primary-hover);
   font-weight: 700;
-  background: rgba(139, 92, 246, 0.08);
+  background: rgba(255, 255, 255, 0.044);
 }
 
 .ctrl-btn.cc-btn.active svg {

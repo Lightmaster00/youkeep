@@ -266,7 +266,7 @@ onBeforeUnmount(removeListeners);
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  background: rgba(22, 19, 30, 0.98);
+  background: #1a1a1e;
   border: 1px solid var(--glass-border);
   border-radius: var(--border-radius-md);
   box-shadow: var(--shadow-lg);
@@ -346,7 +346,7 @@ onBeforeUnmount(removeListeners);
 .atp-check.on {
   border-color: var(--accent-primary);
   background: var(--accent-primary);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .atp-title {

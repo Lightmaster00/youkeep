@@ -83,7 +83,7 @@ onUnmounted(stopPolling);
 .queue-box { padding: 16px; }
 .queue-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .queue-filter-btn { border: 1px solid rgba(255, 255, 255, 0.12); background: transparent; color: inherit; border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
-.queue-filter-btn.active { background: rgba(139, 92, 246, 0.25); border-color: rgba(139, 92, 246, 0.6); }
+.queue-filter-btn.active { background: rgba(255, 255, 255, 0.138); border-color: rgba(255, 255, 255, 0.33); }
 .queue-filter-count { opacity: 0.7; margin-left: 4px; }
 .queue-truncated-notice { margin: 0 0 10px; font-size: 12px; color: var(--text-secondary); }
 </style>

@@ -4,8 +4,8 @@
   "description": "Self-hosted archive and player for your videos, music and podcasts.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f0f15",
-  "theme_color": "#8B5CF6",
+  "background_color": "#0B0B0D",
+  "theme_color": "#0B0B0D",
   "orientation": "portrait-primary",
   "icons": [
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },

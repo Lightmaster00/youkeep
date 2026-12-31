@@ -571,20 +571,16 @@ const handleAvatarError = (event: Event) => {
   display: flex;
   justify-content: center;
   align-items: center;
-  /* .content-area is the viewport minus the header; its own padding is 24px on
-     every side (app/layouts/default.vue:640-648), so the usable height is
-     100vh - header - 24 - 24. When a mini-player bar is on screen the layout
-     raises padding-bottom to 96px (72px bar + 24px gap,
-     app/layouts/default.vue:650-652), so the pair becomes 24 + 96 = 120.
-     Without the second rule the feed renders 72px too tall and the active
-     short's bottom info + seek bar hide behind the bar. */
-  height: calc(100vh - var(--header-height) - 48px);
+  /* The viewport minus the header, the space links, the phone bar and the
+     padding of .content-area (8px + 32px, or 8px + 112px above a mini-player:
+     app/layouts/default.vue). Any other sum hides the bottom of the short. */
+  height: calc(100dvh - var(--header-height) - var(--space-links-height) - var(--bottom-nav-space) - 40px);
   padding: 0;
   overflow: hidden;
 }
 
 .shorts-page-container.has-mini-player {
-  height: calc(100vh - var(--header-height) - 120px);
+  height: calc(100dvh - var(--header-height) - var(--space-links-height) - var(--bottom-nav-space) - 120px);
 }
 
 /* loading */
@@ -601,7 +597,7 @@ const handleAvatarError = (event: Event) => {
 .spinner {
   width: 36px;
   height: 36px;
-  border: 3.5px solid rgba(139, 92, 246, 0.1);
+  border: 3.5px solid rgba(255, 255, 255, 0.055);
   border-radius: 50%;
   border-top-color: var(--accent-primary);
   animation: spin 0.8s linear infinite;
@@ -610,7 +606,7 @@ const handleAvatarError = (event: Event) => {
 .spinner-sm {
   width: 20px;
   height: 20px;
-  border: 2px solid rgba(139, 92, 246, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.055);
   border-radius: 50%;
   border-top-color: var(--accent-primary);
   animation: spin 0.8s linear infinite;
@@ -744,7 +740,7 @@ const handleAvatarError = (event: Event) => {
 }
 
 .comment-sort-select option {
-  background: #1e1e2e;
+  background: #1a1a1e;
   color: var(--text-primary);
 }
 
@@ -800,8 +796,8 @@ const handleAvatarError = (event: Event) => {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-  color: white;
+  background: var(--accent-primary);
+  color: var(--on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -830,7 +826,7 @@ const handleAvatarError = (event: Event) => {
 }
 
 .comment-pane-time {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
@@ -851,7 +847,7 @@ const handleAvatarError = (event: Event) => {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
   margin-top: 4px;
 }
@@ -864,7 +860,7 @@ const handleAvatarError = (event: Event) => {
 }
 
 .video-date-badge {
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(255, 255, 255, 0.6);
   font-weight: 500;
 }
@@ -963,7 +959,6 @@ const handleAvatarError = (event: Event) => {
 
 .share-btn-top {
   background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: white;
   padding: 6px 12px;
@@ -972,7 +967,7 @@ const handleAvatarError = (event: Event) => {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   transition: all 0.2s;
   box-shadow: 0 4px 10px rgba(0,0,0,0.3);
@@ -1068,7 +1063,7 @@ const handleAvatarError = (event: Event) => {
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(95deg, var(--accent-primary), var(--accent-secondary));
+  background: var(--accent-primary);
   width: 0%;
   transition: width 0.1s linear;
 }
@@ -1101,7 +1096,6 @@ const handleAvatarError = (event: Event) => {
   justify-content: center;
   pointer-events: none;
   z-index: 10;
-  backdrop-filter: blur(2px);
   box-shadow: 0 4px 15px rgba(0,0,0,0.3);
   animation: scaleInHUD 0.2s ease-out;
 }

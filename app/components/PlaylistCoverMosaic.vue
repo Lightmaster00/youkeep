@@ -24,7 +24,7 @@ const tiles = computed(() => {
   display: grid;
   overflow: hidden;
   border-radius: var(--border-radius-md);
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(236, 72, 153, 0.25));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.193), rgba(255, 255, 255, 0.138));
   color: rgba(255, 255, 255, 0.85);
   place-items: center;
 }

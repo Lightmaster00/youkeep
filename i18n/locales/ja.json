@@ -68,6 +68,8 @@
   },
   "nav": {
     "main": "メイン",
+    "watch": "見る",
+    "listen": "聴く",
     "off": "オフ",
     "groupOff": "{name}（オフ）",
     "video": "動画",

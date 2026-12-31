@@ -19,7 +19,7 @@ interface Options {
   isGuest?: boolean;
 }
 
-// One sidebar group per space. Disabled modules are hidden from regular users;
+// One navigation group per space. Disabled modules are hidden from regular users;
 // admins still see them (flagged enabled:false). Links that need an account
 // (Liked songs, music Playlists, podcast Subscribed, both History pages) are
 // hidden from guests. Empty groups are omitted.
@@ -35,27 +35,4 @@ export function buildSidebarGroups(spaces: Space[], opts: Options): SidebarGroup
     groups.push({ id: space.id, label: space.label, labelKey: space.labelKey, icon: space.icon, enabled, links });
   }
   return groups;
-}
-
-// A panel choice made by hand: the panel id (null = all closed) and the space
-// the route was in when the choice was made.
-export interface ManualPanelChoice {
-  id: string | null;
-  spaceId: string;
-}
-
-interface OpenPanelInput {
-  activeSpaceId: string;
-  manual: ManualPanelChoice | undefined;
-  groupIds: string[];
-}
-
-// Which sidebar panel is open (null = none). A manual choice wins only while the
-// route is still in the space it was made in; otherwise the route space opens.
-export function resolveOpenPanel({ activeSpaceId, manual, groupIds }: OpenPanelInput): string | null {
-  if (manual && manual.spaceId === activeSpaceId) {
-    if (manual.id === null) return null;
-    if (groupIds.includes(manual.id)) return manual.id;
-  }
-  return groupIds.includes(activeSpaceId) ? activeSpaceId : null;
 }

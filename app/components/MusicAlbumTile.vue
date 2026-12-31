@@ -44,27 +44,29 @@ function onCoverError(event: Event) {
 
 .album-tile-cover {
   width: 100%;
+  height: auto;
   aspect-ratio: 1;
   margin-bottom: 6px;
   border-radius: var(--border-radius-md);
   object-fit: cover;
   background: rgba(255, 255, 255, 0.04);
-  transition: transform 0.2s ease;
+  transition: filter 0.2s ease;
 }
 
 .album-tile:hover .album-tile-cover,
 .album-tile:focus-visible .album-tile-cover {
-  transform: translateY(-3px);
+  filter: brightness(1.1);
 }
 
 .album-tile-title {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
 
 .album-tile-meta {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }

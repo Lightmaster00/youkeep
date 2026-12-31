@@ -9,7 +9,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 24px;
-  background: linear-gradient(135deg, rgba(30, 30, 50, 0.4) 0%, rgba(15, 15, 25, 0.5) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.05) 100%);
 }
 
 .settings-container .banner-content h2 {
@@ -37,7 +37,7 @@
   border: 1px solid rgba(16, 185, 129, 0.2);
   padding: 4px 10px;
   border-radius: 20px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -90,7 +90,7 @@
 }
 
 .settings-container .stat-label {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-secondary);
   text-transform: uppercase;
   font-weight: 700;
@@ -137,8 +137,8 @@
 }
 
 .settings-container .metric-card.glow-purple:hover {
-  border-color: rgba(139, 92, 246, 0.3);
-  box-shadow: 0 8px 30px rgba(139, 92, 246, 0.1);
+  border-color: rgba(255, 255, 255, 0.165);
+  box-shadow: none;
 }
 
 .settings-container .metric-card.glow-blue:hover {
@@ -152,8 +152,8 @@
 }
 
 .settings-container .metric-card.glow-pink:hover {
-  border-color: rgba(236, 72, 153, 0.3);
-  box-shadow: 0 8px 30px rgba(236, 72, 153, 0.1);
+  border-color: rgba(255, 255, 255, 0.165);
+  box-shadow: none;
 }
 
 .settings-container .col-header {
@@ -180,7 +180,7 @@
 }
 
 .settings-container .mini-tag {
-  font-size: 8px !important;
+  font-size: 12px !important;
   padding: 1px 4px !important;
   border-radius: 4px !important;
   line-height: 1 !important;
@@ -277,7 +277,7 @@
 }
 
 .settings-container .check-text p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
   margin: 2px 0 0 0;
 }

@@ -72,7 +72,7 @@ async function onClick() {
 
 .show-follow-btn.following {
   border-color: var(--accent-primary);
-  background: rgba(139, 92, 246, 0.15);
+  background: rgba(255, 255, 255, 0.083);
   color: var(--accent-primary-hover);
 }
 

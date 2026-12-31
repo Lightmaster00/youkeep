@@ -326,7 +326,7 @@ onMounted(load);
   margin-top: 8px;
   font-size: 12px;
   font-weight: 600;
-  color: #c4b5fd;
+  color: #b4b4bb;
 }
 .new-mark::before {
   content: '';
@@ -334,7 +334,7 @@ onMounted(load);
   height: 8px;
   border-radius: 50%;
   background: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+  box-shadow: none;
 }
 
 .watched-bar {
@@ -349,7 +349,7 @@ onMounted(load);
 .watched-bar__fill {
   display: block;
   height: 100%;
-  background: #ff3355;
+  background: #ff7a2f;
 }
 
 .subs-empty {

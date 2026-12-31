@@ -115,7 +115,7 @@ function onCoverError(event: Event) {
   padding: 12px;
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-lg);
-  background: rgba(17, 17, 34, 0.4);
+  background: rgba(255, 255, 255, 0.05);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -126,7 +126,7 @@ function onCoverError(event: Event) {
 
 .mao-latest:hover,
 .mao-latest:focus-visible {
-  border-color: rgba(139, 92, 246, 0.4);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .mao-latest-cover {

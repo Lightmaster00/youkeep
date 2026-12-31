@@ -43,12 +43,12 @@ describe('layout follows the UI language', () => {
   it.each([
     ['en', ['Account', 'My stats', 'Settings', 'Log out'], ['Home', 'Subscriptions'], 'Search'],
     ['fr', ['Compte', 'Mes statistiques', 'Paramètres', 'Se déconnecter'], ['Accueil', 'Abonnements'], 'Rechercher'],
-  ] as const)('%s: user menu, sidebar and search label', async (lang, menu, sidebar, search) => {
+  ] as const)('%s: user menu, navigation and search label', async (lang, menu, sidebar, search) => {
     await setUp(lang);
     const w = await mountOpenMenu();
     const items = w.findAll('[role="menuitem"]').map((i) => i.text().trim());
     expect(items).toEqual(menu);
-    const links = w.findAll('.sidebar-link').map((a) => a.text());
+    const links = w.findAll('.space-link').map((a) => a.text());
     for (const label of sidebar) expect(links).toContain(label);
     expect(w.find('.search-btn').attributes('aria-label')).toBe(search);
     w.unmount();
@@ -57,12 +57,12 @@ describe('layout follows the UI language', () => {
   it('switches without remounting when the language changes', async () => {
     await setUp('en');
     const w = await mountOpenMenu();
-    expect(w.find('.sidebar-link').text()).toBe('Home');
+    expect(w.find('.space-link').text()).toBe('Home');
     // As the selector does: the saved language is updated first.
     useState<any>('auth_user').value = { ...useState<any>('auth_user').value, uiLanguage: 'fr' };
     await useNuxtApp().$i18n.setLocale('fr');
     await flushPromises();
-    expect(w.find('.sidebar-link').text()).toBe('Accueil');
+    expect(w.find('.space-link').text()).toBe('Accueil');
     w.unmount();
   });
 });

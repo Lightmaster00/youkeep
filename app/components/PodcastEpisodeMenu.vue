@@ -146,7 +146,7 @@ onBeforeUnmount(removeListeners);
   padding: 6px;
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-md);
-  background: rgba(22, 19, 30, 0.98);
+  background: #1a1a1e;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 

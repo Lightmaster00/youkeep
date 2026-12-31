@@ -334,27 +334,23 @@ const handleAvatarError = (event: Event) => {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 18px;
-  border-radius: var(--border-radius-lg);
+  padding: 12px 20px 12px 12px;
+  border-radius: 34px;
   cursor: pointer;
-  border: 1px solid var(--border-color);
-  background: rgba(139, 92, 246, 0.08);
+  background: var(--bg-elevated-1);
   flex-shrink: 0;
   min-width: 220px;
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-.playlist-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(139, 92, 246, 0.4);
-}
+.playlist-card:hover { background: var(--bg-elevated-2); }
 
 .playlist-card-icon {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--accent-primary);
-  color: white;
+  background: var(--text-primary);
+  color: var(--bg-base);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -380,45 +376,38 @@ const handleAvatarError = (event: Event) => {
 
 .artist-grid {
   display: grid;
-  /* min(220px, 100%) instead of a bare 220px: minmax()'s minimum is a hard
-     floor, so on a content box narrower than 220px (any viewport under
-     ~350px) the single column was wider than its container. No-op at every
-     width where 220px fits (measured clean at 375px and up). */
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 44%), 1fr));
+  gap: 28px 20px;
 }
 
 .artist-card {
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-width: 0;
   text-align: center;
-  padding: 20px;
-  border-radius: var(--border-radius-lg);
   cursor: pointer;
-  border: 1px solid var(--border-color);
-  background: rgba(17, 17, 34, 0.4);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.artist-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(139, 92, 246, 0.3);
-  box-shadow: 0 12px 32px rgba(139, 92, 246, 0.15);
-}
+.artist-card:hover .artist-card-avatar { filter: brightness(1.12); }
 
 .artist-card-avatar {
-  width: 96px;
-  height: 96px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
   border-radius: 50%;
   object-fit: cover;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  background: var(--bg-surface);
+  transition: filter var(--duration-base) var(--ease-standard);
 }
 
 .artist-card-name {
-  font-size: 15px;
-  font-weight: 600;
-  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin-bottom: 2px;
+  overflow-wrap: anywhere;
 }
 
 .artist-card-meta {

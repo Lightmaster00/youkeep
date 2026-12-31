@@ -1,5 +1,7 @@
 <template>
   <div class="album-page">
+    <!-- The cover, blurred: the top of the page takes its colours. -->
+    <div v-if="album?.coverUrl" class="ap-ambient" aria-hidden="true"><img :src="thumbUrl(album.coverUrl, 160)" alt="" /></div>
     <NuxtLink :to="backLink" class="btn btn-secondary ap-back">
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
       {{ album ? album.artistName : t('music.title') }}
@@ -66,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { artUrl } from '~/utils/thumb';
+import { artUrl, thumbUrl } from '~/utils/thumb';
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuth } from '~/composables/useAuth';
@@ -148,6 +150,29 @@ onMounted(load);
 </script>
 
 <style scoped>
+.album-page { position: relative; }
+/* Above the blurred cover. */
+.album-page > :deep(*:not(.ap-ambient):not(.modal-overlay)) { position: relative; }
+
+.ap-ambient {
+  position: absolute;
+  pointer-events: none;
+  top: calc(-8px - var(--space-links-height));
+  left: calc(-1 * var(--page-gutter));
+  right: calc(-1 * var(--page-gutter));
+  height: 720px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent);
+  mask-image: linear-gradient(#000 45%, transparent);
+}
+.ap-ambient img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.3);
+  filter: blur(70px) saturate(1.2) brightness(0.38);
+}
+
 .ap-back {
   display: inline-flex;
   align-items: center;
@@ -173,13 +198,18 @@ onMounted(load);
 
 .ap-title {
   margin: 0;
+  font-size: clamp(40px, 6.4vw, 96px);
+  line-height: 0.96;
+  letter-spacing: -0.06em;
   overflow-wrap: anywhere;
 }
 
 .ap-artist {
   align-self: flex-start;
+  margin-top: 8px;
+  font-size: 18px;
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   overflow-wrap: anywhere;
 }

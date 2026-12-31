@@ -56,11 +56,11 @@
 
 
 .settings-container .diagnostic-pre {
-  background: #030307;
+  background: #050506;
   padding: 12px;
   border-radius: 6px;
   font-family: monospace;
-  font-size: 11px;
+  font-size: 12px;
   max-height: 180px;
   overflow-y: auto;
   border: 1px solid rgba(255, 255, 255, 0.05);

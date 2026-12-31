@@ -148,29 +148,30 @@ const openPlaylistModal = () => {
 }
 
 .btn-dropdown-toggle {
-  background: rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(11, 11, 13, 0.75);
+  border: 0;
   color: white;
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  backdrop-filter: blur(4px);
   transition: all 0.2s;
-  opacity: 1; /* always visible */
+}
+
+/* With a mouse, the button shows on the card under the pointer (main.css) or in
+   keyboard focus; on a touch screen it is always there. */
+@media (hover: hover) and (pointer: fine) {
+  .btn-dropdown-toggle { opacity: 0; }
+  .btn-dropdown-toggle[aria-expanded="true"],
+  .btn-dropdown-toggle:focus-visible { opacity: 1; }
 }
 
 
 
-.btn-dropdown-toggle:hover,
-.btn-dropdown-toggle:focus {
-  background: rgba(139, 92, 246, 0.8);
-  border-color: rgba(139, 92, 246, 1);
-  opacity: 1;
-}
+.btn-dropdown-toggle:hover { background: #0b0b0d; }
 
 .dropdown-menu {
   position: absolute;
@@ -178,7 +179,7 @@ const openPlaylistModal = () => {
   right: 0;
   margin-top: 4px;
   width: 180px;
-  background: rgba(20, 20, 35, 0.95);
+  background: #1a1a1e;
   border-radius: 12px;
   padding: 8px;
   display: flex;

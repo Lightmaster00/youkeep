@@ -79,6 +79,6 @@ async function submit() {
 .report-form { display: flex; flex-direction: column; gap: 6px; }
 .report-label { font-size: 13px; color: var(--text-secondary); }
 .report-reason { resize: vertical; min-height: 96px; width: 100%; }
-.report-count { margin: 0; font-size: 11px; color: var(--text-muted); text-align: right; }
+.report-count { margin: 0; font-size: 12px; color: var(--text-muted); text-align: right; }
 .report-error { margin: 0; color: #f87171; font-size: 13px; }
 </style>

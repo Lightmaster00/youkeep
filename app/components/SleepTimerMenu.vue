@@ -102,7 +102,7 @@ defineExpose({ close: () => { open.value = false; } });
 }
 
 .sleep-timer-left {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -115,7 +115,7 @@ defineExpose({ close: () => { open.value = false; } });
   min-width: 190px;
   overflow-y: auto;
   padding: 6px 0;
-  background: rgb(22, 22, 32);
+  background: #1a1a1e;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--border-radius-md);
   box-shadow: var(--shadow-lg);
@@ -144,7 +144,7 @@ defineExpose({ close: () => { open.value = false; } });
 
 .sleep-timer-option:hover,
 .sleep-timer-option:focus-visible {
-  background: rgba(139, 92, 246, 0.15);
+  background: rgba(255, 255, 255, 0.083);
 }
 
 .sleep-timer-option.active {

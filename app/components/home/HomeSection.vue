@@ -130,7 +130,7 @@ function percent(video: any): number {
 .resume-bar__fill {
   display: block;
   height: 100%;
-  background: #ff3355;
+  background: #ff7a2f;
 }
 
 .card-note {
@@ -149,12 +149,12 @@ function percent(video: any): number {
 .card-note--reason {
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(139, 92, 246, 0.12);
-  color: #c4b5fd;
+  background: rgba(255, 255, 255, 0.066);
+  color: #b4b4bb;
 }
 .card-note--resume { color: var(--text-secondary); font-weight: 600; }
 .card-note--new {
-  color: #c4b5fd;
+  color: #b4b4bb;
   font-weight: 600;
 }
 .card-note--new::before {

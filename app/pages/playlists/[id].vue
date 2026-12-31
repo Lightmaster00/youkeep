@@ -352,7 +352,6 @@ onMounted(() => {
   width: 100vw;
   height: 100vh;
   background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -363,7 +362,7 @@ onMounted(() => {
 .modal-card {
   width: 90%;
   max-width: 500px;
-  background: #101018; /* slightly dark background */
+  background: #0b0b0d; /* slightly dark background */
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
   overflow: hidden;
@@ -480,7 +479,7 @@ onMounted(() => {
 
 .sidebar-cover--empty {
   aspect-ratio: 16 / 9;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(99, 102, 241, 0.25) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.138) 0%, rgba(255, 255, 255, 0.138) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -576,7 +575,7 @@ onMounted(() => {
 }
 
 .visibility-tag {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   padding: 2px 6px;
@@ -634,7 +633,7 @@ onMounted(() => {
 
 .video-row:hover {
   background: rgba(255, 255, 255, 0.05);
-  box-shadow: 0 4px 16px -4px rgba(139, 92, 246, 0.15);
+  box-shadow: none;
 }
 
 .video-index {
@@ -660,9 +659,9 @@ onMounted(() => {
   position: absolute;
   top: 3px;
   left: 3px;
-  background: #ff0033;
+  background: #ff7a2f;
   color: white;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.05em;
   padding: 1px 4px;
@@ -676,7 +675,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -686,7 +685,7 @@ onMounted(() => {
   right: 4px;
   background: rgba(0, 0, 0, 0.8);
   color: white;
-  font-size: 10px;
+  font-size: 12px;
   padding: 2px 4px;
   border-radius: 4px;
   font-weight: 600;
@@ -714,7 +713,7 @@ onMounted(() => {
 }
 
 .video-views {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 

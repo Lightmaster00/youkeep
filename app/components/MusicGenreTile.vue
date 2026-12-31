@@ -22,7 +22,7 @@ defineProps<{ genre: string; trackCount: number }>();
   padding: 12px 14px;
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-md);
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(17, 17, 34, 0.4));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.121), rgba(255, 255, 255, 0.05));
   color: inherit;
   text-decoration: none;
   transition: border-color 0.2s ease, transform 0.2s ease;
@@ -30,7 +30,7 @@ defineProps<{ genre: string; trackCount: number }>();
 
 .genre-tile:hover,
 .genre-tile:focus-visible {
-  border-color: rgba(139, 92, 246, 0.5);
+  border-color: rgba(255, 255, 255, 0.275);
   transform: translateY(-2px);
 }
 
