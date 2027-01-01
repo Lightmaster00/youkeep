@@ -1,3 +1,4 @@
+import { isLocalMediaId } from '../../shared/mediaImports';
 import crypto from 'crypto';
 import type Database from 'better-sqlite3';
 import { describeErrorForLog } from './redact';
@@ -118,7 +119,7 @@ export function overlayDearrow(db: Database.Database, rows: any[], settings: Dea
   const stale = new Set<string>();
   for (const row of targets) {
     const entry = cache.get(row.id);
-    if (!entry || now - entry.fetchedAt > DEARROW_TTL_MS) stale.add(row.id);
+    if (!isLocalMediaId(row.id) && (!entry || now - entry.fetchedAt > DEARROW_TTL_MS)) stale.add(row.id);
     if (!entry) continue;
     if (settings.titles && entry.title && !row.original_title && entry.title !== row.title) {
       row.original_title = row.title;

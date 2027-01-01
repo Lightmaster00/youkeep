@@ -55,7 +55,7 @@
             <span>Tracking options</span>
           </button>
           <button
-            v-if="isAdmin"
+            v-if="isAdmin && !isLocalMediaId(channel.id)"
             @click="handleToggleSyncStatus"
             class="btn btn-secondary"
             :disabled="togglingSyncStatus"
@@ -83,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import { isLocalMediaId } from '#shared/mediaImports';
 import { artUrl } from '~/utils/thumb';
 import { apiErrorMessage } from '~/utils/apiError';
 import { cssUrl } from '~/utils/cssUrl';
@@ -180,6 +181,7 @@ watch(() => channel.value?.id, (id) => {
 // for members or guests (they could not run it anyway).
 watch([channel, () => singleChannelData.value?.stats?.totalCount], ([ch, totalCount]) => {
   if (import.meta.server || !ch || !isAdmin.value) return;
+  if (isLocalMediaId(ch.id)) return;
   if (totalCount !== 0 || triggeringSync.value || autoSynced.has(ch.id)) return;
   autoSynced.add(ch.id);
   handleTriggerManualSync();

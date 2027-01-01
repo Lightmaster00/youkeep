@@ -1,3 +1,4 @@
+import { isLocalMediaId } from '../../../../../../shared/mediaImports';
 import { defineEventHandler, createError } from 'h3';
 import { ingestPodcastFeed, startPodcastQueueWorker } from '../../../../../utils/podcastDownloader';
 import { runInBackground } from '../../../../../utils/background';
@@ -8,6 +9,10 @@ export default defineEventHandler(async (event) => {
 
   if (!showId) {
     throw createError({ statusCode: 400, statusMessage: 'Show ID is required.' });
+  }
+
+  if (isLocalMediaId(showId)) {
+    throw createError({ statusCode: 400, statusMessage: 'It was created for media added by hand: there is nothing to sync.' });
   }
 
   const db = getDb();

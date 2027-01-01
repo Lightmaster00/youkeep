@@ -29,6 +29,11 @@
             <span>{{ t('settingsPage.library') }}</span>
           </button>
 
+          <button type="button" role="tab" class="tab-btn" :class="{ active: activeTab === 'add' }" :aria-selected="activeTab === 'add' ? 'true' : 'false'" data-testid="settings-tab-add" @click="selectTab('add')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <span>{{ t('settingsPage.addMedia') }}</span>
+          </button>
+
           <button type="button" role="tab" class="tab-btn" :class="{ active: activeTab === 'downloads' }" :aria-selected="activeTab === 'downloads' ? 'true' : 'false'" data-testid="settings-tab-downloads" @click="selectTab('downloads')">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             <span>{{ t('settingsPage.downloads') }}</span>
@@ -51,6 +56,7 @@
       <div class="settings-content">
         <SettingsStatsTab v-if="activeTab === 'overview' && isAdmin" />
         <LibraryTab v-if="activeTab === 'library' && isAdmin" :section="librarySection" />
+        <AddMediaTab v-if="activeTab === 'add' && isAdmin" />
         <DownloadsTab v-if="activeTab === 'downloads' && isAdmin" />
         <SettingsSystemTab v-if="activeTab === 'system' && isAdmin" />
         <SettingsUsersTab v-if="activeTab === 'users' && isAdmin" />
@@ -65,6 +71,7 @@ import { useAuth } from '~/composables/useAuth';
 import { useActiveCounts, startActiveCountsPolling } from '~/composables/useActiveCounts';
 import { normalizeSettingsTab, type SettingsTab, type LibrarySection } from '~/utils/settingsTabs';
 import LibraryTab from '~/components/settings/LibraryTab.vue';
+import AddMediaTab from '~/components/settings/AddMediaTab.vue';
 import DownloadsTab from '~/components/settings/DownloadsTab.vue';
 
 const { t } = useI18n();

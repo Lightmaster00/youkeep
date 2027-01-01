@@ -1,3 +1,4 @@
+import { isLocalMediaId } from '../../../../../shared/mediaImports';
 import { defineEventHandler, createError } from 'h3';
 import { startChannelImport } from '../../../../utils/channelIngest';
 import { startQueueWorker } from '../../../../utils/queueWorker';
@@ -9,6 +10,10 @@ export default defineEventHandler(async (event) => {
 
   if (!channelId) {
     throw createError({ statusCode: 400, statusMessage: 'Channel ID is required.' });
+  }
+
+  if (isLocalMediaId(channelId)) {
+    throw createError({ statusCode: 400, statusMessage: 'It was created for media added by hand: there is nothing to sync.' });
   }
 
   const db = getDb();
