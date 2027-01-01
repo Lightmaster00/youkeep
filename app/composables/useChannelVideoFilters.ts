@@ -1,6 +1,7 @@
+import { isSort } from '#shared/mediaSorts';
+
 // The channel page's sort lives in the URL (?sort=), so reload and Back keep
 // it; the search box is session state, reset when the channel changes.
-export const CHANNEL_SORTS = ['date_desc', 'date_asc', 'views_desc', 'views_asc', 'duration_desc', 'duration_asc'] as const;
 
 export function useChannelVideoFilters() {
   const route = useRoute();
@@ -10,7 +11,7 @@ export function useChannelVideoFilters() {
   const sortBy = computed<string>({
     get: () => {
       const s = String(route.query.sort || '');
-      return (CHANNEL_SORTS as readonly string[]).includes(s) ? s : 'date_desc';
+      return isSort('videos', s) ? s : 'date_desc';
     },
     set: (value) => {
       router.replace({ query: { ...route.query, sort: value === 'date_desc' ? undefined : value } });

@@ -192,11 +192,11 @@ export function renumberPlaylist(db: Database.Database, playlistId: string): voi
 export function visiblePlaylistTracks(db: Database.Database, session: FavoritesSession, playlistId: string): any[] {
   const rules = (db.prepare('SELECT rules FROM music_user_playlists WHERE id = ?').get(playlistId) as { rules: string | null } | undefined)?.rules;
   if (rules) {
-    return db.prepare(`SELECT ${MUSIC_TRACK_COLUMNS} FROM json_each(?) j JOIN music_tracks t ON t.id = j.value ${MUSIC_TRACK_JOINS} ORDER BY j.key`)
+    return db.prepare(`SELECT ${MUSIC_TRACK_COLUMNS}, t.view_count, t.upload_date FROM json_each(?) j JOIN music_tracks t ON t.id = j.value ${MUSIC_TRACK_JOINS} ORDER BY j.key`)
       .all(JSON.stringify(smartTrackIds(db, session, storedMusicRules(rules)!)));
   }
   return db.prepare(`
-    SELECT ${MUSIC_TRACK_COLUMNS}, pt.added_at
+    SELECT ${MUSIC_TRACK_COLUMNS}, t.view_count, t.upload_date, pt.added_at
     FROM music_user_playlist_tracks pt
     JOIN music_tracks t ON t.id = pt.track_id
     ${MUSIC_TRACK_JOINS}

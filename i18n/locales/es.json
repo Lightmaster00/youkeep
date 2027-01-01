@@ -76,6 +76,7 @@
     "music": "Música",
     "podcasts": "Podcasts",
     "home": "Inicio",
+    "allVideos": "Todos los vídeos",
     "shorts": "Shorts",
     "channels": "Canales",
     "subscriptions": "Suscripciones",
@@ -386,12 +387,6 @@
     "searchVideos": "Buscar vídeo archivado...",
     "searchShorts": "Buscar Short...",
     "sortBy": "Ordenar por:",
-    "sortLatest": "Más recientes",
-    "sortOldest": "Más antiguos",
-    "sortMostViewed": "Más vistos",
-    "sortLeastViewed": "Menos vistos",
-    "sortLongest": "Más largos",
-    "sortShortest": "Más cortos",
     "emptyNoMatch": "Ningún vídeo coincide",
     "emptyNoMatchDesc": "Nada en este canal coincide con «{query}».",
     "emptyNotSynced": "Canal no sincronizado",
@@ -785,7 +780,17 @@
       "volume": "Volumen",
       "error": "Error al reproducir el audio."
     },
-    "playTitle": "Reproducir {title}"
+    "playTitle": "Reproducir {title}",
+    "view": {
+      "label": "Mostrar",
+      "artists": "Artistas",
+      "albums": "Álbumes",
+      "songs": "Canciones",
+      "noAlbumsTitle": "Aún no hay álbumes",
+      "noSongsTitle": "Aún no hay canciones",
+      "noMatch": "Nada coincide con estos filtros.",
+      "loadFailed": "No se pudo cargar la biblioteca."
+    }
   },
   "podcasts": {
     "title": "Podcasts",
@@ -889,6 +894,11 @@
       "speed": "Velocidad de reproducción",
       "rate": "{rate}x",
       "error": "Error al reproducir el episodio."
+    },
+    "view": {
+      "label": "Mostrar",
+      "shows": "Programas",
+      "episodes": "Episodios"
     }
   },
   "errors": {
@@ -1883,5 +1893,27 @@
       "episode": "{count} episode | {count} episodes",
       "video": "{count} video | {count} videos"
     }
+  },
+  "sort": {
+    "label": "Ordenar por",
+    "dateDesc": "Fecha de publicación, recientes primero",
+    "dateAsc": "Fecha de publicación, antiguos primero",
+    "addedDesc": "Añadidos recientemente",
+    "nameAsc": "Nombre (A–Z)",
+    "nameDesc": "Nombre (Z–A)",
+    "popular": "Popularidad",
+    "leastViewed": "Menos vistos",
+    "durationDesc": "Más largos primero",
+    "durationAsc": "Más cortos primero",
+    "tracksDesc": "Más canciones",
+    "episodesDesc": "Más episodios",
+    "itemsDesc": "Más elementos",
+    "manual": "Orden de la playlist",
+    "likedDesc": "Me gusta recientes"
+  },
+  "videosPage": {
+    "emptyTitle": "Aún no hay vídeos",
+    "emptyDesc": "Los vídeos aparecen aquí en cuanto se descargan.",
+    "loadFailed": "No se pudieron cargar los vídeos."
   }
 }

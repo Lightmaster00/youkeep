@@ -1,6 +1,7 @@
 import { defineEventHandler, getQuery } from 'h3';
 import { getUserFromSession } from '../../../utils/auth';
 import { musicVisibilityClause } from '../../../utils/musicVisibility';
+import { orderBySql, requestedSort } from '../../../utils/mediaSorts';
 
 export default defineEventHandler(async (event) => {
   const session = await getUserFromSession(event);
@@ -58,7 +59,7 @@ export default defineEventHandler(async (event) => {
     LEFT JOIN music_albums al ON t.album_id = al.id
     ${listWhereSql}
     GROUP BY a.id
-    ORDER BY a.name ASC
+    ${orderBySql(db, 'artists', requestedSort('artists', query.sort), 'a.name ASC')}
   `;
 
   const artists = db.prepare(artistsQuery).all(...listParams);

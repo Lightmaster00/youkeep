@@ -9,7 +9,7 @@ import { safeRedirectPath } from './safeRedirect';
 // the login and logout flows handle those themselves.
 const EXCLUDED_PATHS = new Set(['/api/auth/login', '/api/auth/setup', '/api/auth/me', '/api/auth/logout']);
 
-const PUBLIC_PATHS = new Set(['/login', '/', '/channels', '/shorts']);
+const PUBLIC_PATHS = new Set(['/login', '/', '/channels', '/videos', '/shorts']);
 
 /** Pages a guest may open (the auth middleware lets them through). */
 export function isPublicRoute(path: string, query: Record<string, unknown> = {}): boolean {

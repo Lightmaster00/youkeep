@@ -6,7 +6,7 @@ export type LandingSpace = 'auto' | 'video' | 'music' | 'podcasts';
 
 export const DENSITIES: readonly Density[] = ['compact', 'comfortable', 'spacious'];
 export const LANDING_SPACES: readonly LandingSpace[] = ['auto', 'video', 'music', 'podcasts'];
-export const HIDEABLE_NAV_LINKS = ['/shorts', '/channels', '/subscriptions', '/playlists'] as const;
+export const HIDEABLE_NAV_LINKS = ['/videos', '/shorts', '/channels', '/subscriptions', '/playlists'] as const;
 
 export type HomeSectionId =
   | 'continue' | 'subscriptions' | 'forYou' | 'popular' | 'becauseYouWatched' | 'byCategory'

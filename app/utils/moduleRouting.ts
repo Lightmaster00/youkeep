@@ -1,6 +1,6 @@
 export type ModuleId = 'video' | 'music' | 'podcasts';
 
-const VIDEO_PAGE_PREFIXES = ['/shorts', '/channels', '/subscriptions', '/playlists', '/watch'];
+const VIDEO_PAGE_PREFIXES = ['/videos', '/shorts', '/channels', '/subscriptions', '/playlists', '/watch'];
 
 // Which module owns a page route. Cross-module pages (/search, /account,
 // /settings, /admin, /login) belong to none, so they are never redirected.

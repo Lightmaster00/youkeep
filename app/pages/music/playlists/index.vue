@@ -45,9 +45,11 @@
       :title="t('music.userPlaylists.emptyTitle')"
       :description="t('music.userPlaylists.emptyDesc')"
     />
-    <div v-else class="upl-grid">
+    <template v-else>
+    <div v-if="playlists.length > 1" class="upl-toolbar"><SortSelect v-model="sort" list="playlists" /></div>
+    <div class="upl-grid">
       <NuxtLink
-        v-for="p in playlists"
+        v-for="p in sortedPlaylists"
         :key="p.id"
         :to="`/music/playlists/${p.id}`"
         class="upl-card"
@@ -57,11 +59,14 @@
         <span class="upl-card-meta"><template v-if="p.rules">{{ t('smartPlaylist.badge') }} · </template>{{ t('music.songCount', { count: p.trackCount.toLocaleString(locale) }, p.trackCount) }}</span>
       </NuxtLink>
     </div>
+    </template>
     <SmartPlaylistModal :show="showSmartModal" kind="music" @close="showSmartModal = false" @saved="showSmartModal = false; load()" />
   </div>
 </template>
 
 <script setup lang="ts">
+import { sortPlaylists } from '#shared/mediaSorts';
+import { useMediaSort } from '~/composables/useMediaSort';
 import { apiErrorMessage } from '~/utils/apiError';
 import { ref, computed, nextTick, onMounted } from 'vue';
 import { useToast } from '~/composables/useToast';
@@ -71,6 +76,10 @@ const { t, locale } = useI18n();
 useHead({ title: computed(() => t('music.head.playlists')) });
 
 interface PlaylistEntry { id: string; title: string; trackCount: number; coverUrls: string[]; rules?: unknown }
+
+const sort = useMediaSort(() => 'playlists', () => 'added_desc');
+// The API answers newest first.
+const sortedPlaylists = computed(() => sortPlaylists(playlists.value, sort.value, (p) => p.trackCount));
 
 const toast = useToast();
 const playlists = ref<PlaylistEntry[]>([]);
@@ -130,6 +139,11 @@ onMounted(load);
 </script>
 
 <style scoped>
+.upl-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
 .upl-header {
   display: flex;
   align-items: center;

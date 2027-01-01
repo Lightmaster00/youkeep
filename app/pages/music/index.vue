@@ -63,7 +63,39 @@
           />
         </div>
 
-        <div v-if="gridPending" class="music-loading">{{ t('common.loadingDots') }}</div>
+        <div class="music-toolbar">
+          <ViewSwitch v-model="view" :options="viewOptions" :label="t('music.view.label')" />
+          <SortSelect v-model="sort" :list="view" />
+        </div>
+
+        <template v-if="view !== 'artists'">
+          <EmptyState
+            v-if="list.loaded.value && list.items.value.length === 0 && !list.error.value"
+            icon="music"
+            :title="hasActiveFilters ? t('music.noResults') : t(view === 'albums' ? 'music.view.noAlbumsTitle' : 'music.view.noSongsTitle')"
+            :description="hasActiveFilters ? t('music.view.noMatch') : t('music.recent.emptyDesc')"
+          />
+          <div v-else-if="view === 'albums'" class="album-grid" data-testid="library-albums">
+            <MusicAlbumTile v-for="album in list.items.value" :key="album.id" :album="album" />
+          </div>
+          <MusicTrackList
+            v-else
+            data-testid="library-songs"
+            :tracks="list.items.value"
+            :active-id="currentTrack?.id"
+            @play="(track) => playFrom(track, list.items.value)"
+          />
+          <div v-if="list.loading.value && !list.loaded.value" class="music-loading">{{ t('common.loadingDots') }}</div>
+          <div v-else-if="list.error.value" class="music-error">
+            {{ t('music.view.loadFailed') }}
+            <button class="btn btn-secondary" @click="list.reload()">{{ t('common.retry') }}</button>
+          </div>
+          <div v-else-if="list.hasMore.value" class="music-more">
+            <button class="btn btn-secondary" :disabled="list.loading.value" @click="list.loadMore()">{{ t('common.loadMore') }}</button>
+          </div>
+        </template>
+
+        <div v-else-if="gridPending && artists.length === 0" class="music-loading">{{ t('common.loadingDots') }}</div>
 
         <div v-else-if="gridError" class="music-error">{{ t('music.loadArtistsFailed') }}</div>
 
@@ -105,6 +137,9 @@ import { setImageFallback } from '~/utils/imageFallback';
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuth } from '~/composables/useAuth';
+import { useMediaSort } from '~/composables/useMediaSort';
+import { usePlayTrackList } from '~/composables/usePlayTrackList';
+import { useRecentList } from '~/composables/useRecentList';
 import { useMusicPlayer } from '~/composables/useMusicPlayer';
 import { highlightMatch } from '../../utils/highlightMatch';
 import { formatVisibility, visibilityBadgeClass } from '../../utils/musicVisibilityBadge';
@@ -129,6 +164,31 @@ const gridPending = ref(true);
 const gridError = ref(false);
 
 const hasActiveFilters = computed(() => !!(search.value || genre.value || language.value || year.value));
+
+// --- The three views of the library: artists, albums or songs (?view=) ---
+type View = 'artists' | 'albums' | 'tracks';
+const DEFAULT_SORT: Record<View, string> = { artists: 'name_asc', albums: 'date_desc', tracks: 'added_desc' };
+const view = computed<View>({
+  get: () => (route.query.view === 'albums' ? 'albums' : route.query.view === 'songs' ? 'tracks' : 'artists'),
+  // Each view has its own orders: the sort starts again from the default one.
+  set: (value) => { router.replace({ query: { ...route.query, sort: undefined, view: value === 'artists' ? undefined : value === 'tracks' ? 'songs' : value } }); },
+});
+const viewOptions = computed(() => [
+  { id: 'artists', label: t('music.view.artists') },
+  { id: 'albums', label: t('music.view.albums') },
+  { id: 'tracks', label: t('music.view.songs') },
+]);
+const sort = useMediaSort(() => view.value, () => DEFAULT_SORT[view.value]);
+const listParams = () => ({
+  genre: genre.value || undefined,
+  language: language.value || undefined,
+  year: year.value ? String(year.value) : undefined,
+  sort: sort.value,
+});
+const albumList = useRecentList('/api/music/albums', 'albums', listParams);
+const songList = useRecentList('/api/music/tracks', 'tracks', listParams);
+const list = computed(() => (view.value === 'albums' ? albumList : songList));
+const { playFrom } = usePlayTrackList();
 
 // --- Automatic playlists ---
 // The label is worded from the key when shown, so it follows the UI language.
@@ -192,6 +252,8 @@ async function fetchArtists() {
   gridError.value = false;
   try {
     const params: Record<string, string> = {};
+    // The filters' choices come with the artists, whatever the view.
+    if (view.value === 'artists') params.sort = sort.value;
     if (search.value) params.search = search.value;
     if (genre.value) params.genre = genre.value;
     if (language.value) params.language = language.value;
@@ -255,11 +317,16 @@ watch(search, () => {
     if (search.value) {
       fetchTrackSearch();
     } else {
-      fetchArtists();
+      refresh();
     }
   }, 300);
 });
-watch([genre, language, year], () => fetchArtists());
+function refresh() {
+  if (artistId.value || search.value) return;
+  if (view.value !== 'artists') list.value.reload();
+  if (view.value === 'artists' || facets.value.genres.length === 0) fetchArtists();
+}
+watch([genre, language, year, view, sort], refresh);
 
 // Keep `search` in sync with ?q= so the header search bar's navigation to
 // /music?q=<term> (both in per_space mode, and via /search's "Voir plus de
@@ -280,11 +347,11 @@ watch(
 // The artist page (MusicArtistPage) loads itself; the library grid is
 // (re)loaded when it is shown.
 watch(artistId, (newId, oldId) => {
-  if (!newId && oldId) fetchArtists();
+  if (!newId && oldId) refresh();
 });
 
 onMounted(() => {
-  if (!artistId.value) fetchArtists();
+  refresh();
 });
 
 const fallbackAvatar = 'data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23666\'><circle cx=\'12\' cy=\'12\' r=\'10\'></circle><path d=\'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z\'></path></svg>';
@@ -295,6 +362,27 @@ const handleAvatarError = (event: Event) => {
 </script>
 
 <style scoped>
+.music-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 24px;
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(160px, 44%), 1fr));
+  gap: 28px 20px;
+}
+
+.music-more {
+  display: flex;
+  justify-content: center;
+  padding: 28px 0;
+}
+
 .music-filters-bar {
   display: flex;
   gap: 12px;
@@ -316,6 +404,11 @@ const handleAvatarError = (event: Event) => {
   width: auto;
   flex: 0 1 auto;
   min-width: 150px;
+}
+
+@media (max-width: 640px) {
+  .music-search-input { flex-basis: 100%; }
+  .music-filters-bar select.form-input { flex: 1 1 0; min-width: 0; text-overflow: ellipsis; }
 }
 
 .playlists-row {

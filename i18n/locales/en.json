@@ -76,6 +76,7 @@
     "music": "Music",
     "podcasts": "Podcasts",
     "home": "Home",
+    "allVideos": "All videos",
     "shorts": "Shorts",
     "channels": "Channels",
     "subscriptions": "Subscriptions",
@@ -386,12 +387,6 @@
     "searchVideos": "Search archived video...",
     "searchShorts": "Search Short...",
     "sortBy": "Sort by:",
-    "sortLatest": "Latest",
-    "sortOldest": "Oldest",
-    "sortMostViewed": "Most viewed",
-    "sortLeastViewed": "Least viewed",
-    "sortLongest": "Longest",
-    "sortShortest": "Shortest",
     "emptyNoMatch": "No matching videos",
     "emptyNoMatchDesc": "Nothing in this channel matches \"{query}\".",
     "emptyNotSynced": "Channel not synchronized",
@@ -785,7 +780,17 @@
       "volume": "Volume",
       "error": "Error playing audio."
     },
-    "playTitle": "Play {title}"
+    "playTitle": "Play {title}",
+    "view": {
+      "label": "Show",
+      "artists": "Artists",
+      "albums": "Albums",
+      "songs": "Songs",
+      "noAlbumsTitle": "No albums yet",
+      "noSongsTitle": "No songs yet",
+      "noMatch": "Nothing matches these filters.",
+      "loadFailed": "Could not load the library."
+    }
   },
   "podcasts": {
     "title": "Podcasts",
@@ -889,6 +894,11 @@
       "speed": "Playback speed",
       "rate": "{rate}x",
       "error": "Error playing the episode."
+    },
+    "view": {
+      "label": "Show",
+      "shows": "Shows",
+      "episodes": "Episodes"
     }
   },
   "errors": {
@@ -1883,5 +1893,27 @@
       "episode": "{count} episode | {count} episodes",
       "video": "{count} video | {count} videos"
     }
+  },
+  "sort": {
+    "label": "Sort by",
+    "dateDesc": "Release date, newest first",
+    "dateAsc": "Release date, oldest first",
+    "addedDesc": "Recently added",
+    "nameAsc": "Name (A–Z)",
+    "nameDesc": "Name (Z–A)",
+    "popular": "Popularity",
+    "leastViewed": "Least viewed",
+    "durationDesc": "Longest first",
+    "durationAsc": "Shortest first",
+    "tracksDesc": "Most songs",
+    "episodesDesc": "Most episodes",
+    "itemsDesc": "Most items",
+    "manual": "Playlist order",
+    "likedDesc": "Recently liked"
+  },
+  "videosPage": {
+    "emptyTitle": "No videos yet",
+    "emptyDesc": "Videos appear here as soon as they are downloaded.",
+    "loadFailed": "Could not load the videos."
   }
 }

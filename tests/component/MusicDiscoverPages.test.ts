@@ -136,7 +136,7 @@ describe('/music/genre/[name]', () => {
 
     await w.findAll('button').find((b) => b.text() === 'Load more')!.trigger('click');
     await flushPromises();
-    expect(called('/api/music/genres/R%26B%20%2F%20Soul/tracks')[1]![1]).toEqual({ params: { limit: 30, offset: 30 } });
+    expect(called('/api/music/genres/R%26B%20%2F%20Soul/tracks')[1]![1]).toEqual({ params: { sort: 'added_desc', limit: 30, offset: 30 } });
     expect(w.findAll('.mtl-row')).toHaveLength(31);
     expect(w.findAll('button').some((b) => b.text() === 'Load more')).toBe(false);
 

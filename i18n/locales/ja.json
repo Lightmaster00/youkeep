@@ -76,6 +76,7 @@
     "music": "音楽",
     "podcasts": "ポッドキャスト",
     "home": "ホーム",
+    "allVideos": "すべての動画",
     "shorts": "Shorts",
     "channels": "チャンネル",
     "subscriptions": "登録チャンネル",
@@ -386,12 +387,6 @@
     "searchVideos": "アーカイブ済みの動画を検索...",
     "searchShorts": "Shortsを検索...",
     "sortBy": "並べ替え：",
-    "sortLatest": "新しい順",
-    "sortOldest": "古い順",
-    "sortMostViewed": "再生回数が多い順",
-    "sortLeastViewed": "再生回数が少ない順",
-    "sortLongest": "長い順",
-    "sortShortest": "短い順",
     "emptyNoMatch": "一致する動画はありません",
     "emptyNoMatchDesc": "このチャンネルに「{query}」に一致するものはありません。",
     "emptyNotSynced": "チャンネルが未同期です",
@@ -785,7 +780,17 @@
       "volume": "音量",
       "error": "音声の再生中にエラーが発生しました。"
     },
-    "playTitle": "{title}を再生"
+    "playTitle": "{title}を再生",
+    "view": {
+      "label": "表示",
+      "artists": "アーティスト",
+      "albums": "アルバム",
+      "songs": "曲",
+      "noAlbumsTitle": "まだアルバムがありません",
+      "noSongsTitle": "まだ曲がありません",
+      "noMatch": "条件に一致するものがありません。",
+      "loadFailed": "ライブラリを読み込めませんでした。"
+    }
   },
   "podcasts": {
     "title": "ポッドキャスト",
@@ -889,6 +894,11 @@
       "speed": "再生速度",
       "rate": "{rate}x",
       "error": "エピソードの再生中にエラーが発生しました。"
+    },
+    "view": {
+      "label": "表示",
+      "shows": "番組",
+      "episodes": "エピソード"
     }
   },
   "errors": {
@@ -1883,5 +1893,27 @@
       "episode": "{count} episode | {count} episodes",
       "video": "{count} video | {count} videos"
     }
+  },
+  "sort": {
+    "label": "並べ替え",
+    "dateDesc": "公開日（新しい順）",
+    "dateAsc": "公開日（古い順）",
+    "addedDesc": "追加日順",
+    "nameAsc": "名前順（A〜Z）",
+    "nameDesc": "名前順（Z〜A）",
+    "popular": "人気順",
+    "leastViewed": "視聴回数が少ない順",
+    "durationDesc": "長い順",
+    "durationAsc": "短い順",
+    "tracksDesc": "曲数が多い順",
+    "episodesDesc": "エピソード数が多い順",
+    "itemsDesc": "項目数が多い順",
+    "manual": "プレイリストの順序",
+    "likedDesc": "最近高評価した順"
+  },
+  "videosPage": {
+    "emptyTitle": "まだ動画がありません",
+    "emptyDesc": "動画はダウンロードされるとすぐにここに表示されます。",
+    "loadFailed": "動画を読み込めませんでした。"
   }
 }

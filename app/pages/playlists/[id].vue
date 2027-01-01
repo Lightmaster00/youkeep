@@ -92,6 +92,7 @@
         <!-- Long videos, then Shorts in their own section (never interleaved);
              each row keeps its place number in the playlist. -->
         <div v-else class="videos-list">
+          <div v-if="videos.length > 1" class="playlist-toolbar"><SortSelect v-model="sort" list="playlistItems" /></div>
           <section
             v-for="group in videoGroups"
             :key="group.kind"
@@ -196,6 +197,8 @@
 </template>
 
 <script setup lang="ts">
+import { sortItems } from '#shared/mediaSorts';
+import { useMediaSort } from '~/composables/useMediaSort';
 import { apiErrorMessage } from '~/utils/apiError';
 import { copyToClipboard } from '~/utils/clipboard';
 import { confirmAction } from '~/composables/useConfirm';
@@ -216,14 +219,16 @@ const toast = useToast();
 const playlist = ref<any>(null);
 useHead({ title: computed(() => playlist.value?.title || t('playlists.detail.title')) });
 const videos = ref<any[]>([]);
+const sort = useMediaSort(() => 'playlistItems', () => 'manual');
+const sortedVideos = computed(() => sortItems(videos.value, sort.value));
 const videoGroups = computed(() => {
-  const { videos: long, shorts } = splitShorts(videos.value);
+  const { videos: long, shorts } = splitShorts(sortedVideos.value);
   return [
     { kind: 'videos', title: t('playlists.detail.kindVideos'), items: long },
     { kind: 'shorts', title: t('playlists.detail.kindShorts'), items: shorts },
   ].filter((g) => g.items.length > 0);
 });
-const placeOf = (video: any) => videos.value.indexOf(video) + 1;
+const placeOf = (video: any) => sortedVideos.value.indexOf(video) + 1;
 const pending = ref(true);
 const error = ref<string | null>(null);
 const showSettingsModal = ref(false);
@@ -297,12 +302,12 @@ const deletePlaylist = async () => {
 
 const playVideo = (videoId: string) => {
   const tokenQuery = route.query.token ? `&token=${route.query.token}` : '';
-  navigateTo(`/watch/${videoId}?playlistId=${playlist.value.id}${tokenQuery}`);
+  navigateTo(`/watch/${videoId}?playlistId=${playlist.value.id}${tokenQuery}${sort.value === 'manual' ? '' : `&sort=${sort.value}`}`);
 };
 
 const playAll = () => {
   if (videos.value.length) {
-    playVideo(videos.value[0].id);
+    playVideo(sortedVideos.value[0]!.id);
   }
 };
 
@@ -345,6 +350,10 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.playlist-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
 .modal-overlay {
   position: fixed;
   top: 0;

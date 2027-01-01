@@ -257,7 +257,7 @@
 
           <div v-else class="recommendations-list playlist-vids-list" style="max-height: 380px; overflow-y: auto; padding-right: 4px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px;">
             <div 
-              v-for="rel in playlistVideos" 
+              v-for="(rel, place) in playlistVideos" 
               :key="rel.id" 
               class="recommendation-card playlist-card-item"
               :class="{ 'active-playlist-item': rel.id === videoId, 'disabled-playlist-item': rel.download_status !== 'completed' }"
@@ -266,7 +266,7 @@
             >
               <span style="display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--text-muted); width: 16px; text-align: center; flex-shrink: 0;">
                 <span v-if="rel.id === videoId" style="color: var(--accent-primary);">▶</span>
-                <span v-else>{{ rel.position }}</span>
+                <span v-else>{{ place + 1 }}</span>
               </span>
               
               <MediaFrame
@@ -356,6 +356,7 @@
 </template>
 
 <script setup lang="ts">
+import { sortItems } from '#shared/mediaSorts';
 import { apiErrorMessage } from '~/utils/apiError';
 import { FALLBACK_AVATAR, setImageFallback } from '~/utils/imageFallback';
 import { videoThumbSrc, youtubeThumb, artUrl } from '~/utils/thumb';
@@ -514,10 +515,10 @@ const { data: playlistData, pending: playlistPending } = await useAsyncData<any>
   { watch: [playlistId, token] }
 );
 // Next/previous keep the share token so the queue survives navigation.
-const playlistQuery = (id: string) => `/watch/${id}?playlistId=${encodeURIComponent(playlistId.value)}${token.value ? `&token=${encodeURIComponent(token.value)}` : ''}`;
+const playlistQuery = (id: string) => `/watch/${id}?playlistId=${encodeURIComponent(playlistId.value)}${token.value ? `&token=${encodeURIComponent(token.value)}` : ''}${route.query.sort ? `&sort=${encodeURIComponent(String(route.query.sort))}` : ''}`;
 
 const playlist = computed(() => playlistData.value?.playlist || null);
-const playlistVideos = computed(() => playlistData.value?.videos || []);
+const playlistVideos = computed<any[]>(() => sortItems(playlistData.value?.videos || [], String(route.query.sort || '')));
 
 const hasPrevVideo = computed(() => {
   if (!playlistId.value || playlistVideos.value.length === 0) return false;

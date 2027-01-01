@@ -58,7 +58,10 @@
         </div>
       </div>
 
-      <h3 class="row-title">{{ t('home.videosMatching', { query: searchQuery }) }}</h3>
+      <div class="search-videos-head">
+        <h3 class="row-title">{{ t('home.videosMatching', { query: searchQuery }) }}</h3>
+        <SortSelect v-if="allVideos.length > 1" v-model="sort" list="videos" />
+      </div>
       <div v-if="searchPending && allVideos.length === 0" class="loading-state" data-testid="home-search-loading">
         <div class="spinner"></div>
       </div>
@@ -133,6 +136,7 @@ import { setImageFallback } from '~/utils/imageFallback';
 import { formatViewCount } from '~/utils/formatCount';
 import { ref, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useMediaSort } from '~/composables/useMediaSort';
 import { useAuth } from '~/composables/useAuth';
 
 import { isHomeFullyHidden } from '~/utils/displayPrefs';
@@ -161,6 +165,8 @@ const searchQuery = computed(() => route.query.q ? String(route.query.q) : '');
 useHead({ title: computed(() => (searchQuery.value ? t('home.titleSearch', { query: searchQuery.value }) : t('home.titleHome'))) });
 const page = computed(() => route.query.page ? parseInt(String(route.query.page), 10) : 1);
 
+const sort = useMediaSort(() => 'videos', () => 'date_desc');
+
 const allVideos = ref<any[]>([]);
 const searchPagination = ref<any>(null);
 
@@ -175,9 +181,9 @@ const inSearch = computed(() => !!searchQuery.value);
 const { data: searchData, pending: searchPending } = await useAsyncData<{ videos: any[]; pagination: any } | null>(
   'home-search',
   () => (searchQuery.value
-    ? requestFetch<any>('/api/videos', { params: { page: page.value, limit: 24, q: searchQuery.value, status: 'completed', seed: feedSeed, type: 'video' } })
+    ? requestFetch<any>('/api/videos', { params: { page: page.value, limit: 24, q: searchQuery.value, status: 'completed', seed: feedSeed, type: 'video', sort: sort.value } })
     : Promise.resolve(null)),
-  { watch: [searchQuery, page] }
+  { watch: [searchQuery, page, sort] }
 );
 
 // Matching Shorts (first 12) for the section after the long videos. A
@@ -282,6 +288,13 @@ const onVideoHidden = (id: string) => {
 </script>
 
 <style scoped>
+.search-videos-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
 .search-shorts-section {
   margin-top: 32px;
 }

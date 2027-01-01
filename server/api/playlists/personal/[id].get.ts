@@ -49,6 +49,7 @@ export default defineEventHandler(async (event) => {
       v.description,
       v.duration,
       v.view_count,
+      v.upload_date,
       v.download_status,
       v.download_progress,
       v.local_thumbnail_path,
