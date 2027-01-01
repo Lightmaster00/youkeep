@@ -21,7 +21,7 @@ function validChannelId(value: unknown): string | null {
  * single-video ingestion and playlist ingestion, whenever a video's real
  * uploader channel isn't already known to YouKeep.
  */
-function ensureChannelExists(db: any, channelId: string, channelTitle: string): void {
+export function ensureChannelExists(db: any, channelId: string, channelTitle: string): void {
   const channelCheck = db.prepare('SELECT 1 FROM channels WHERE id = ?').get(channelId);
   if (channelCheck) return;
 

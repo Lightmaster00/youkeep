@@ -1,4 +1,5 @@
 // Checking the archive: when it runs, what it found, and downloading again what was lost.
+import { isLocalMediaId } from '../../shared/mediaImports';
 import fs from 'fs';
 import type Database from 'better-sqlite3';
 import { Cron } from 'croner';
@@ -105,13 +106,14 @@ export async function redownloadVideos(db: Database.Database, ids: string[]): Pr
     const row = state.get(id) as { state: 'missing' | 'damaged'; gone: number } | undefined;
     return row ? [{ id, ...row }] : [];
   });
-  const damaged = listed.filter((v) => v.state === 'damaged' && !v.gone).map((v) => v.id);
+  const damaged = listed.filter((v) => v.state === 'damaged' && !v.gone && !isLocalMediaId(v.id)).map((v) => v.id);
   const { answers } = damaged.length > 0 ? await archiveYoutubeDeps.ask(damaged) : { answers: new Map() };
 
   for (const { id, state: fileState, gone } of listed) {
     const keep = (reason: string) => { result.kept.push({ id, reason }); };
     const answer = answers.get(id);
     if (answer) recordAvailability(db, id, answer);
+    if (isLocalMediaId(id)) { keep('It was added by hand: only a copy of yours can replace it.'); continue; }
     if (gone || (answer && answer !== 'ok')) { keep('It is no longer on YouTube.'); continue; }
     if (fileState === 'damaged' && answer !== 'ok') { keep('YouTube did not answer: the damaged file is kept for now.'); continue; }
 

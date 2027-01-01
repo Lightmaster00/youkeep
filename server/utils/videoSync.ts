@@ -73,7 +73,7 @@ export async function refreshCompletedVideosMetadata(): Promise<void> {
     SELECT DISTINCT v.id, v.title, v.is_short
     FROM videos v
     LEFT JOIN user_history h ON v.id = h.video_id
-    WHERE v.download_status = 'completed'
+    WHERE v.download_status = 'completed' AND v.id NOT LIKE 'local-%'
       AND (
         v.created_at > ?
         OR h.watched_at > ?

@@ -1,3 +1,5 @@
+import { isLocalMediaId } from '#shared/mediaImports';
+
 /** Widths the file routes can resize an image to (server/utils/thumbnails.ts). */
 export const THUMB_WIDTHS = [160, 320, 480, 640, 960] as const;
 export type ThumbWidth = (typeof THUMB_WIDTHS)[number];
@@ -35,7 +37,7 @@ export function artUrl<T extends string | null | undefined>(src: T): T | string 
  * exactly that frame and none of the bars.
  */
 export function youtubeThumb(id: string | null | undefined, kind: 'video' | 'short' | 'hero' = 'video'): string {
-  if (!id) return '';
+  if (!id || isLocalMediaId(id)) return '';
   return artUrl(`https://i.ytimg.com/vi/${encodeURIComponent(id)}/${YOUTUBE_THUMB_FILE[kind]}.jpg`);
 }
 

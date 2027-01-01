@@ -1,3 +1,4 @@
+import { isLocalMediaId } from '../../shared/mediaImports';
 import type Database from 'better-sqlite3';
 import { isLanguageCode, type LanguageCode } from '../../shared/languages';
 import { applyDearrow } from './dearrow';
@@ -127,7 +128,7 @@ export function overlayVideoText(db: Database.Database, rows: any[], lang: Langu
   const stale = new Set<string>();
   for (const row of targets) {
     const entry = cache.get(row.id);
-    if (isStale(entry, now)) stale.add(row.id);
+    if (!isLocalMediaId(row.id) && isStale(entry, now)) stale.add(row.id);
     if (!entry) continue;
     if (entry.title && entry.title !== row.title) {
       row.original_title = row.title;

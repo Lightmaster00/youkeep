@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs';
 import { getDataDir } from './dataDir';
 import { applyPendingRestore } from './dbRestore';
 import { ensurePodcastPubTs } from './podcastPubDate';
+import { ensureMediaImports } from './mediaImportsTable';
 import { ensureChannelCategories } from './channelCategories';
 import { applyAutoSyncDefaults, SYNC_TYPE_CONFIG } from './autoSync';
 import { applyPerformancePragmas, FTS_UPDATE_TRIGGERS, migrateFtsTriggers, migrateFtsRenameTriggers, runPlannerMaintenance } from './dbTuning';
@@ -478,6 +479,8 @@ export function openDatabase(dbPath: string): Database.Database {
   // never matched: mark it 'manual' the first time it is seen.
   db.exec(`UPDATE music_tracks SET album_match_status = 'manual' WHERE album_id IS NOT NULL AND album_match_status IS NULL;`);
   ensurePodcastPubTs(db);
+  // Files an administrator adds by hand, until they are in the library.
+  ensureMediaImports(db);
   // API token expiry and scope ('full' | 'read'): tokens created before this
   // migration keep full access and never expire.
   try { db.exec(`ALTER TABLE api_tokens ADD COLUMN expires_at INTEGER;`); } catch (e) {}

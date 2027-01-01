@@ -1,7 +1,7 @@
-export type SettingsTab = 'overview' | 'library' | 'downloads' | 'users' | 'system';
+export type SettingsTab = 'overview' | 'library' | 'add' | 'downloads' | 'users' | 'system';
 export type LibrarySection = 'videos' | 'music' | 'podcasts';
 
-export const SETTINGS_TABS: readonly SettingsTab[] = ['overview', 'library', 'downloads', 'users', 'system'];
+export const SETTINGS_TABS: readonly SettingsTab[] = ['overview', 'library', 'add', 'downloads', 'users', 'system'];
 export const LIBRARY_SECTIONS: readonly LibrarySection[] = ['videos', 'music', 'podcasts'];
 
 // Old ?tab= values still used by bookmarks and in-app links.

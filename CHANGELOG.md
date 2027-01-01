@@ -4,7 +4,8 @@ The merged pull requests of YouKeep, newest first. Each line links to its pull r
 
 ## January 2027
 
-- Sort videos, songs, albums, artists, shows, episodes and playlists by release date, name, popularity and more; new lists of every video, album, song and episode
+- Add your own video, music and podcast files from Settings > Add files: a robot finds their details and asks for what it cannot find
+- Sort videos, songs, albums, artists, shows, episodes and playlists by release date, name, popularity and more; new lists of every video, album, song and episode ([#60](https://github.com/Lightmaster00/youkeep/pull/60))
 
 ## December 2026
 

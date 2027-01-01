@@ -21,7 +21,7 @@ const REAL_ONLY: Record<string, { reason: string; names: string[] }> = {
   tables: {
     reason: 'Features whose tests use the real schema (openDatabase in a temp file), plus FTS5 shadow tables.',
     names: [
-      'comments', 'playlist_videos', 'playlists', 'reports',
+      'media_imports', 'comments', 'playlist_videos', 'playlists', 'reports',
       'search_platforms', 'video_chapters', 'subtitle_passages', 'video_subtitle_scans',
       'subtitles_fts', 'subtitles_fts_config', 'subtitles_fts_data', 'subtitles_fts_docsize', 'subtitles_fts_idx',
       'videos_fts', 'videos_fts_config', 'videos_fts_content', 'videos_fts_data', 'videos_fts_docsize', 'videos_fts_idx',
@@ -50,6 +50,7 @@ const REAL_ONLY: Record<string, { reason: string; names: string[] }> = {
   indexes: {
     reason: 'Performance indexes (checked by db-schema-hardening.test.ts) and the case-insensitive username index (checked by the admin-users tests through isUsernameTaken).',
     names: [
+      'idx_media_imports_status',
       'idx_api_tokens_user_id', 'idx_comments_video_id', 'idx_music_albums_artist_id', 'idx_music_favorites_track_id',
       'idx_music_play_history_track_id', 'idx_music_play_history_user_track', 'idx_music_track_artists_artist_id',
       'idx_music_tracks_album_id', 'idx_music_tracks_artist_id', 'idx_music_tracks_artist_status',

@@ -408,7 +408,7 @@ const handleAvatarError = (event: Event) => {
 
 @media (max-width: 640px) {
   .music-search-input { flex-basis: 100%; }
-  .music-filters-bar select.form-input { flex: 1 1 0; min-width: 0; text-overflow: ellipsis; }
+  .music-filters-bar select.form-input { flex: 1 1 40%; min-width: 0; }
 }
 
 .playlists-row {

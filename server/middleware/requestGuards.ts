@@ -1,13 +1,15 @@
 import { defineEventHandler, createError, getHeader, setHeader, type H3Event } from 'h3';
 import { getForwardedHost } from '../utils/trustProxy';
 import { normalizeRequestPath } from '../utils/requestPath';
+import { IMPORT_CHUNK_BYTES } from '../../shared/mediaImports';
 
 // Request hardening applied to every /api call before any route runs:
 // - bodies over 1 MiB are refused (413), declared or chunked;
 // - a mutating request that carries a body must be JSON (415): this keeps
 //   cross-site "simple" requests (text/plain, form posts) from reaching a
 //   route, since a browser cannot send application/json cross-site without a
-//   CORS preflight this app never answers;
+//   CORS preflight this app never answers (the two upload routes below take
+//   raw bytes instead, which a cross-site page cannot send either);
 // - login and first-run setup, which have no session cookie and so no CSRF
 //   token, also refuse requests a browser marks as cross-site (403).
 
@@ -15,6 +17,9 @@ export const MAX_API_BODY_BYTES = 1024 * 1024;
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const CROSS_SITE_GUARDED = new Set(['/api/auth/login', '/api/auth/setup']);
 const RAW_BODY = Symbol.for('h3RawBody');
+// The parts of a file an administrator adds, and its cover: raw bytes, read by
+// the route itself once it knows who is asking.
+const UPLOAD_ROUTE = /^\/api\/admin\/media-imports\/[\w-]{1,64}\/(?:chunk|cover)$/;
 
 function tooLarge(): never {
   throw createError({ statusCode: 413, statusMessage: 'Request body too large (1 MiB maximum).' });
@@ -96,6 +101,12 @@ export default defineEventHandler(async (event) => {
   const { declared, chunked } = hasBody(event);
   const bodyPresent = chunked || (declared !== null && declared > 0);
   if (!bodyPresent) return;
+
+  if (event.method === 'PUT' && UPLOAD_ROUTE.test(path) && (getHeader(event, 'content-type') ?? '').toLowerCase() === 'application/octet-stream') {
+    if (declared === null) throw createError({ statusCode: 411, statusMessage: 'The size of the upload must be declared.' });
+    if (declared > IMPORT_CHUNK_BYTES) throw createError({ statusCode: 413, statusMessage: 'Upload part too large (8 MiB maximum).' });
+    return;
+  }
 
   if (declared !== null && declared > MAX_API_BODY_BYTES) tooLarge();
 
