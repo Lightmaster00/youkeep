@@ -130,7 +130,7 @@ function percent(video: any): number {
 .resume-bar__fill {
   display: block;
   height: 100%;
-  background: #ff7a2f;
+  background: #ffc247;
 }
 
 .card-note {

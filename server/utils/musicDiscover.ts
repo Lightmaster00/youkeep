@@ -1,6 +1,7 @@
 import type Database from 'better-sqlite3';
 import { musicVisibilityClause } from './musicVisibility';
 import type { SessionForVisibility } from './musicVisibility';
+import { trackCovers } from '../../shared/trackCovers';
 import { MUSIC_TRACK_COLUMNS, MUSIC_TRACK_JOINS } from './musicTrackRows';
 import { ALBUM_COVER_URL_FALLBACK_SQL } from './musicAlbumQueries';
 
@@ -161,7 +162,7 @@ export function mergeSpellings(rows: Array<{ value: string; cnt: number }>): Arr
 // Genres of the visible library, grouped without regard to case, accents'
 // composition or surrounding spaces; each is labelled with its most common
 // spelling.
-export function listGenres(db: Database.Database, session: SessionForVisibility | null): Array<{ genre: string; trackCount: number }> {
+export function listGenres(db: Database.Database, session: SessionForVisibility | null): Array<{ genre: string; trackCount: number; coverUrls: string[] }> {
   const rows = db.prepare(`
     SELECT t.genre as value, COUNT(*) as cnt
     FROM music_tracks t
@@ -169,9 +170,25 @@ export function listGenres(db: Database.Database, session: SessionForVisibility 
     WHERE ${visibleTrackWhere(session)} AND t.genre IS NOT NULL AND TRIM(t.genre) != ''
     GROUP BY t.genre
   `).all() as Array<{ value: string; cnt: number }>;
+  // The newest tracks of each spelling lend their covers to the tile.
+  const newest = db.prepare(`
+    SELECT genre, artist_id, cover AS local_thumbnail_path FROM (
+      SELECT t.genre, t.artist_id, COALESCE(t.local_thumbnail_path, al.cover_url) AS cover,
+             ROW_NUMBER() OVER (PARTITION BY t.genre ORDER BY t.created_at DESC, t.id) AS rn
+      FROM music_tracks t
+      ${MUSIC_TRACK_JOINS}
+      WHERE ${visibleTrackWhere(session)} AND t.genre IS NOT NULL AND COALESCE(t.local_thumbnail_path, al.cover_url) IS NOT NULL
+    ) WHERE rn <= 24 ORDER BY rn
+  `).all() as Array<{ genre: string; artist_id: string; local_thumbnail_path: string }>;
+  const byKey = new Map<string, typeof newest>();
+  for (const track of newest) {
+    const key = normaliseLabelKey(track.genre);
+    const list = byKey.get(key);
+    if (list) list.push(track); else byKey.set(key, [track]);
+  }
   return mergeSpellings(rows)
-    .map(({ label, count }) => ({ genre: label, trackCount: count }))
-    .slice(0, GENRE_TILE_LIMIT);
+    .slice(0, GENRE_TILE_LIMIT)
+    .map(({ label, count }) => ({ genre: label, trackCount: count, coverUrls: trackCovers(byKey.get(normaliseLabelKey(label)) ?? []) }));
 }
 
 // Tracks of one genre (same grouping as listGenres), newest first.

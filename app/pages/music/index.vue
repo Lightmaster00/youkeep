@@ -52,20 +52,15 @@
 
       <template v-else>
         <div v-if="playlists.length > 0" class="playlists-row">
-          <div
+          <MusicMixTile
             v-for="playlist in playlists"
             :key="playlist.key"
-            class="playlist-card"
-            @click="playPlaylist(playlist)"
-          >
-            <div class="playlist-card-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-            </div>
-            <div class="playlist-card-info">
-              <h4 class="playlist-card-label">{{ playlistLabel(playlist) }}</h4>
-              <p class="playlist-card-count">{{ t('music.trackCountPlain', { count: playlist.tracks.length.toLocaleString(locale) }, playlist.tracks.length) }}</p>
-            </div>
-          </div>
+            class="playlists-row-tile"
+            :title="playlistLabel(playlist)"
+            :count="playlist.tracks.length"
+            :covers="trackCovers(playlist.tracks)"
+            @play="playPlaylist(playlist)"
+          />
         </div>
 
         <div v-if="gridPending" class="music-loading">{{ t('common.loadingDots') }}</div>
@@ -103,6 +98,7 @@
 </template>
 
 <script setup lang="ts">
+import { trackCovers } from '#shared/trackCovers';
 import { artUrl } from '~/utils/thumb';
 import { languageName } from '~/utils/languageName';
 import { setImageFallback } from '~/utils/imageFallback';
@@ -324,48 +320,14 @@ const handleAvatarError = (event: Event) => {
 
 .playlists-row {
   display: flex;
-  gap: 16px;
+  gap: 20px;
   overflow-x: auto;
-  margin-bottom: 24px;
-  padding-bottom: 4px;
+  margin-bottom: 36px;
+  padding: 4px 4px 8px;
+  margin-inline: -4px;
 }
 
-.playlist-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 20px 12px 12px;
-  border-radius: 34px;
-  cursor: pointer;
-  background: var(--bg-elevated-1);
-  flex-shrink: 0;
-  min-width: 220px;
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.playlist-card:hover { background: var(--bg-elevated-2); }
-
-.playlist-card-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--text-primary);
-  color: var(--bg-base);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.playlist-card-label {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.playlist-card-count {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
+.playlists-row-tile { flex: 0 0 clamp(140px, 13vw, 180px); }
 
 .music-loading,
 .music-error {

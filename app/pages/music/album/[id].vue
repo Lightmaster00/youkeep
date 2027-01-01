@@ -173,6 +173,16 @@ onMounted(load);
   filter: blur(70px) saturate(1.2) brightness(0.38);
 }
 
+/* Beside the menu, the colours fade in instead of starting on a hard line. */
+@media (min-width: 1001px) {
+  .ap-ambient {
+    -webkit-mask-image: linear-gradient(#000 45%, transparent), linear-gradient(90deg, transparent, #000 320px);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(#000 45%, transparent), linear-gradient(90deg, transparent, #000 320px);
+    mask-composite: intersect;
+  }
+}
+
 .ap-back {
   display: inline-flex;
   align-items: center;

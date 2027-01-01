@@ -173,7 +173,7 @@ async function create() {
 <style scoped>
 .stp-desc { margin: 0; font-size: 13px; color: var(--text-secondary); overflow-wrap: anywhere; }
 .stp-empty { text-align: center; color: var(--text-muted); font-size: 13px; padding: 16px 0; }
-.stp-signin { display: inline-block; margin-left: 6px; color: var(--accent-primary, #ff9a61); font-weight: 600; }
+.stp-signin { display: inline-block; margin-left: 6px; color: var(--accent-primary, #ffd47a); font-weight: 600; }
 .stp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
 .stp-item {
   display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: var(--border-radius-md);

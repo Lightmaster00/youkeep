@@ -78,8 +78,8 @@ describe('music library in French', () => {
     // Language names follow the UI language; artist and genre names stay as they are.
     expect(w.findAll('select')[1]!.text()).toContain('français');
     expect(t).toContain('Hip Hop');
-    expect(w.findAll('.playlist-card-label').map((l) => l.text())).toEqual(['Les plus écoutés', 'Mix Hip Hop']);
-    expect(w.findAll('.playlist-card-count').map((l) => l.text())).toEqual(['2 titres', '1 titre']);
+    expect(w.findAll('.mix-tile-title').map((l) => l.text())).toEqual(['Les plus écoutés', 'Mix Hip Hop']);
+    expect(w.findAll('.mix-tile-meta').map((l) => l.text())).toEqual(['2 titres', '1 titre']);
     expect(w.findAll('.artist-card-meta').map((l) => l.text())).toEqual(['1 titre', '1\u202f200 titres']);
     expect(w.findAll('.artist-card-name').map((l) => l.text())).toEqual(['Band', 'Duo']);
     w.unmount();

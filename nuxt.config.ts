@@ -64,10 +64,11 @@ export default defineNuxtConfig({
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' }
       ],
       link: [
-        { rel: 'manifest', href: '/manifest.webmanifest' },
-        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
-        { rel: 'icon', type: 'image/svg+xml', href: '/icon.svg' },
-        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }
+        // Raise the number when the logo changes: browsers keep an icon for as long as its address is the same.
+        { rel: 'manifest', href: '/manifest.webmanifest?v=3' },
+        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico?v=3' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/icon.svg?v=3' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png?v=3' }
       ]
     }
   }

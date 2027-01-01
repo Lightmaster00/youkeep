@@ -123,7 +123,7 @@
 }
 
 .settings-container .status-pending { background: rgba(255, 255, 255, 0.05); color: var(--text-secondary); }
-.settings-container .status-downloading { background: rgba(255, 255, 255, 0.083); color: #ff9a61; border: 1px solid rgba(255, 255, 255, 0.138); }
+.settings-container .status-downloading { background: rgba(255, 255, 255, 0.083); color: #ffd47a; border: 1px solid rgba(255, 255, 255, 0.138); }
 .settings-container .status-completed { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); }
 .settings-container .status-failed { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.25); }
 

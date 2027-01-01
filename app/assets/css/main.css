@@ -11,15 +11,15 @@
   --bg-elevated-1: #1a1a1e;
   --bg-elevated-2: #26262b;
 
-  --accent-primary: #ff7a2f;
-  --accent-primary-hover: #ff9a61;
+  --accent-primary: #ffc247;
+  --accent-primary-hover: #ffd47a;
   --accent-primary-glow: transparent;
   /* Text and icons on the accent colour (white would be hard to read). */
   --on-accent: #0b0b0d;
 
   /* Same colour as the accent: kept so a two-tone rule stays flat. */
-  --accent-secondary: #ff7a2f;
-  --accent-secondary-hover: #ff9a61;
+  --accent-secondary: #ffc247;
+  --accent-secondary-hover: #ffd47a;
   --accent-secondary-glow: transparent;
 
   --text-primary: #f5f5f6;

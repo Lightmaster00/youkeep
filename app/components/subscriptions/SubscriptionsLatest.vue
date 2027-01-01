@@ -349,7 +349,7 @@ onMounted(load);
 .watched-bar__fill {
   display: block;
   height: 100%;
-  background: #ff7a2f;
+  background: #ffc247;
 }
 
 .subs-empty {

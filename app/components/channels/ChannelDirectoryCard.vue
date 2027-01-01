@@ -157,7 +157,7 @@ function onAvatarError(event: Event) {
 }
 .dir-card__reason {
   font-size: 12px;
-  color: var(--accent-primary-hover, #ff9a61);
+  color: var(--accent-primary-hover, #ffd47a);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -111,6 +111,17 @@ describe('GET /api/music/playlists/liked-mix', () => {
 describe('GET /api/music/genres', () => {
   const genres = async (cookie?: string) => ((await genresHandler(ev('/api/music/genres', cookie))) as any).genres;
 
+  it('gives each genre up to four different covers, of the tracks the visitor may see', async () => {
+    for (const n of [1, 2, 3, 4, 5]) {
+      insertMusicTrack(db, { id: `p${n}`, artistId: 'pub', genre: n % 2 ? 'Jazz' : 'jazz' });
+      db.prepare('UPDATE music_tracks SET local_thumbnail_path = ? WHERE id = ?').run(`/downloads-music/${n === 5 ? 1 : n}.jpg`, `p${n}`);
+    }
+    insertMusicTrack(db, { id: 'hidden', artistId: 'priv', genre: 'Jazz' });
+    db.prepare("UPDATE music_tracks SET local_thumbnail_path = '/downloads-music/hidden.jpg' WHERE id = 'hidden'").run();
+    const [jazz] = await genres();
+    expect([...jazz.coverUrls].sort()).toEqual(['/downloads-music/1.jpg', '/downloads-music/2.jpg', '/downloads-music/3.jpg', '/downloads-music/4.jpg']);
+  });
+
   it('groups genres without regard to case, labels them with the most common spelling and counts visible completed tracks', async () => {
     insertMusicTrack(db, { id: 'a', artistId: 'pub', genre: 'Hip Hop' });
     insertMusicTrack(db, { id: 'b', artistId: 'pub', genre: 'hip hop' });
@@ -122,12 +133,12 @@ describe('GET /api/music/genres', () => {
     insertMusicTrack(db, { id: 'h', artistId: 'priv', genre: 'Jazz' });
     insertMusicTrack(db, { id: 'i', artistId: 'ultra', genre: 'Metal' });
     expect(await genres()).toEqual([
-      { genre: 'hip hop', trackCount: 3 },
-      { genre: 'Jazz', trackCount: 1 },
+      { genre: 'hip hop', trackCount: 3, coverUrls: [] },
+      { genre: 'Jazz', trackCount: 1, coverUrls: [] },
     ]);
     expect(await genres(login('u1'))).toEqual([
-      { genre: 'hip hop', trackCount: 3 },
-      { genre: 'Jazz', trackCount: 2 },
+      { genre: 'hip hop', trackCount: 3, coverUrls: [] },
+      { genre: 'Jazz', trackCount: 2, coverUrls: [] },
     ]);
     expect((await genres(login('boss', 'admin'))).map((g: any) => g.genre)).toEqual(['hip hop', 'Jazz', 'Metal']);
   });
@@ -141,9 +152,9 @@ describe('GET /api/music/genres', () => {
     insertMusicTrack(db, { id: 'j1', artistId: 'pub', genre: 'jazz' });
     insertMusicTrack(db, { id: 'j2', artistId: 'pub', genre: 'Jazz' });
     expect(await genres()).toEqual([
-      { genre: 'Électro', trackCount: 5 },
+      { genre: 'Électro', trackCount: 5, coverUrls: [] },
       // Tie between spellings: alphabetical.
-      { genre: 'Jazz', trackCount: 2 },
+      { genre: 'Jazz', trackCount: 2, coverUrls: [] },
     ]);
   });
 
@@ -153,7 +164,7 @@ describe('GET /api/music/genres', () => {
     }
     const list = await genres();
     expect(list).toHaveLength(GENRE_TILE_LIMIT);
-    expect(list[0]).toEqual({ genre: `G${GENRE_TILE_LIMIT + 4}`, trackCount: GENRE_TILE_LIMIT + 5 });
+    expect(list[0]).toEqual({ genre: `G${GENRE_TILE_LIMIT + 4}`, trackCount: GENRE_TILE_LIMIT + 5, coverUrls: [] });
   });
 });
 

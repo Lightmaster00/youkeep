@@ -47,7 +47,7 @@ export function topArtistOf(mostPlayed: any[]): { id: string; name: string } | n
 export function useMusicDiscover() {
   const { user } = useAuth();
   const mixes = ref<DiscoverMix[]>([]);
-  const genres = ref<Array<{ genre: string; trackCount: number }>>([]);
+  const genres = ref<Array<{ genre: string; trackCount: number; coverUrls?: string[] }>>([]);
   const albums = ref<any[]>([]);
   const artists = ref<any[]>([]);
   const loaded = ref(false);

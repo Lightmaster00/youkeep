@@ -23,7 +23,8 @@ export default defineEventHandler(async (event) => {
     SELECT p.id, p.title, p.description, p.visibility, p.share_token, p.user_id, p.created_at, p.rules, u.username as owner_name,
            (SELECT COUNT(*) FROM entries e WHERE e.playlist_id = p.id) as video_count,
            ${checkVideoId ? '(SELECT COUNT(*) FROM entries e WHERE e.playlist_id = p.id AND e.video_id = ?) as contains_video,' : ''}
-           (SELECT e.local_thumbnail_path FROM entries e WHERE e.playlist_id = p.id ORDER BY e.position ASC LIMIT 1) as thumbnail_path
+           (SELECT e.local_thumbnail_path FROM entries e WHERE e.playlist_id = p.id ORDER BY e.position ASC LIMIT 1) as thumbnail_path,
+           (SELECT e.video_id FROM entries e WHERE e.playlist_id = p.id ORDER BY e.position ASC LIMIT 1) as cover_video_id
     FROM personal_playlists p
     JOIN users u ON p.user_id = u.id
     WHERE ${checkVideoId ? 'p.rules IS NULL AND ' : ''}(p.user_id = ?${user.child ? '' : " OR p.visibility = 'public'"})

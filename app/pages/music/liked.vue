@@ -9,7 +9,8 @@
       @shuffle="shuffleAll(visible)"
     >
       <template #art>
-        <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <PlaylistCoverMosaic v-if="covers.length" :urls="covers" />
+        <svg v-else xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
       </template>
     </MusicCollectionHeader>
 
@@ -41,6 +42,7 @@
 import { computed, onMounted, watch } from 'vue';
 import { useRecentList } from '~/composables/useRecentList';
 import { useMusicLikes } from '~/composables/useMusicLikes';
+import { trackCovers } from '#shared/trackCovers';
 import { usePlayTrackList } from '~/composables/usePlayTrackList';
 
 const { t, locale } = useI18n();
@@ -56,6 +58,7 @@ watch(() => items.value.length, (length, previous) => {
   likes.seed(items.value.slice(previous ?? 0, length).map((t) => t.id), true);
 });
 const visible = computed(() => items.value.filter((t) => likes.isLiked(t.id)));
+const covers = computed(() => trackCovers(visible.value));
 
 const countLabel = computed(() => {
   const count = Math.max(0, total.value - (items.value.length - visible.value.length));
