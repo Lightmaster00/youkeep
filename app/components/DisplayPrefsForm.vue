@@ -157,6 +157,7 @@ const isOverridden = (key: PrefKey): boolean => {
 };
 
 const navOptions = computed(() => [
+  { to: '/videos', label: t('nav.allVideos') },
   { to: '/shorts', label: t('nav.shorts') },
   { to: '/channels', label: t('nav.channels') },
   { to: '/subscriptions', label: t('nav.subscriptions') },

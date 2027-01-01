@@ -76,6 +76,7 @@
     "music": "Музыка",
     "podcasts": "Подкасты",
     "home": "Главная",
+    "allVideos": "Все видео",
     "shorts": "Shorts",
     "channels": "Каналы",
     "subscriptions": "Подписки",
@@ -386,12 +387,6 @@
     "searchVideos": "Поиск по архивным видео...",
     "searchShorts": "Поиск по Shorts...",
     "sortBy": "Сортировка:",
-    "sortLatest": "Сначала новые",
-    "sortOldest": "Сначала старые",
-    "sortMostViewed": "Больше просмотров",
-    "sortLeastViewed": "Меньше просмотров",
-    "sortLongest": "Сначала длинные",
-    "sortShortest": "Сначала короткие",
     "emptyNoMatch": "Нет подходящих видео",
     "emptyNoMatchDesc": "В этом канале нет ничего по запросу «{query}».",
     "emptyNotSynced": "Канал не синхронизирован",
@@ -785,7 +780,17 @@
       "volume": "Громкость",
       "error": "Ошибка воспроизведения аудио."
     },
-    "playTitle": "Воспроизвести: {title}"
+    "playTitle": "Воспроизвести: {title}",
+    "view": {
+      "label": "Показать",
+      "artists": "Исполнители",
+      "albums": "Альбомы",
+      "songs": "Треки",
+      "noAlbumsTitle": "Альбомов пока нет",
+      "noSongsTitle": "Треков пока нет",
+      "noMatch": "Ничего не подходит под эти фильтры.",
+      "loadFailed": "Не удалось загрузить библиотеку."
+    }
   },
   "podcasts": {
     "title": "Подкасты",
@@ -889,6 +894,11 @@
       "speed": "Скорость воспроизведения",
       "rate": "{rate}x",
       "error": "Ошибка воспроизведения выпуска."
+    },
+    "view": {
+      "label": "Показать",
+      "shows": "Подкасты",
+      "episodes": "Выпуски"
     }
   },
   "errors": {
@@ -1883,5 +1893,27 @@
       "episode": "{count} episode | {count} episodes",
       "video": "{count} video | {count} videos"
     }
+  },
+  "sort": {
+    "label": "Сортировка",
+    "dateDesc": "Дата выхода: сначала новые",
+    "dateAsc": "Дата выхода: сначала старые",
+    "addedDesc": "Недавно добавленные",
+    "nameAsc": "Название (А–Я)",
+    "nameDesc": "Название (Я–А)",
+    "popular": "По популярности",
+    "leastViewed": "Меньше просмотров",
+    "durationDesc": "Сначала длинные",
+    "durationAsc": "Сначала короткие",
+    "tracksDesc": "Больше треков",
+    "episodesDesc": "Больше выпусков",
+    "itemsDesc": "Больше элементов",
+    "manual": "Порядок плейлиста",
+    "likedDesc": "Недавно понравившиеся"
+  },
+  "videosPage": {
+    "emptyTitle": "Видео пока нет",
+    "emptyDesc": "Видео появятся здесь сразу после скачивания.",
+    "loadFailed": "Не удалось загрузить видео."
   }
 }

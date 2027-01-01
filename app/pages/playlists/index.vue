@@ -7,6 +7,7 @@
         <p class="page-subtitle">{{ t('playlists.subtitle') }}</p>
       </div>
       <div class="header-actions">
+      <SortSelect v-if="playlists.length > 1" v-model="sort" list="playlists" />
       <button class="btn btn-secondary" data-testid="new-smart-playlist" @click="showSmartModal = true">{{ t('smartPlaylist.new') }}</button>
       <button class="btn-create" @click="showCreateModal = true">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -36,7 +37,7 @@
 
     <div v-if="!pending && playlists.length" class="playlists-grid">
       <div 
-        v-for="playlist in playlists" 
+        v-for="playlist in sortedPlaylists" 
         :key="playlist.id" 
         class="playlist-card premium-card"
         role="link"
@@ -133,8 +134,10 @@
 </template>
 
 <script setup lang="ts">
+import { sortPlaylists } from '#shared/mediaSorts';
+import { useMediaSort } from '~/composables/useMediaSort';
 import { apiErrorMessage } from '~/utils/apiError';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { thumbUrl, youtubeThumb } from '~/utils/thumb';
 import { useAuth } from '~/composables/useAuth';
 import { useToast } from '~/composables/useToast';
@@ -162,6 +165,10 @@ const newPlaylist = ref({
   description: '',
   visibility: 'private'
 });
+
+const sort = useMediaSort(() => 'playlists', () => 'added_desc');
+// The API answers newest first.
+const sortedPlaylists = computed(() => sortPlaylists(playlists.value, sort.value, (p) => p.video_count));
 
 const fetchPlaylists = async () => {
   // Signed out (an expired session): the user-only API is never called.

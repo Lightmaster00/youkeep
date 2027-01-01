@@ -22,7 +22,7 @@
         :kicker="t('music.kicker.playlist')"
         :subtitle="countLabel"
         :can-play="tracks.length > 0"
-        @play="playAll(tracks)"
+        @play="playAll(sortedTracks)"
         @shuffle="shuffleAll(tracks)"
       >
         <template #art>
@@ -69,15 +69,17 @@
         :title="t('music.playlist.emptyTitle')"
         :description="playlist.rules ? t('smartPlaylist.nothing') : t('music.playlist.emptyDesc')"
       />
+      <template v-else>
+      <div v-if="tracks.length > 1" class="pd-toolbar"><SortSelect v-model="sort" list="playlistItems" /></div>
       <MusicTrackList
-        v-else
-        :tracks="tracks"
+        :tracks="sortedTracks"
         :active-id="currentTrack?.id"
-        @play="(track) => playFrom(track, tracks)"
+        @play="(track) => playFrom(track, sortedTracks)"
       >
         <template v-if="!playlist.rules" #actions="{ track, index }">
           <button
             type="button"
+            v-if="sort === 'manual'"
             class="pd-row-btn"
             :aria-label="t('music.playlist.moveUpLabel', { title: track.title })"
             :title="t('music.playlist.moveUp')"
@@ -88,6 +90,7 @@
           </button>
           <button
             type="button"
+            v-if="sort === 'manual'"
             class="pd-row-btn"
             :aria-label="t('music.playlist.moveDownLabel', { title: track.title })"
             :title="t('music.playlist.moveDown')"
@@ -108,6 +111,7 @@
           </button>
         </template>
       </MusicTrackList>
+      </template>
     </template>
 
     <SmartPlaylistModal v-if="playlist?.rules" :show="showRules" kind="music" :playlist="{ id: playlist.id, title: playlist.title, rules: playlist.rules }" @close="showRules = false" @saved="showRules = false; load()" />
@@ -125,6 +129,8 @@
 </template>
 
 <script setup lang="ts">
+import { sortItems } from '#shared/mediaSorts';
+import { useMediaSort } from '~/composables/useMediaSort';
 import { artUrl } from '~/utils/thumb';
 import { apiErrorMessage } from '~/utils/apiError';
 import { ref, computed, nextTick, onMounted } from 'vue';
@@ -145,6 +151,8 @@ const id = computed(() => String(route.params.id || ''));
 const playlist = ref<PlaylistInfo | null>(null);
 useHead({ title: computed(() => playlist.value?.title || t('music.kicker.playlist')) });
 const tracks = ref<any[]>([]);
+const sort = useMediaSort(() => 'playlistItems', () => 'manual');
+const sortedTracks = computed(() => sortItems(tracks.value, sort.value));
 const pending = ref(true);
 const notFound = ref(false);
 const loadError = ref(false);
@@ -262,6 +270,11 @@ onMounted(load);
 </script>
 
 <style scoped>
+.pd-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
 .pd-back {
   display: inline-flex;
   align-items: center;

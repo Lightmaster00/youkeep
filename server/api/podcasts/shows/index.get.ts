@@ -1,6 +1,7 @@
 import { defineEventHandler, getQuery } from 'h3';
 import { getUserFromSession } from '../../../utils/auth';
 import { podcastVisibilityClause } from '../../../utils/podcastVisibility';
+import { orderBySql, requestedSort } from '../../../utils/mediaSorts';
 
 export default defineEventHandler(async (event) => {
   const session = await getUserFromSession(event);
@@ -42,7 +43,7 @@ export default defineEventHandler(async (event) => {
     LEFT JOIN podcast_episodes e ON e.show_id = s.id
     ${whereSql}
     GROUP BY s.id
-    ORDER BY s.title ASC
+    ${orderBySql(db, 'shows', requestedSort('shows', query.sort), 's.title ASC')}
   `).all(...params);
 
   return { shows };

@@ -1,4 +1,6 @@
 import type Database from 'better-sqlite3';
+import { orderBySql } from './mediaSorts';
+import type { SortKey } from '../../shared/mediaSorts';
 import { musicVisibilityClause } from './musicVisibility';
 import type { SessionForVisibility } from './musicVisibility';
 import { trackCovers } from '../../shared/trackCovers';
@@ -197,7 +199,8 @@ export function listGenreTracks(
   session: SessionForVisibility | null,
   genre: string,
   limit: number,
-  offset: number
+  offset: number,
+  sort: SortKey | '' = ''
 ): { items: any[]; total: number } {
   const key = normaliseLabelKey(genre);
   const values = key ? rawValuesForKeys(allGenreSpellings(db), [key]) : [];
@@ -208,7 +211,7 @@ export function listGenreTracks(
     FROM music_tracks t
     ${MUSIC_TRACK_JOINS}
     WHERE ${where}
-    ORDER BY t.created_at DESC, t.id DESC
+    ${orderBySql(db, 'tracks', sort, 't.created_at DESC, t.id DESC')}
     LIMIT ? OFFSET ?
   `).all(...values, Math.trunc(limit), Math.trunc(offset));
   const total = (db.prepare(`
@@ -256,4 +259,52 @@ export function listArtistsToExplore(db: Database.Database, session: DiscoverUse
     ORDER BY track_count DESC, a.name ASC, a.id ASC
     LIMIT ?
   `).all(session.id, EXPLORE_MAX_PLAYS, Math.trunc(limit));
+}
+
+/** Filters of the Music library, as the page sends them. */
+export interface LibraryFilters { genre?: string | null; language?: string | null; year?: number | null }
+
+function libraryWhere(session: SessionForVisibility | null, filters: LibraryFilters): { where: string; params: unknown[] } {
+  const clauses = [visibleTrackWhere(session)];
+  const params: unknown[] = [];
+  if (filters.genre) { clauses.push('t.genre = ?'); params.push(filters.genre); }
+  if (filters.language) { clauses.push('t.language = ?'); params.push(filters.language); }
+  if (filters.year) { clauses.push('al.release_year = ?'); params.push(filters.year); }
+  return { where: clauses.join(' AND '), params };
+}
+
+/** Every song of the library, for the Songs view of /music. */
+export function listLibraryTracks(db: Database.Database, session: SessionForVisibility | null, filters: LibraryFilters, sort: SortKey | '', limit: number, offset: number): { items: any[]; total: number } {
+  const { where, params } = libraryWhere(session, filters);
+  const items = db.prepare(`
+    SELECT ${MUSIC_TRACK_COLUMNS}, t.view_count, t.upload_date
+    FROM music_tracks t
+    ${MUSIC_TRACK_JOINS}
+    WHERE ${where}
+    ${orderBySql(db, 'tracks', sort || 'added_desc', '')}
+    LIMIT ? OFFSET ?
+  `).all(...params, Math.trunc(limit), Math.trunc(offset));
+  const total = (db.prepare(`SELECT COUNT(*) as cnt FROM music_tracks t ${MUSIC_TRACK_JOINS} WHERE ${where}`).get(...params) as { cnt: number }).cnt;
+  return { items, total };
+}
+
+/** Every album with a playable song, for the Albums view of /music. */
+export function listLibraryAlbums(db: Database.Database, session: SessionForVisibility | null, filters: LibraryFilters, sort: SortKey | '', limit: number, offset: number): { items: any[]; total: number } {
+  const { where, params } = libraryWhere(session, filters);
+  const from = `
+    FROM music_albums al
+    JOIN music_tracks t ON t.album_id = al.id
+    JOIN music_artists a ON t.artist_id = a.id
+    WHERE ${where}`;
+  const items = db.prepare(`
+    SELECT al.id, al.title, al.release_year, al.album_type, al.artist_id, a.name as artist_name,
+           ${ALBUM_COVER_URL_FALLBACK_SQL} as cover_url,
+           COUNT(t.id) as trackCount
+    ${from}
+    GROUP BY al.id
+    ${orderBySql(db, 'albums', sort || 'date_desc', '')}
+    LIMIT ? OFFSET ?
+  `).all(...params, Math.trunc(limit), Math.trunc(offset));
+  const total = (db.prepare(`SELECT COUNT(DISTINCT al.id) as cnt ${from}`).get(...params) as { cnt: number }).cnt;
+  return { items, total };
 }

@@ -213,6 +213,7 @@ const BOUND_LITERAL_ALLOWLIST: Array<{ file: string; text: string; reason: strin
   { file: 'app/components/channels/ChannelVideoGrid.vue', text: "Action failed.", reason: 'admin-only control in a shared file (it calls /api/admin routes); the admin side stays English' },
   { file: 'app/spaces/index.ts', text: "Video", reason: 'English text kept for non-Vue code next to labelKey; the UI renders t(labelKey)' },
   { file: 'app/spaces/index.ts', text: "Home", reason: 'English text kept for non-Vue code next to labelKey; the UI renders t(labelKey)' },
+  { file: 'app/spaces/index.ts', text: "All videos", reason: 'English text kept for non-Vue code next to labelKey; the UI renders t(labelKey)' },
   { file: 'app/spaces/index.ts', text: "Shorts", reason: 'English text kept for non-Vue code next to labelKey; the UI renders t(labelKey)' },
   { file: 'app/spaces/index.ts', text: "Channels", reason: 'English text kept for non-Vue code next to labelKey; the UI renders t(labelKey)' },
   { file: 'app/spaces/index.ts', text: "Subscriptions", reason: 'English text kept for non-Vue code next to labelKey; the UI renders t(labelKey)' },

@@ -1,4 +1,6 @@
 import type Database from 'better-sqlite3';
+import { orderBySql } from './mediaSorts';
+import type { SortKey } from '../../shared/mediaSorts';
 import { createError } from 'h3';
 import { musicVisibilityClause } from './musicVisibility';
 import type { SessionForVisibility } from './musicVisibility';
@@ -40,7 +42,8 @@ export function listFavoriteTracks(
   db: Database.Database,
   session: FavoritesSession,
   limit: number,
-  offset: number
+  offset: number,
+  sort: SortKey | '' = ''
 ): { items: any[]; total: number } {
   const where = `f.user_id = ? AND ${visibleTrackCondition(session)}`;
   const items = db.prepare(`
@@ -49,7 +52,7 @@ export function listFavoriteTracks(
     JOIN music_tracks t ON t.id = f.track_id
     ${MUSIC_TRACK_JOINS}
     WHERE ${where}
-    ORDER BY f.created_at DESC, f.rowid DESC
+    ${orderBySql(db, 'tracks', sort, 'f.created_at DESC, f.rowid DESC')}
     LIMIT ? OFFSET ?
   `).all(session.id, Math.trunc(limit), Math.trunc(offset));
   const total = (db.prepare(`

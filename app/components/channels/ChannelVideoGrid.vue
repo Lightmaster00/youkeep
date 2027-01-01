@@ -16,12 +16,7 @@
         <div class="filter-item">
           <label :for="`channel-sort-${variant}`">{{ t('channels.sortBy') }}</label>
           <select :id="`channel-sort-${variant}`" v-model="sortBy" class="filter-select">
-            <option value="date_desc">{{ t('channels.sortLatest') }}</option>
-            <option value="date_asc">{{ t('channels.sortOldest') }}</option>
-            <option value="views_desc">{{ t('channels.sortMostViewed') }}</option>
-            <option value="views_asc">{{ t('channels.sortLeastViewed') }}</option>
-            <option v-if="variant === 'videos'" value="duration_desc">{{ t('channels.sortLongest') }}</option>
-            <option v-if="variant === 'videos'" value="duration_asc">{{ t('channels.sortShortest') }}</option>
+            <option v-for="key in sortKeys" :key="key" :value="key">{{ t(`sort.${SORT_LABELS[key]}`) }}</option>
           </select>
         </div>
       </div>
@@ -97,6 +92,7 @@
 </template>
 
 <script setup lang="ts">
+import { SORTS, SORT_LABELS } from '#shared/mediaSorts';
 import { confirmAction } from '~/composables/useConfirm';
 import { shareVideoLink } from '~/utils/shareVideo';
 import { computed, watch } from 'vue';
@@ -108,6 +104,9 @@ import { useChannelsList } from '~/composables/useChannelsList';
 import { useChannelVideoPages, CHANNEL_PAGE_SIZE } from '~/composables/useChannelVideoPages';
 
 const props = defineProps<{ variant: 'videos' | 'shorts' }>();
+
+// Every Short is short: no sort by length there.
+const sortKeys = computed(() => SORTS.videos.filter((key) => props.variant === 'videos' || !key.startsWith('duration')));
 
 const { t } = useI18n();
 const { isAdmin } = useAuth();

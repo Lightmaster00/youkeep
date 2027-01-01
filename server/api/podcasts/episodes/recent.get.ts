@@ -1,5 +1,6 @@
 import { defineEventHandler, getQuery } from 'h3';
 import { getUserFromSession } from '../../../utils/auth';
+import { requestedSort } from '../../../utils/mediaSorts';
 import { queryRecentEpisodes } from '../../../utils/recentMedia';
 
 // Newest completed episodes across all shows, for /podcasts/recent ("Load more"
@@ -12,6 +13,6 @@ export default defineEventHandler(async (event) => {
   const limit = Math.min(100, Math.max(1, parseInt(String(query.limit ?? '30'), 10) || 30));
   const offset = Math.max(0, parseInt(String(query.offset ?? '0'), 10) || 0);
 
-  const { items, total } = queryRecentEpisodes(db, session, limit, offset);
+  const { items, total } = queryRecentEpisodes(db, session, limit, offset, requestedSort('episodes', query.sort));
   return { episodes: items, total };
 });

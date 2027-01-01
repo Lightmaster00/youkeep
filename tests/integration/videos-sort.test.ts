@@ -32,6 +32,9 @@ beforeEach(() => {
   insertVideo(db, { id: 'a', channelId: 'ch', uploadDate: '20240101', viewCount: 50, duration: 30 });
   insertVideo(db, { id: 'b', channelId: 'ch', uploadDate: '20240301', viewCount: 10, duration: 300 });
   insertVideo(db, { id: 'c', channelId: 'ch', uploadDate: '20240201', viewCount: 99, duration: 120 });
+  for (const [id, title, at] of [['a', 'Part 2', 1], ['b', 'part 10', 2], ['c', 'Opening', 3]] as const) {
+    db.prepare('UPDATE videos SET title = ?, created_at = ? WHERE id = ?').run(title, at, id);
+  }
   insertVideo(db, { id: 's', channelId: 'ch', uploadDate: '20240401', viewCount: 1, duration: 20, isShort: true });
 });
 
@@ -46,6 +49,9 @@ describe('GET /api/videos sort', () => {
     ['views_asc', ['b', 'a', 'c']],
     ['duration_desc', ['b', 'c', 'a']],
     ['duration_asc', ['a', 'c', 'b']],
+    ['name_asc', ['c', 'a', 'b']],
+    ['name_desc', ['b', 'a', 'c']],
+    ['added_desc', ['c', 'b', 'a']],
   ])('%s', async (sort, expected) => {
     expect(await ids(`is_short=0&sort=${sort}`)).toEqual(expected);
   });

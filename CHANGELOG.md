@@ -2,6 +2,10 @@
 
 The merged pull requests of YouKeep, newest first. Each line links to its pull request.
 
+## January 2027
+
+- Sort videos, songs, albums, artists, shows, episodes and playlists by release date, name, popularity and more; new lists of every video, album, song and episode
+
 ## December 2026
 
 - New look and new logo: three spaces at the top (at the bottom on phones), neutral dark colours, larger pictures

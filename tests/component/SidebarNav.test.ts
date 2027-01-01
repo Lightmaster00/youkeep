@@ -65,7 +65,7 @@ describe('default layout navigation', () => {
   it('lists the pages of the open space only', async () => {
     setUp('user');
     const w = await mountLayout();
-    expect(linkTargets(w)).toEqual(['/', '/shorts', '/channels', '/subscriptions', '/playlists', '/playlists/watch-later']);
+    expect(linkTargets(w)).toEqual(['/', '/videos', '/shorts', '/channels', '/subscriptions', '/playlists', '/playlists/watch-later']);
     await visit('/music/discover');
     expect(openTab(w)).toEqual(['music']);
     expect(linkTargets(w)).toEqual(['/music', '/music/discover', '/music/liked', '/music/playlists', '/music/recent', '/music/history']);
@@ -106,7 +106,7 @@ describe('default layout navigation', () => {
     useState('display_prefs_for').value = null;
     const w = await mountLayout();
     expect(tabs(w)).toHaveLength(3);
-    expect(linkTargets(w)).toEqual(['/', '/shorts', '/channels', '/subscriptions', '/playlists']);
+    expect(linkTargets(w)).toEqual(['/', '/videos', '/shorts', '/channels', '/subscriptions', '/playlists']);
   });
 
   it('hides a disabled module from a user', async () => {

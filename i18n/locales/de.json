@@ -76,6 +76,7 @@
     "music": "Musik",
     "podcasts": "Podcasts",
     "home": "Start",
+    "allVideos": "Alle Videos",
     "shorts": "Shorts",
     "channels": "Kanäle",
     "subscriptions": "Abos",
@@ -386,12 +387,6 @@
     "searchVideos": "Archivierte Videos suchen...",
     "searchShorts": "Shorts suchen...",
     "sortBy": "Sortieren nach:",
-    "sortLatest": "Neueste",
-    "sortOldest": "Älteste",
-    "sortMostViewed": "Meistgesehen",
-    "sortLeastViewed": "Wenigst gesehen",
-    "sortLongest": "Längste",
-    "sortShortest": "Kürzeste",
     "emptyNoMatch": "Keine passenden Videos",
     "emptyNoMatchDesc": "Nichts in diesem Kanal passt zu „{query}“.",
     "emptyNotSynced": "Kanal nicht synchronisiert",
@@ -785,7 +780,17 @@
       "volume": "Lautstärke",
       "error": "Fehler bei der Audiowiedergabe."
     },
-    "playTitle": "{title} abspielen"
+    "playTitle": "{title} abspielen",
+    "view": {
+      "label": "Anzeigen",
+      "artists": "Künstler",
+      "albums": "Alben",
+      "songs": "Titel",
+      "noAlbumsTitle": "Noch keine Alben",
+      "noSongsTitle": "Noch keine Titel",
+      "noMatch": "Nichts entspricht diesen Filtern.",
+      "loadFailed": "Die Bibliothek konnte nicht geladen werden."
+    }
   },
   "podcasts": {
     "title": "Podcasts",
@@ -889,6 +894,11 @@
       "speed": "Wiedergabegeschwindigkeit",
       "rate": "{rate}x",
       "error": "Fehler bei der Wiedergabe der Folge."
+    },
+    "view": {
+      "label": "Anzeigen",
+      "shows": "Sendungen",
+      "episodes": "Folgen"
     }
   },
   "errors": {
@@ -1883,5 +1893,27 @@
       "episode": "{count} episode | {count} episodes",
       "video": "{count} video | {count} videos"
     }
+  },
+  "sort": {
+    "label": "Sortieren nach",
+    "dateDesc": "Erscheinungsdatum, neueste zuerst",
+    "dateAsc": "Erscheinungsdatum, älteste zuerst",
+    "addedDesc": "Zuletzt hinzugefügt",
+    "nameAsc": "Name (A–Z)",
+    "nameDesc": "Name (Z–A)",
+    "popular": "Beliebtheit",
+    "leastViewed": "Am wenigsten gesehen",
+    "durationDesc": "Längste zuerst",
+    "durationAsc": "Kürzeste zuerst",
+    "tracksDesc": "Meiste Titel",
+    "episodesDesc": "Meiste Folgen",
+    "itemsDesc": "Meiste Einträge",
+    "manual": "Reihenfolge der Playlist",
+    "likedDesc": "Zuletzt geliked"
+  },
+  "videosPage": {
+    "emptyTitle": "Noch keine Videos",
+    "emptyDesc": "Videos erscheinen hier, sobald sie heruntergeladen sind.",
+    "loadFailed": "Die Videos konnten nicht geladen werden."
   }
 }

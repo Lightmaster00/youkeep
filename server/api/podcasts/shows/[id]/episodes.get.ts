@@ -1,5 +1,6 @@
 import { defineEventHandler, createError, getQuery } from 'h3';
 import { canAccessPodcastShow } from '../../../../utils/auth';
+import { orderBySql, requestedSort } from '../../../../utils/mediaSorts';
 
 export default defineEventHandler(async (event) => {
   const showId = event.context.params?.id;
@@ -39,13 +40,13 @@ export default defineEventHandler(async (event) => {
   // stable tiebreaker. "(x IS NULL) ASC" forces NULLs last regardless of the
   // primary column's sort direction.
   const episodes = db.prepare(`
-    SELECT id, show_id, title, description, episode_number, season_number,
-           duration, pub_date, download_status, local_file_path
-    FROM podcast_episodes
-    WHERE show_id = ?
-    ORDER BY created_at DESC,
-             (season_number IS NULL) ASC, season_number DESC,
-             (episode_number IS NULL) ASC, episode_number DESC
+    SELECT e.id, e.show_id, e.title, e.description, e.episode_number, e.season_number,
+           e.duration, e.pub_date, e.download_status, e.local_file_path
+    FROM podcast_episodes e
+    WHERE e.show_id = ?
+    ${orderBySql(db, 'episodes', requestedSort('episodes', query.sort), `e.created_at DESC,
+             (e.season_number IS NULL) ASC, e.season_number DESC,
+             (e.episode_number IS NULL) ASC, e.episode_number DESC`)}
     LIMIT ? OFFSET ?
   `).all(showId, limit, offset);
 

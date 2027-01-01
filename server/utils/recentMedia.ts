@@ -1,6 +1,8 @@
 import type Database from 'better-sqlite3';
 import { musicVisibilityClause } from './musicVisibility';
 import { podcastVisibilityClause } from './podcastVisibility';
+import { orderBySql } from './mediaSorts';
+import type { SortKey } from '../../shared/mediaSorts';
 import { MUSIC_TRACK_COLUMNS, MUSIC_TRACK_JOINS } from './musicTrackRows';
 import type { SessionForVisibility } from './musicVisibility';
 
@@ -43,7 +45,8 @@ export function queryRecentEpisodes(
   db: Database.Database,
   session: SessionForVisibility | null,
   limit: number,
-  offset = 0
+  offset = 0,
+  sort: SortKey | '' = ''
 ): RecentPage<any> {
   const clause = podcastVisibilityClause(session, 's');
   const where = `e.download_status = 'completed'${clause ? ` AND ${clause}` : ''}`;
@@ -54,7 +57,7 @@ export function queryRecentEpisodes(
     FROM podcast_episodes e
     JOIN podcast_shows s ON e.show_id = s.id
     WHERE ${where}
-    ORDER BY COALESCE(e.pub_ts, e.created_at) DESC, e.id DESC
+    ${orderBySql(db, 'episodes', sort, 'COALESCE(e.pub_ts, e.created_at) DESC, e.id DESC')}
     LIMIT ? OFFSET ?
   `).all(Math.trunc(limit), Math.trunc(offset));
   const total = (db.prepare(`

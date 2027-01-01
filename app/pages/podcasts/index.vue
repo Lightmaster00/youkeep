@@ -37,7 +37,39 @@
       <template v-else>
         <PodcastContinueRow />
 
-        <div v-if="gridPending" class="podcast-loading">{{ t('common.loadingDots') }}</div>
+        <div class="podcast-toolbar">
+          <ViewSwitch v-model="view" :options="viewOptions" :label="t('podcasts.view.label')" />
+          <SortSelect v-model="sort" :list="view" />
+        </div>
+
+        <template v-if="view === 'episodes'">
+          <EmptyState
+            v-if="allEpisodes.loaded.value && allEpisodes.items.value.length === 0 && !allEpisodes.error.value"
+            icon="music"
+            :title="t('podcasts.noEpisodesTitle')"
+            :description="t('podcasts.recent.emptyDesc')"
+          />
+          <div v-else class="media-grid" data-testid="library-episodes">
+            <PodcastEpisodeCard
+              v-for="episode in allEpisodes.items.value"
+              :key="episode.id"
+              :episode="episode"
+              :active="currentEpisode?.id === episode.id"
+              show-actions
+              @play="playEpisodeSearchResult"
+            />
+          </div>
+          <div v-if="allEpisodes.loading.value && !allEpisodes.loaded.value" class="podcast-loading">{{ t('common.loadingDots') }}</div>
+          <div v-else-if="allEpisodes.error.value" class="podcast-error">
+            {{ t('podcasts.episodesLoadFailed') }}
+            <button class="btn btn-secondary" @click="allEpisodes.reload()">{{ t('common.retry') }}</button>
+          </div>
+          <div v-else-if="allEpisodes.hasMore.value" class="podcast-more">
+            <button class="btn btn-secondary" :disabled="allEpisodes.loading.value" @click="allEpisodes.loadMore()">{{ t('common.loadMore') }}</button>
+          </div>
+        </template>
+
+        <div v-else-if="gridPending && shows.length === 0" class="podcast-loading">{{ t('common.loadingDots') }}</div>
 
         <div v-else-if="gridError" class="podcast-error">{{ t('podcasts.loadFailed') }}</div>
 
@@ -86,6 +118,7 @@
         />
 
         <div v-else class="episode-list">
+          <div v-if="episodesTotal > 1" class="podcast-toolbar podcast-toolbar--end"><SortSelect v-model="showSort" list="episodes" /></div>
           <PodcastEpisodeRow
             v-for="ep in episodes"
             :key="ep.id"
@@ -127,12 +160,15 @@ import { setImageFallback } from '~/utils/imageFallback';
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuth } from '~/composables/useAuth';
+import { isSort } from '#shared/mediaSorts';
+import { useMediaSort } from '~/composables/useMediaSort';
+import { useRecentList } from '~/composables/useRecentList';
 import { usePodcastPlayer } from '~/composables/usePodcastPlayer';
 import { highlightMatch } from '../../utils/highlightMatch';
 
 const { t } = useI18n();
 const { isAdmin } = useAuth();
-const { play: playPodcastEpisode } = usePodcastPlayer();
+const { currentEpisode, play: playPodcastEpisode } = usePodcastPlayer();
 const route = useRoute();
 const router = useRouter();
 
@@ -144,6 +180,26 @@ const shows = ref<any[]>([]);
 const gridPending = ref(true);
 const gridError = ref(false);
 
+// Shows or episodes (?view=), each with its own orders.
+type View = 'shows' | 'episodes';
+const view = computed<View>({
+  get: () => (route.query.view === 'episodes' ? 'episodes' : 'shows'),
+  set: (value) => { router.replace({ query: { ...route.query, sort: undefined, view: value === 'shows' ? undefined : value } }); },
+});
+const viewOptions = computed(() => [
+  { id: 'shows', label: t('podcasts.view.shows') },
+  { id: 'episodes', label: t('podcasts.view.episodes') },
+]);
+const sort = useMediaSort(() => view.value, () => (view.value === 'episodes' ? 'date_desc' : 'name_asc'));
+const allEpisodes = useRecentList('/api/podcasts/episodes/recent', 'episodes', () => ({ sort: sort.value }));
+
+function refresh() {
+  if (showId.value || search.value) return;
+  if (view.value === 'episodes') allEpisodes.reload();
+  else fetchShows();
+}
+watch([view, sort], refresh);
+
 let showsRequestId = 0;
 
 async function fetchShows() {
@@ -152,6 +208,7 @@ async function fetchShows() {
   gridError.value = false;
   try {
     const params: Record<string, string> = {};
+    params.sort = isSort('shows', sort.value) ? sort.value : 'name_asc';
     if (search.value) params.search = search.value;
     const data = await $fetch<any>('/api/podcasts/shows', { params });
     if (requestId !== showsRequestId) return;
@@ -219,7 +276,7 @@ watch(search, () => {
     if (search.value) {
       fetchEpisodeSearch();
     } else {
-      fetchShows();
+      refresh();
     }
   }, 300);
 });
@@ -249,6 +306,15 @@ const episodesLoading = ref(false);
 const episodesError = ref(false);
 const detailPending = ref(false);
 const detailError = ref(false);
+
+const showSort = useMediaSort(() => 'episodes', () => 'date_desc');
+watch(showSort, () => {
+  // Another order of the same show: its episodes start again from the first.
+  if (!showId.value || !show.value) return;
+  detailRequestId++;
+  episodes.value = [];
+  loadEpisodes();
+});
 
 let detailRequestId = 0;
 
@@ -281,7 +347,7 @@ async function loadEpisodes() {
   episodesError.value = false;
   try {
     const data = await $fetch<any>(`/api/podcasts/shows/${showId.value}/episodes`, {
-      params: { limit: 50, offset: episodes.value.length }
+      params: { limit: 50, offset: episodes.value.length, sort: showSort.value }
     });
     if (requestId !== detailRequestId) return;
     episodes.value.push(...(data.episodes || []));
@@ -334,7 +400,7 @@ watch(showId, (newId, oldId) => {
   if (newId && newId !== oldId) {
     fetchShowDetail();
   } else if (!newId && oldId) {
-    fetchShows();
+    refresh();
   }
 });
 
@@ -342,7 +408,7 @@ onMounted(() => {
   if (showId.value) {
     fetchShowDetail();
   } else {
-    fetchShows();
+    refresh();
   }
 });
 
@@ -375,6 +441,22 @@ const getVisBadgeClass = (vis: string): string => {
 </script>
 
 <style scoped>
+.podcast-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 24px;
+}
+.podcast-toolbar--end { justify-content: flex-end; margin-bottom: 12px; }
+
+.podcast-more {
+  display: flex;
+  justify-content: center;
+  padding: 28px 0;
+}
+
 .podcast-filters-bar {
   display: flex;
   gap: 12px;

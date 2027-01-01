@@ -14,6 +14,8 @@
       </template>
     </MusicCollectionHeader>
 
+    <div v-if="total > 1" class="list-toolbar"><SortSelect v-model="sort" list="tracks" :first="t('sort.likedDesc')" /></div>
+
     <EmptyState
       v-if="loaded && visible.length === 0 && !hasMore"
       icon="music"
@@ -40,6 +42,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue';
+import { useMediaSort } from '~/composables/useMediaSort';
 import { useRecentList } from '~/composables/useRecentList';
 import { useMusicLikes } from '~/composables/useMusicLikes';
 import { trackCovers } from '#shared/trackCovers';
@@ -48,15 +51,18 @@ import { usePlayTrackList } from '~/composables/usePlayTrackList';
 const { t, locale } = useI18n();
 useHead({ title: computed(() => t('nav.likedSongs')) });
 
-const { items, total, loading, error, loaded, hasMore, loadMore } = useRecentList('/api/music/favorites', 'items');
+const sort = useMediaSort(() => 'tracks', () => '');
+const { items, total, loading, error, loaded, hasMore, loadMore, reload } = useRecentList('/api/music/favorites', 'items', () => ({ sort: sort.value || undefined }));
 const likes = useMusicLikes();
 const { playAll, shuffleAll, playFrom, currentTrack } = usePlayTrackList();
 
 // Every loaded track is liked; unliking one (here or in the player) drops it
 // from the list at once.
-watch(() => items.value.length, (length, previous) => {
-  likes.seed(items.value.slice(previous ?? 0, length).map((t) => t.id), true);
+// (A sort starts the list again, without the ones just unliked.)
+watch(() => [items.value, items.value.length] as const, ([list, length], [before, previous]) => {
+  likes.seed(list.slice(list === before ? previous : 0, length).map((t) => t.id), true);
 });
+watch(sort, reload);
 const visible = computed(() => items.value.filter((t) => likes.isLiked(t.id)));
 const covers = computed(() => trackCovers(visible.value));
 
@@ -69,6 +75,11 @@ onMounted(loadMore);
 </script>
 
 <style scoped>
+.list-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
 .liked-status {
   padding: 40px;
   text-align: center;

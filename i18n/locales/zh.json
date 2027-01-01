@@ -76,6 +76,7 @@
     "music": "音乐",
     "podcasts": "播客",
     "home": "首页",
+    "allVideos": "全部视频",
     "shorts": "Shorts",
     "channels": "频道",
     "subscriptions": "订阅",
@@ -386,12 +387,6 @@
     "searchVideos": "搜索已存档的视频...",
     "searchShorts": "搜索 Short...",
     "sortBy": "排序方式：",
-    "sortLatest": "最新",
-    "sortOldest": "最早",
-    "sortMostViewed": "观看最多",
-    "sortLeastViewed": "观看最少",
-    "sortLongest": "最长",
-    "sortShortest": "最短",
     "emptyNoMatch": "没有匹配的视频",
     "emptyNoMatchDesc": "此频道中没有与“{query}”匹配的内容。",
     "emptyNotSynced": "频道尚未同步",
@@ -785,7 +780,17 @@
       "volume": "音量",
       "error": "播放音频出错。"
     },
-    "playTitle": "播放 {title}"
+    "playTitle": "播放 {title}",
+    "view": {
+      "label": "显示",
+      "artists": "艺人",
+      "albums": "专辑",
+      "songs": "歌曲",
+      "noAlbumsTitle": "还没有专辑",
+      "noSongsTitle": "还没有歌曲",
+      "noMatch": "没有符合筛选条件的内容。",
+      "loadFailed": "无法加载媒体库。"
+    }
   },
   "podcasts": {
     "title": "播客",
@@ -889,6 +894,11 @@
       "speed": "播放速度",
       "rate": "{rate}x",
       "error": "播放节目出错。"
+    },
+    "view": {
+      "label": "显示",
+      "shows": "节目",
+      "episodes": "单集"
     }
   },
   "errors": {
@@ -1883,5 +1893,27 @@
       "episode": "{count} episode | {count} episodes",
       "video": "{count} video | {count} videos"
     }
+  },
+  "sort": {
+    "label": "排序方式",
+    "dateDesc": "发布日期（最新优先）",
+    "dateAsc": "发布日期（最早优先）",
+    "addedDesc": "最近添加",
+    "nameAsc": "名称（A–Z）",
+    "nameDesc": "名称（Z–A）",
+    "popular": "热门程度",
+    "leastViewed": "观看最少",
+    "durationDesc": "最长优先",
+    "durationAsc": "最短优先",
+    "tracksDesc": "歌曲最多",
+    "episodesDesc": "节目最多",
+    "itemsDesc": "内容最多",
+    "manual": "播放列表顺序",
+    "likedDesc": "最近喜欢"
+  },
+  "videosPage": {
+    "emptyTitle": "还没有视频",
+    "emptyDesc": "视频下载完成后会立即显示在这里。",
+    "loadFailed": "无法加载视频。"
   }
 }
